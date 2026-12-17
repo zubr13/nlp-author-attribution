@@ -1,8 +1,11 @@
-# text_length_stylometrix — Authorship vs. sample length (EN vs. UK)
+# nlp-author-attribution
 
-Self-contained experiment: how authorship-attribution accuracy depends on
-input length, with the same pipeline for **English** and **Ukrainian** on
-one plot.
+Reproducible authorship-attribution experiments for **English** and
+**Ukrainian**: stylometric feature extraction with a resumable cache,
+Random Forest plus baselines and late fusion, within- and cross-book
+evaluation, statistical tests, feature importance and MLflow tracking.
+The main study measures how attribution accuracy depends on input length,
+with the same pipeline for both languages on one plot.
 
 Stylometry: [StyloMetrix](https://github.com/ZILiAT-NASK/StyloMetrix) (spaCy
 backed) + scikit-learn `RandomForestClassifier` (no custom stylometric code).

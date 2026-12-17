@@ -1,4 +1,4 @@
-# `text_length_stylometrix/` (formerly `text_length_2/`) — developer notes
+# `nlp-author-attribution` (formerly `text_length_stylometrix/`, `text_length_2/`) — developer notes
 
 Captured 2026-04-24. These are the non-obvious things discovered while
 building the experiment, so they don't have to be re-discovered next time.

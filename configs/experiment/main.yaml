@@ -1,0 +1,3 @@
+# results/: Random Forest on all StyloMetrix features, both split protocols
+script: experiment.py
+mode: both

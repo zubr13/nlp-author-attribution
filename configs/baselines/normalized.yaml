@@ -1,0 +1,4 @@
+# results/normalized/baselines/: as raw.yaml on normalized texts
+script: baselines.py
+mode: both
+normalize: true

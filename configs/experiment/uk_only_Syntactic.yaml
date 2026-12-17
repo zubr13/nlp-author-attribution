@@ -1,0 +1,6 @@
+# results/feature_sets/uk_only_Syntactic/: Ukrainian, the Syntactic group only
+script: experiment.py
+only: uk
+mode: cross_book
+features: [Syntactic]
+tag: uk_only_Syntactic

@@ -1,0 +1,4 @@
+# results/baselines/fusion_*: char SVM + StyloMetrix logistic regression, late fusion
+script: baselines.py
+mode: both
+methods: [fusion_mean, fusion_weighted, fusion_stacking]

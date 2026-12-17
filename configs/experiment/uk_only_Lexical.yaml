@@ -1,0 +1,6 @@
+# results/feature_sets/uk_only_Lexical/: Ukrainian, the Lexical group only
+script: experiment.py
+only: uk
+mode: cross_book
+features: [Lexical]
+tag: uk_only_Lexical

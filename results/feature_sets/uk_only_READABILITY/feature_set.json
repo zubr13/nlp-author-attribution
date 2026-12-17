@@ -1,0 +1,14 @@
+{
+  "tag": "uk_only_READABILITY",
+  "include": [
+    "READABILITY"
+  ],
+  "exclude": [],
+  "normalize": false,
+  "features": {
+    "uk": [
+      "FKR",
+      "FKGL"
+    ]
+  }
+}

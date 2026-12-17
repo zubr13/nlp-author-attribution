@@ -1,0 +1,35 @@
+{
+  "tag": "uk_only_Grammar",
+  "include": [
+    "Grammar"
+  ],
+  "exclude": [],
+  "normalize": false,
+  "features": {
+    "uk": [
+      "G_ROOT_VERB_IMPERFECT",
+      "G_ALL_VERB_IMPERFECT",
+      "G_ROOT_VERB_PERFECT",
+      "G_ALL_VERB_PERFECT",
+      "G_PRESENT_IND_IMPERFECT",
+      "G_PAST_IND_IMPERFECT",
+      "G_PAST_IND_PERFECT",
+      "G_FUT_IND_PERFECT",
+      "G_FUT_IND_IMPERFECT_SIMPLE",
+      "G_FUT_IND_COMPLEX",
+      "G_FIRST_CONJ",
+      "G_SECOND_CONJ",
+      "G_THIRD_CONJ",
+      "G_FOURTH_CONJ",
+      "G_INFINITIVE",
+      "G_PASSIVE",
+      "G_TRANSITIVE",
+      "G_INTRANSITIVE",
+      "G_IMPERSONAL_VERBS",
+      "G_PARTICIPLE_PASSIVE",
+      "G_PARTICIPLE_ACTIVE",
+      "G_ADV_PRF_PART",
+      "G_ADV_IMPRF_PART"
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+"""Checks that need the spaCy transformer models or the local feature cache.
+
+Run with ``pytest -m slow``. The cached-results test skips when
+``results/features/`` has not been built on this machine.
+"""
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from authorship import paths, splits
+from authorship.cache import cached_features
+from authorship.corpus import CORPORA
+from authorship.corpus.manifest import current_corpus_version
+from authorship.evaluation import evaluate
+from authorship.extractors import book_parse, stylometrix
+from authorship.preprocessing.chunks import build_samples, text_key
+
+pytestmark = pytest.mark.slow
+
+# One parse segment each (fewer than PARSE_SEGMENT_WORDS words), with the
+# quotes StyloMetrix replaces before parsing.
+BOOKS = {
+    "en": (
+        "“I have no doubt,” said the doctor, “that the letter was written at night.” She did not answer.\n"
+        "The rain had stopped, and the road to the old house was quiet. He’d waited for an hour by the door,\n"
+        "reading the same page again and again! Was it fear, or only the cold? Nobody could tell him.\n"
+        "At last the lamp went out — and the house was dark.\n"
+    ),
+    "uk": (
+        "«Ти знову запізнився», — сказала мати. Він усміхнувся й відповів: “Дорога була довга, а сніг падав\n"
+        "цілий день.” У хаті пахло хлібом, і п’ять свічок горіло на столі. Батько мовчав… Потім підвівся,\n"
+        "підійшов до вікна й довго дивився на темне поле. Чи знав він, що завтра все зміниться? Ніхто не\n"
+        "питав. Лише собака гавкнув за ворітьми, і знову стало тихо.\n"
+    ),
+}
+
+
+@pytest.fixture(scope="module", params=sorted(BOOKS))
+def stylo(request):
+    return request.param, stylometrix.load_stylometrix(request.param, "cpu")
+
+
+@pytest.mark.parametrize("normalize", [False, True])
+def test_book_slice_matches_chunk_parse(stylo, normalize, tmp_path, monkeypatch):
+    """A chunk that is a whole segment gets the vector of parsing the chunk alone."""
+    lang, model = stylo
+    raw = BOOKS[lang]
+    path = tmp_path / "book.txt"
+    path.write_text(raw, encoding="utf-8")
+    monkeypatch.setattr(stylometrix, "worker_stylo", model)
+    book = book_parse.book_text(str(path), normalize)
+    assert len(book.bounds) == 2
+    text = book.text(0, len(book.words))
+    assert ("“" in text) != normalize
+
+    got = stylometrix.book_vectors(str(path), normalize, str(tmp_path / "parses"), [(text_key(text), 0, len(raw.split()))])
+    want = model.transform([text])[got.columns]
+    np.testing.assert_allclose(got.to_numpy(float), want.to_numpy(float), rtol=1e-12, equal_nan=True)
+    book_parse.book_text.cache_clear()
+
+
+RESULTS = {"within_book": paths.RESULTS_DIR / "all_results.csv", "cross_book": paths.RESULTS_DIR / "all_results_cross_book.csv"}
+
+
+@pytest.mark.parametrize("length", [100, 1000, 3000])
+@pytest.mark.parametrize("mode", sorted(RESULTS))
+@pytest.mark.parametrize("lang", sorted(CORPORA))
+def test_cached_features_reproduce_saved_results(lang, mode, length):
+    """The Random Forest on the cached vectors and saved splits gives the committed scores."""
+    spec = stylometrix.stylometrix_spec(lang)
+    if not (spec.cache_dir / "vectors.parquet").is_file():
+        pytest.skip(f"no feature cache {spec.cache_dir.name}; run experiment.py first")
+    corpus = CORPORA[lang]
+    samples = build_samples(corpus.root, corpus.authors, length)
+    split = json.loads(splits.split_path(lang, mode, length).read_text(encoding="utf-8"))
+    assert split["corpus_version"] == current_corpus_version()
+    assert [c["text_sha256"] for c in split["chunks"]] == [text_key(s.text) for s in samples]
+
+    scores, _ = evaluate(cached_features(spec, samples), split)
+    saved = pd.read_csv(RESULTS[mode])
+    saved = saved[(saved["language"] == lang) & (saved["length"] == length)]
+    np.testing.assert_allclose([s["accuracy"] for s in scores], saved["accuracy"], rtol=1e-12)
+    np.testing.assert_allclose([s["macro_f1"] for s in scores], saved["macro_f1"], rtol=1e-12)

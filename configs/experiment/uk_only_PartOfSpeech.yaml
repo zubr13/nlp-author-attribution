@@ -1,0 +1,6 @@
+# results/feature_sets/uk_only_PartOfSpeech/: Ukrainian, the PartOfSpeech group only
+script: experiment.py
+only: uk
+mode: cross_book
+features: [PartOfSpeech]
+tag: uk_only_PartOfSpeech

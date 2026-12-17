@@ -1,0 +1,5 @@
+mode,language,metric,a,b,n_lengths,mean_diff_b_minus_a,n_b_higher,n_b_lower,wilcoxon_p
+within_book,en,accuracy,logreg_raw_within,logreg_norm_within,19,0.0,8,9,0.8854968307335409
+within_book,en,macro_f1,logreg_raw_within,logreg_norm_within,19,-0.00015618616850960362,10,9,0.8595733642578125
+within_book,uk,accuracy,logreg_raw_within,logreg_norm_within,19,-0.005675179912343483,4,9,0.08686008151624075
+within_book,uk,macro_f1,logreg_raw_within,logreg_norm_within,19,-0.006021786061897884,6,11,0.06150392570318534

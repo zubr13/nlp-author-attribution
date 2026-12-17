@@ -1,0 +1,550 @@
+# text_length_stylometrix — Authorship vs. sample length (EN vs. UK)
+
+Self-contained experiment: how authorship-attribution accuracy depends on
+input length, with the same pipeline for **English** and **Ukrainian** on
+one plot.
+
+Stylometry: [StyloMetrix](https://github.com/ZILiAT-NASK/StyloMetrix) (spaCy
+backed) + scikit-learn `RandomForestClassifier` (no custom stylometric code).
+
+## Authors
+
+| Language  | Authors (5)                                                                                     |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| English   | Jane Austen, Mark Twain, Charles Dickens, Arthur Conan Doyle, H. G. Wells                       |
+| Ukrainian | Ivan Franko, Lesia Ukrainka, Ivan Nechui-Levytsky, Mykhailo Kotsiubynsky, Volodymyr Vynnychenko |
+
+All texts are public domain (Project Gutenberg, Ukrainian Wikisource).
+
+## Install
+
+Python 3.11. `requirements.lock` pins every package of the environment the
+results were computed in, with hashes, including StyloMetrix and both spaCy
+models:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install --no-deps --require-hashes -r requirements.lock
+```
+
+`--no-deps` is needed: StyloMetrix 0.1.9.1 declares `spacy==3.7.2` and
+`morfeusz2` (Polish), and `uk_core_news_trf` declares `transformers` and
+`protobuf<3.21`; none of them is used (both models run on
+`spacy-curated-transformers`), so `pip check` lists these four as expected.
+
+`requirements.txt` lists the direct dependencies. After changing it, rebuild
+the lock from a working environment; remove from the freeze the packages that
+only `requirements-dev.lock` has (pytest, ruff, mypy, pip-audit and their
+dependencies):
+
+```bash
+uv pip freeze --python .venv/bin/python > /tmp/freeze.txt
+uv pip compile /tmp/freeze.txt --no-deps --generate-hashes --python-version 3.11 \
+    --no-header --no-annotate -o requirements.lock
+```
+
+See [NOTES.md](NOTES.md) for the numpy / spaCy version story on recent macOS.
+
+## Code layout
+
+The scripts in the project folder (`download_corpus.py`, `experiment.py`,
+`baselines.py`, `feature_importance.py`, `stats.py`, `textnorm.py`,
+`plot.py`, `track.py`) only parse the command line and call the `authorship` package,
+which has one module per layer of the architecture:
+
+| Module | Contents |
+| ------ | -------- |
+| `paths`, `seed`, `logs` | folder locations, the random seed, the log format |
+| `corpus/` | the curated book list (`books.py`), the downloader, `corpus_manifest.json` |
+| `preprocessing/` | text normalization (`textnorm.py`), chunks of L words (`chunks.py`) |
+| `extractors/` | the `Extractor` interface (`base.py`); StyloMetrix (`stylometrix.py`) with parse-once (`book_parse.py`) |
+| `cache` | the vector store, and filling it from any extractor with worker processes |
+| `selection` | feature groups or codes chosen after the cache |
+| `splits` | the saved within_book and cross_book assignments |
+| `fusion` | late fusion: one model per input block, probabilities combined by a swappable strategy |
+| `models` | every classifier in one registry: Random Forest, the four baselines, the three fusion methods |
+| `evaluation` | scores and predictions on a saved split |
+| `interpretation` | feature-group importance |
+| `stats` | bootstrap intervals and tests on saved predictions |
+| `plotting` | all figures |
+| `config`, `run_record`, `tracking` | validated configs; what produced each output; the MLflow index of those records |
+| `runs/` | one module per script, from the arguments to the files in `results/` |
+
+Each module imports only from the rows above it, and none imports a script;
+`tests/test_architecture.py` checks both. A new extractor (e.g. a neural
+one) implements `Extractor` (a spec with id, version and schema; jobs for
+the missing chunks; a worker initializer) and gets the cache, the worker
+processes and resuming for free. A new classifier is one entry in
+`models.METHODS`.
+
+## Development
+
+```bash
+pip install --no-deps --require-hashes -r requirements-dev.lock   # pytest, ruff, mypy, pip-audit
+pytest                      # fast tests on a tiny synthetic corpus (a few seconds)
+pytest -m slow              # needs the spaCy models; uses results/features/ if built
+ruff check .                # lint, including bandit security rules
+mypy                        # type check (settings in pyproject.toml)
+pip-audit -r requirements.lock --no-deps --disable-pip            # known vulnerabilities
+pip-audit -r requirements-dev.lock --no-deps --disable-pip
+```
+
+`requirements-dev.lock` is compiled from `requirements-dev.txt` with
+`-c requirements.lock`, so the dev tools never change a runtime package:
+
+```bash
+uv pip compile requirements-dev.txt -c requirements.lock --python-version 3.11 \
+    --generate-hashes --no-header -o requirements-dev.lock
+```
+
+The fast tests (`tests/`) build a corpus of three synthetic authors in a
+temporary folder and never touch `results/`. They check text normalization,
+chunk windows, parse segments and cutting chunks out of them, extractor
+version ids (equal to the cache folders in `results/features/`), the vector
+cache and filling it through the `Extractor` interface, feature selection,
+saved splits, evaluation of every registered model, Burrows' Delta, the
+statistics, the configs (each file in `configs/` must give the same
+arguments as the command line recorded for its committed run), what a run
+record becomes in MLflow, and the import layers of the package (only
+`tracking` imports MLflow), plus a fixed-seed check: chunks, splits, per-fold accuracy and
+predictions of the tiny corpus must stay exactly the same. The slow tests
+check that a chunk cut from a book parse gets the same StyloMetrix vector as
+the chunk parsed alone, that the cached vectors reproduce the committed
+`results/all_results*.csv` at lengths 100, 1000 and 3000, and that records
+are logged to a temporary MLflow database once each, with telemetry off.
+
+`pip-audit` reports three known issues of medium or low severity that are
+accepted, because upgrading would change the results or break torch:
+scikit-learn 1.4.2 (fixed in 1.5.0), setuptools 81 (torch 2.11 needs < 82)
+and torch 2.11 (low).
+
+## Run
+
+```bash
+# once: corpora (idempotent, skips present files; rewrites corpus_manifest.json)
+python download_corpus.py
+# rebuild corpus_manifest.json from local files only (offline)
+python download_corpus.py --manifest-only
+# re-fetch every source and record whether it still matches the local copy
+python download_corpus.py --manifest-only --verify-sources
+
+# the main results (both modes, shares the same feature cache), from its config:
+python experiment.py --config configs/experiment/main.yaml
+# the same with options only (default mode: within_book):
+python experiment.py --mode both
+
+# plot within-book only
+python plot.py
+# four-line overlay (EN/UK within vs. cross) after a cross-book run:
+python plot.py --compare results/all_results_cross_book.csv
+```
+
+### Configs
+
+Each committed result has a YAML config in `configs/`, one file per
+experiment:
+
+| Config | Results |
+| ------ | ------- |
+| `experiment/main.yaml` | `results/` |
+| `experiment/normalized.yaml` | `results/normalized/` |
+| `experiment/uk_no_pos.yaml`, `experiment/uk_only_<group>.yaml` | `results/feature_sets/<tag>/` |
+| `baselines/raw.yaml`, `baselines/normalized.yaml` | `results/baselines/`, `results/normalized/baselines/` |
+| `baselines/fusion.yaml` | `results/baselines/fusion_{mean,weighted,stacking}/` |
+| `feature_importance/cross_book.yaml` | `results/importance/cross_book/` |
+
+```yaml
+# configs/experiment/uk_no_pos.yaml
+script: experiment.py
+only: uk
+mode: cross_book
+exclude_features: [PartOfSpeech]
+tag: uk_no_pos
+```
+
+`experiment.py`, `baselines.py` and `feature_importance.py` take
+`--config FILE`. A key is the option of the same name (`exclude_features` for
+`--exclude-features`), and `script` names the script the file is for. Missing
+keys take the defaults below. Options given on the command line override the
+file, for example `--config configs/experiment/main.yaml --lengths 100 200`
+or `--no-normalize`.
+
+`authorship/config.py` validates files and command line alike with Pydantic: unknown
+keys, a config for another script, repeated or out-of-range lengths, unknown
+modes, a feature selection without `tag`, and tags or feature names that are
+not plain names all stop the run before anything is computed. Files are read
+with `yaml.safe_load` (no Python objects) and limited to 64 KB. Every run
+record gets a `config` section: the file (path and SHA-256), if any, and the
+values the run used.
+
+Not in the configs: the random seed, the 40 chunks per author, the 5 folds,
+the overlap threshold and the classifier settings. Saved splits and cached
+vectors depend on them, so they stay in code (`seed.py`,
+`preprocessing/chunks.py`, `splits.py`, `models.py`); every run record lists
+them under `settings`.
+
+### CLI
+
+- `--mode within_book` (default) — StratifiedKFold on all chunks; book metadata
+  kept for alignment but not used in splitting, so chunks of the same book can
+  be in both train and test.
+- `--mode cross_book` — For each `r` in `0..min_books-1` (min over authors of
+  `*.txt` count), the `r`‑th book of each author is **held out for testing**;
+  train = all other books and chunks. Test chunks whose text also occurs in a
+  training book of the same author are excluded (see below). Output:
+  `all_results_cross_book.csv`, `round` = `r` (and `fold` empty in CSV), std
+  is across rounds, not 5.
+- `--mode both` — runs `within_book` and `cross_book` sequentially.
+- `--features NAME…` / `--exclude-features NAME…` — classify with a subset of
+  the cached features. `NAME` is a StyloMetrix group or a feature code;
+  `--list-features` prints both for each language. Groups differ by language
+  (`Lexical`, `PartOfSpeech`, `Syntactic` exist in both; `Grammar`,
+  `READABILITY` only in UK; `VerbTenses`, `Pronouns`, `Statistics`, `General`,
+  `Hurtlex` only in EN), so a name missing in one language is ignored there,
+  and a selection that leaves a language with no features is an error. No
+  re-extraction is needed.
+- `--normalize` / `--no-normalize` — features from normalized chunk texts (see
+  [Text normalization](#text-normalization)); results in `results/normalized/`.
+- `--workers N` (default 2) — processes that extract missing StyloMetrix
+  vectors in parallel before classification; each loads its own spaCy model
+  (up to ~3 GB of memory on the CPU).
+- `--device auto|cpu|gpu` (default `auto`) — where spaCy runs. `auto` uses the
+  GPU (CUDA or Apple MPS) when available and the CPU otherwise; `gpu` fails
+  without one. The vectors are identical on both, so the cache is shared. MPS
+  is not visible inside a sandboxed shell (e.g. a Cursor agent sandbox), where
+  `auto` falls back to the CPU.
+- `--parse book|chunk` (default `book`) — how StyloMetrix gets its spaCy
+  parse; see [Parsing](#parsing). `baselines.py` and `feature_importance.py`
+  take the same option, to read the matching cache.
+- `--tag NAME` — required with a feature selection. Results are written to
+  `results/feature_sets/<NAME>/` (same CSV names as below) together with
+  `feature_set.json` (the selection and the resolved feature codes per
+  language), so the full-feature results in `results/` are never overwritten.
+  Plot with `python plot.py --input results/feature_sets/<NAME>/all_results.csv`.
+
+```bash
+python experiment.py --only uk --mode both --exclude-features PartOfSpeech --tag uk_no_pos
+python experiment.py --only uk --mode both --features Lexical --tag uk_lexical
+```
+
+Saved splits: `results/splits/<lang>/<mode>_<L>.json` (committed) record the
+train/test assignment of every chunk by text hash, with `corpus_version` and
+the split parameters. A run reuses a saved split while all three still match
+and rebuilds it otherwise, so every model evaluated on the same corpus sees
+exactly the same folds and rounds.
+
+- `within_book`: `n_folds` and each chunk's `fold`.
+- `cross_book`: `rounds` (held-out book per author) and, for each chunk,
+  `test_round`, `overlap` and `excluded`. `overlap` is the share of the
+  chunk's word 8-grams (lowercased, ї/ґ folded) that also occur in the
+  author's other books, ignoring 8-grams found in books of more than one author
+  (tables of contents, stock phrases). Chunks with `overlap >= 0.10` are left
+  out of the test set; they still train in the other rounds.
+
+Feature cache: `results/features/<lang>/stylometrix-<version_id>/`, one store
+per language and extractor version, shared by all lengths and modes:
+
+- `vectors.parquet` — one row per chunk, indexed by the SHA-256 of its text;
+  only chunks not yet in the store are sent to StyloMetrix. A run first
+  collects the chunks of every length, extracts the missing ones (`--workers`,
+  `--device`) and saves the store about once a minute, so an interrupted run
+  resumes where it stopped. The other scripts only read the store and stop
+  if a chunk is missing.
+- `extractor.json` — what `version_id` hashes: StyloMetrix and spaCy versions,
+  spaCy model name and version, the metric list (custom metrics included)
+  and, for `--parse book`, the segmentation and normalization settings.
+  Changing any of them starts a new store instead of reusing stale vectors.
+- `schema.json` — code, StyloMetrix category and English name of each feature.
+
+### Parsing
+
+The spaCy transformer parse is about 90% of the extraction time. Every
+chunk is a window of a book, and the windows of the 19 lengths overlap, so
+parsing every chunk on its own (`--parse chunk`) parses the same text again
+and again: 3.4M words for English and 2.7M for Ukrainian, against corpora of
+2.6M and 0.7M words.
+
+`--parse book` (the default) parses each book once:
+
+1. The book is cut into segments of about 500 words. Each segment ends at the
+   first sentence end (`.`, `!`, `?`, `…`, possibly followed by closing
+   quotes or brackets) within 100 words after the 500th word. The cuts are
+   made on the raw tokens, so raw and normalized books have the same segments.
+2. Only the segments that some chunk touches are parsed: 2.0M words for
+   English and 0.67M for Ukrainian. Every parse is saved in
+   `results/parses/<lang>/<spacy model>-<id>/` (spaCy `DocBin`, keyed by the
+   segment text, about 13 KB per segment), so later runs, new lengths or new
+   metrics need no parsing at all.
+3. Each chunk is cut out of the concatenated segment parses and becomes its
+   own `Doc` (`Span.as_doc`; tokens whose head lies outside the chunk are
+   attached to its root). Only the StyloMetrix pipe runs on it.
+
+A chunk's vector therefore depends on the text around it, so raw and
+normalized runs get separate stores. Vectors from the two parse modes are
+not identical, because a transformer tags a token slightly differently when
+the text starts somewhere else; see section 20 of [NOTES.md](NOTES.md) for
+how much this changes and the check that the results agree.
+
+## Corpus manifest
+
+`corpus_manifest.json` (committed) has one record per text: path, language,
+author, work, genre, edition, source URL, word count, sha256, download time,
+optional `notes` on known problems, and `provenance`:
+
+- Wikisource: the pages the text was assembled from, with revision ids.
+- Gutenberg: release date and "most recently updated" date from the header.
+- `status`: `downloaded` (recorded at download), `matches_source` (a later
+  re-fetch gave identical text) or `source_changed` (the live source now
+  differs; the local file is kept). For changed Wikisource works each page
+  also has `revid_at_download`, the revision current at download time.
+
+`corpus_version` is a hash of all paths and text hashes, so it changes exactly
+when a text changes. Work, genre and notes are curated in
+`authorship/corpus/books.py`.
+
+## Length grid (words)
+
+Step 50: 100–500 (100, 150, …, 500); step 100: 500–1000; step 250: 1000–1500
+(1000, 1250, 1500); step 500: 1500–3000 (1500, 2000, 2500, 3000) — 19
+lengths, deduplicated on boundaries (see `DEFAULT_LENGTHS` in
+`authorship/config.py`).
+
+## Output
+
+| File                                                                               | Content                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `english.csv`, `ukrainian.csv`                                                     | `mode, language, length, fold, round, accuracy, macro_f1, n_test, n_excluded` (within: `round` null; cross: `fold` null; `n_excluded` = test chunks dropped for overlap) |
+| `predictions.csv`, `predictions_cross_book.csv`                                    | predicted author of every test chunk: `mode, language, length, fold, round, text_sha256, book, author, predicted` (input of `stats.py`)                                  |
+| `all_results.csv`                                                                  | from `--mode within_book`                                                                                                                                                |
+| `all_results_cross_book.csv`, `english_cross_book.csv`, `ukrainian_cross_book.csv` | from `cross_book` or `both`                                                                                                                                              |
+| `accuracy_vs_length.png`                                                           | from `plot.py`                                                                                                                                                           |
+| `run_within_book.json`, `run_cross_book.json`                                      | run record for the CSVs of that mode (see below)                                                                                                                         |
+
+### Run records
+
+Every run writes a JSON record next to its CSVs: `run_<mode>.json` from
+`experiment.py` and `baselines.py`, and `run_<lang>.json` from
+`feature_importance.py`. It holds:
+
+- `git`: the commit, plus `dirty`, the changed tracked files with a hash of
+  `git diff HEAD`, and hashes of untracked `.py` files. Commit before a run
+  you want to cite, so the record points at exactly the code that ran.
+- `corpus`: `corpus_version` and whether `corpus_manifest.json` matches it.
+- `extractors`: the extractor `version_id`, cache directory, StyloMetrix,
+  spaCy and model versions, and the metric list.
+- `settings` and `split_params`: lengths, seed, samples per author, all
+  classifier parameters, and the split parameters.
+- `packages`, `python`, `platform`: every installed package and its version.
+- `data_quality`: per language and length, `n_samples` and `n_nan_dropped`,
+  which features were NaN, and how many dropped rows each author lost.
+  StyloMetrix returns NaN when a metric fails, and those rows are left out of
+  training and testing.
+- `argv`, `started_at`, `finished_at`, `outputs`.
+
+Paths are relative to the project; the record has no user or host names.
+
+### MLflow
+
+Every script (`experiment.py`, `baselines.py`, `feature_importance.py`,
+`stats.py`, `textnorm.py`) also logs each run record to MLflow, with a local
+SQLite database in `results/mlflow/` (not in git). `--no-mlflow` turns this
+off. The files in `results/` stay the source of truth; MLflow is an index
+over them for searching, comparing and charting runs:
+
+```bash
+python track.py sync      # log every record in results/ not logged yet (after a clone, or after --no-mlflow)
+python track.py ui        # browse at http://127.0.0.1:5000 (--port to change)
+```
+
+Each record becomes one run:
+
+- experiment: `classification` (Random Forest, baselines, feature sets and
+  normalized runs together, so their curves share one chart),
+  `feature_importance`, `stats` or `textnorm`; the run name is the record's
+  path in `results/` (e.g. `feature_sets/uk_no_pos/cross_book`);
+- parameters: `method`, `mode`, `feature_set`, `normalize`, the corpus
+  version, extractor versions, and every classifier, split and config setting;
+- metrics: `<lang>/accuracy`, `<lang>/accuracy_std` and `<lang>/macro_f1`
+  with the text length as the step, so the MLflow chart is the
+  accuracy-by-length curve, plus `<lang>/mean_accuracy`; importance per group
+  and length; and the numbers of `stats.py` (Friedman p, mean ranks, plateau
+  lengths, McNemar p and differences by length);
+- tags: git commit and dirty state, `argv`, record path and SHA-256;
+- artifacts: the record and its output files.
+
+A record is logged once (by its SHA-256), so `sync` can run any time; a
+rerun that rewrites a record adds a new run and keeps the old one. If
+logging fails, the results are still written and the script only warns. To
+rebuild the index, delete `results/mlflow/` and run `python track.py sync`.
+MLflow's telemetry is turned off before it is imported, and the UI listens
+on 127.0.0.1 only.
+
+## Statistical evaluation
+
+`stats.py` works on the saved predictions only (no retraining, seconds) and
+writes to `results/stats/`:
+
+```bash
+python stats.py summary          # intervals per length, plateau, EN vs. UK
+python stats.py compare results/predictions_cross_book.csv \
+    results/feature_sets/uk_no_pos/predictions_cross_book.csv
+python stats.py friedman results/predictions_cross_book.csv \
+    results/feature_sets/uk_only_{Lexical,Grammar,PartOfSpeech,Syntactic,READABILITY}/predictions_cross_book.csv \
+    --labels all Lexical Grammar PartOfSpeech Syntactic READABILITY --only uk --name uk_groups
+```
+
+- `summary`: `summary.csv` with accuracy and macro-F1 per mode, language and
+  length (pooled over folds or rounds) and 95% bootstrap intervals, plus
+  `gap_to_longest` (accuracy at 3000 words minus this length, with an
+  interval). The log names the shortest length from which no length is
+  significantly below the longest one. `languages.csv` /
+  `languages_overall.csv`: English minus Ukrainian per length (bootstrap
+  interval, Holm-corrected p) and a Wilcoxon signed-rank test over the 19
+  lengths. `accuracy_ci.png`: both metrics with interval bands.
+- `compare A B`: two settings on the same test chunks. Per length: B − A
+  with a paired bootstrap interval, the chunks only A or only B got right,
+  and an exact McNemar test (Holm-corrected over lengths). `_overall.csv`: a
+  Wilcoxon signed-rank test over lengths. Stops if the files' test chunks
+  differ (other corpus version or splits).
+- `friedman A B C …`: Friedman and Iman–Davenport tests over
+  (language, length, fold/round) blocks, Nemenyi post-hoc p-values and
+  critical difference, and a critical-difference diagram (`_cd.png`).
+  `--metric macro_f1`, `--mode within_book`, `--only uk|en` select the blocks.
+
+Bootstrap: books are resampled within each author (`--unit book`, default),
+because chunks of one book are not independent; `--unit chunk` resamples
+chunks and gives narrower intervals. Macro-F1 averages the F1 of the authors
+present in the test set, each with equal weight, so an author the model
+fails on is visible even when they have few test chunks. Each command
+writes a `run_<output>.json` record with the input files' hashes.
+
+## Feature importance
+
+```bash
+python feature_importance.py                      # both languages, all lengths, cross_book
+python feature_importance.py --only uk --lengths 500 1000 --mode within_book
+```
+
+Reads only the feature cache and saved splits (run `experiment.py` for the
+same lengths first) and uses the same classifier. For every length and every
+fold or round it measures, on the test chunks:
+
+- `permutation_drop` — accuracy lost when all features of one StyloMetrix group
+  are shuffled together across test chunks (mean of 10 shuffles). Shuffling a
+  whole group sidesteps correlated features hiding each other.
+- `only_accuracy` / `without_accuracy` — a model retrained on that group alone,
+  or on everything except it.
+- add-features curve — features ranked by the full model's impurity importance
+  (from training chunks only), accuracy with the top-k for growing k.
+
+Output in `results/importance/<mode>/`: `group_importance_<lang>.csv`,
+`feature_importance_<lang>.csv` (importance and rank of every feature per
+round), `add_features_curve_<lang>.csv`, and the plots
+`group_importance_<lang>.png` and `add_features_<lang>.png`, plus the run
+record `run_<lang>.json`. Each run overwrites the files of the languages it
+covers.
+
+## Baselines
+
+```bash
+python baselines.py                                   # the four baselines, both modes, both languages
+python baselines.py --methods char_svm delta --mode cross_book --only uk
+python baselines.py --config configs/baselines/fusion.yaml   # the three fusion methods (about an hour)
+python stats.py friedman results/predictions_cross_book.csv \
+    results/baselines/{logreg,hgb,char_svm,delta}/predictions_cross_book.csv \
+    --labels rf logreg hgb char_svm delta --name methods_cross_book
+```
+
+Every method runs on the same chunks and saved splits as `experiment.py`
+(the StyloMetrix cache must exist for those lengths), so `stats.py compare`
+and `friedman` apply directly. Fixed, common settings; nothing is tuned.
+
+| Method     | Input       | Model                                                                                    |
+| ---------- | ----------- | ---------------------------------------------------------------------------------------- |
+| `logreg`   | StyloMetrix | standardized features, logistic regression (`C=1`)                                       |
+| `hgb`      | StyloMetrix | `HistGradientBoostingClassifier` (defaults)                                              |
+| `char_svm` | chunk text  | TF-IDF of character 2–4-grams (case kept, sublinear tf, `min_df=2`), `LinearSVC` (`C=1`) |
+| `delta`    | chunk text  | Burrows' Delta on the 300 most frequent words of the training chunks                     |
+
+Output in `results/baselines/<method>/`: `all_results[_cross_book].csv` and
+`predictions[_cross_book].csv` (same format as `experiment.py`) and
+`run_<mode>.json`. `results/baselines/accuracy_by_method.png` plots the mean
+accuracy per length of every method next to the Random Forest.
+
+### Fusion
+
+Does StyloMetrix add anything beyond character n-grams? The fusion methods
+(`authorship/fusion.py`) fit two block models on the same training chunks,
+`char_svm` on the text (with Platt-scaled probabilities, `models.PlattSVM`:
+`CalibratedClassifierCV`, sigmoid, 3 folds or fewer if an author has fewer
+chunks, the final SVM fit on all training chunks) and `logreg` on the
+StyloMetrix features, and combine their class probabilities:
+
+| Method            | Strategy                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| `fusion_mean`     | average of the two blocks' probabilities                                                     |
+| `fusion_weighted` | weighted average; weights on a 0.1 grid, chosen by the log loss of out-of-fold probabilities |
+| `fusion_stacking` | logistic regression on the out-of-fold probabilities of both blocks                          |
+
+Out-of-fold probabilities come from 3 inner folds of the training chunks
+only, built like the outer split: in cross_book each inner fold holds out
+whole books of every author (chunk folds if an author has one training book,
+with a warning), in within_book the folds are stratified by author. The
+strategy is a class in `fusion.STRATEGIES` and a block is a `(name, input,
+model)` entry in `models.FUSION_BLOCKS`, so a new block (e.g. neural
+embeddings) or strategy needs no change elsewhere.
+`results/baselines/accuracy_fusion.png` plots each block alone next to the
+fusions; test them with `stats.py compare`:
+
+```bash
+python stats.py compare results/baselines/char_svm/predictions_cross_book.csv \
+    results/baselines/fusion_weighted/predictions_cross_book.csv
+```
+
+## Text normalization
+
+```bash
+python textnorm.py                          # how often each rule fires, per author
+python experiment.py --normalize --mode both   # extracts StyloMetrix for the normalized texts
+python baselines.py --normalize
+python stats.py compare results/predictions_cross_book.csv \
+    results/normalized/predictions_cross_book.csv --labels rf_raw_cross rf_norm_cross
+```
+
+`authorship/preprocessing/textnorm.py` removes source typography and text that is not the author's:
+
+- Whole lines or blocks: Wikisource footnotes (`↑ …`), separator lines
+  (`——————`, `* * *`), Gutenberg `[Illustration…]` / `[Copyright…]` blocks,
+  and footnote bodies (`[1] …`, `[*] …`, `[*Footnote…]`). Author footnotes are
+  removed too, as apparatus outside the main text. Ukrainka's `[…]` stage
+  directions and Twain's bracketed asides are kept.
+- Inside tokens: `_italics_` and `*` markers, footnote references (`[1]`,
+  `{1}`), stress marks after Cyrillic letters, Unicode NFC, and one form each
+  for the apostrophe (`'`), double quotes (`"`), dash (`—`) and ellipsis
+  (`...`).
+
+Spelling is not normalized (Franko's Galician orthography stays).
+`results/normalization/changes.csv` lists how often each rule fired per author.
+
+Normalized runs keep the raw chunk windows: the windows are counted on the
+raw tokens and only their text is normalized. So they cover the same
+passages, they use the saved splits as they are, and `text_sha256` in the
+predictions is still the hash of the raw chunk, so `stats.py compare` pairs
+raw and normalized runs chunk by chunk. A window loses the tokens of removed
+blocks (a few Franko windows that were mostly footnotes keep under 90%). The
+feature cache is keyed by the normalized text, so raw and normalized vectors
+sit side by side. Results: `results/normalized/` (Random Forest) and
+`results/normalized/baselines/<method>/`; the run records hold the rule set
+under `settings.normalization`.
+
+## Experiment design (short)
+
+- Each `*.txt` = one _book_; chunks are **non-overlapping** and never span files.
+- Per author, up to `ceil(40 / n_books)` random windows from each file, then
+  trim to 40/author if needed, so _every_ book is represented when long enough
+  (needed for cross-book).
+- 5 classes; chance accuracy = 0.20.
+
+For cross-book, expect **lower** accuracy than within-book: test passages come
+from books the model has never seen.

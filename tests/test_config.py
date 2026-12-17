@@ -1,0 +1,130 @@
+"""YAML experiment configs and their merge with the command line."""
+
+import argparse
+import json
+import typing
+from collections.abc import Callable
+
+import pytest
+
+import baselines
+import experiment
+import feature_importance
+from authorship import config, paths
+from authorship.extractors.stylometrix import PARSE_UNITS
+from authorship.models import BASELINES, FUSIONS
+
+SCRIPTS: dict[str, tuple[type[config.RunConfig], Callable[[], argparse.ArgumentParser]]] = {
+    "experiment.py": (config.ExperimentConfig, experiment.build_parser),
+    "baselines.py": (config.BaselinesConfig, baselines.build_parser),
+    "feature_importance.py": (config.ImportanceConfig, feature_importance.build_parser),
+}
+CONFIGS = sorted(paths.CONFIGS_DIR.rglob("*.yaml"))
+# Run record of the committed results each config reproduces.
+RECORDS = {
+    "experiment/main.yaml": "run_cross_book.json",
+    "experiment/normalized.yaml": "normalized/run_cross_book.json",
+    "experiment/uk_no_pos.yaml": "feature_sets/uk_no_pos/run_cross_book.json",
+    **{f"experiment/uk_only_{g}.yaml": f"feature_sets/uk_only_{g}/run_cross_book.json"
+       for g in ("Lexical", "Grammar", "PartOfSpeech", "Syntactic", "READABILITY")},
+    "baselines/raw.yaml": "baselines/char_svm/run_cross_book.json",
+    "baselines/normalized.yaml": "normalized/baselines/char_svm/run_cross_book.json",
+    "baselines/fusion.yaml": "baselines/fusion_mean/run_cross_book.json",
+    "feature_importance/cross_book.yaml": "importance/cross_book/run_uk.json",
+}
+
+
+def parse(script: str, argv: list[str]) -> tuple[dict, dict]:
+    model, build = SCRIPTS[script]
+    _, record = config.parse_args(build(), model, argv)
+    return record["values"], record
+
+
+def test_default_lengths():
+    assert config.DEFAULT_LENGTHS == (
+        100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1250, 1500, 2000, 2500, 3000
+    )
+
+
+def test_every_committed_result_has_a_config():
+    assert sorted(c.relative_to(paths.CONFIGS_DIR).as_posix() for c in CONFIGS) == sorted(RECORDS)
+
+
+@pytest.mark.parametrize("path", CONFIGS, ids=lambda p: p.relative_to(paths.CONFIGS_DIR).as_posix())
+def test_config_matches_its_committed_run(path):
+    """The config gives the same arguments as the command line of the committed run."""
+    record = json.loads((paths.RESULTS_DIR / RECORDS[path.relative_to(paths.CONFIGS_DIR).as_posix()]).read_text())
+    from_config, source = parse(record["script"], ["--config", str(path)])
+    from_argv, _ = parse(record["script"], record["argv"])
+    assert from_config == from_argv
+    assert source["source"]["path"] == path.relative_to(paths.ROOT).as_posix()
+    assert len(source["source"]["sha256"]) == 64
+
+
+def write(tmp_path, text: str):
+    path = tmp_path / "run.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_command_line_overrides_the_config(tmp_path):
+    path = write(tmp_path, "script: experiment.py\nlengths: [100, 200]\nnormalize: true\nworkers: 1\n")
+    values, _ = parse("experiment.py", ["--config", str(path), "--lengths", "300", "--no-normalize"])
+    assert values["lengths"] == [300] and values["normalize"] is False and values["workers"] == 1
+
+
+def test_defaults_without_a_config():
+    values, record = parse("baselines.py", [])
+    assert values == config.BaselinesConfig(script="baselines.py").model_dump()
+    assert values["methods"] == list(BASELINES) and record["source"] is None
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("script: experiment.py\nlenghts: [100]\n", "lenghts: Extra inputs are not permitted"),
+        ("script: baselines.py\n", "this config is for baselines.py"),
+        ("script: experiment.py\nfeatures: [Lexical]\n", "need tag"),
+        ("script: experiment.py\nfeatures: [Lexical]\ntag: ../up\n", "tag: String should match pattern"),
+        ("script: experiment.py\nfeatures: ['Lexical; rm']\ntag: x\n", "features.0"),
+        ("script: experiment.py\nlengths: [100, 100]\n", "lengths must not repeat"),
+        ("script: experiment.py\nlengths: [5]\n", "lengths.0"),
+        ("script: experiment.py\nmode: all\n", "mode"),
+        ("script: experiment.py\nworkers: 100000\n", "workers"),
+        ("- experiment.py\n", "a config is a mapping"),
+        ("script: [unclosed\n", "not valid UTF-8 YAML"),
+        ("script: !!python/object/apply:os.system [echo hi]\n", "not valid UTF-8 YAML"),
+    ],
+)
+def test_invalid_configs(tmp_path, text, message):
+    with pytest.raises(ValueError, match=message.replace("[", r"\[").replace(".", r"\.")):
+        config.load_config(write(tmp_path, text), config.ExperimentConfig)
+
+
+def test_config_size_limit(tmp_path):
+    path = write(tmp_path, "script: experiment.py\n" + "# padding\n" * 10_000)
+    with pytest.raises(ValueError, match="limited to 64 KB"):
+        config.load_config(path, config.ExperimentConfig)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [["--lengths", "5"], ["--tag", "../up", "--features", "Lexical"], ["--features", "Lexical"], ["--workers", "0"]],
+)
+def test_invalid_command_line_values(argv, capsys):
+    with pytest.raises(SystemExit):
+        parse("experiment.py", argv)
+    assert "error" in capsys.readouterr().err
+
+
+def test_bad_config_path_is_a_usage_error(tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        parse("experiment.py", ["--config", str(tmp_path / "missing.yaml")])
+    assert "config file not found" in capsys.readouterr().err
+
+
+def test_schema_choices_match_the_code():
+    assert config.BASELINE_METHODS == BASELINES
+    assert typing.get_args(config.Method) == BASELINES + FUSIONS
+    parse_field = config.RunConfig.model_fields["parse"].annotation
+    assert typing.get_args(parse_field) == PARSE_UNITS

@@ -1,0 +1,6 @@
+# results/feature_sets/uk_only_Grammar/: Ukrainian, the Grammar group only
+script: experiment.py
+only: uk
+mode: cross_book
+features: [Grammar]
+tag: uk_only_Grammar

@@ -1,0 +1,3 @@
+# results/baselines/: logreg, hgb, char_svm, delta on the saved splits
+script: baselines.py
+mode: both

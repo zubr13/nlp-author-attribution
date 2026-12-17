@@ -1,0 +1,5 @@
+mode,metric,n_lengths,mean_diff_en_minus_uk,n_en_higher,n_significant_holm,wilcoxon_p
+cross_book,accuracy,19,0.06027893198862448,16,0,0.00026702880859375
+cross_book,macro_f1,19,0.09593152209132308,17,3,9.5367431640625e-05
+within_book,accuracy,19,-0.024730350693309183,7,0,0.044559478759765625
+within_book,macro_f1,19,-0.020512198269704005,8,0,0.11337661743164062

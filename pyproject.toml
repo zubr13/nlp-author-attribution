@@ -1,0 +1,42 @@
+[project]
+name = "text-length-stylometrix"
+version = "0.1.0"
+requires-python = "==3.11.*"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not slow' -p no:anyio"
+markers = [
+    "slow: needs the spaCy transformer models, the local feature cache or an MLflow database (run with -m slow)",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:spacy.*",
+    "ignore::DeprecationWarning:thinc.*",
+    "ignore::DeprecationWarning:torch.*",
+    "ignore::DeprecationWarning:matplotlib.*",
+    "ignore::DeprecationWarning:sklearn.*",
+    "ignore::FutureWarning",
+]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = [".venv", "results"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle errors, bugbear, bandit (security), pyupgrade
+select = ["F", "E4", "E7", "E9", "B", "S", "UP"]
+ignore = [
+    "S311",  # `random` draws deterministic, seeded samples; nothing security-related
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["*.py", "authorship", "tests"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true

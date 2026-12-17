@@ -1,0 +1,25 @@
+{
+  "tag": "uk_only_Syntactic",
+  "include": [
+    "Syntactic"
+  ],
+  "exclude": [],
+  "normalize": false,
+  "features": {
+    "uk": [
+      "SY_NARRATIVE",
+      "SY_NEGATIVE",
+      "SY_PARATAXIS",
+      "SY_NON_FINITE",
+      "SY_QUOTATIONS",
+      "SY_EXCLAMATION",
+      "SY_QUESTION",
+      "SY_ELLIPSES",
+      "SY_POSITIONING",
+      "SY_CONDITIONAL",
+      "SY_IMPERATIVE",
+      "SY_AMPLIFIED_SENT",
+      "SY_NOUN_PHRASES"
+    ]
+  }
+}

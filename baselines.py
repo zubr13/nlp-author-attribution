@@ -1,0 +1,74 @@
+"""Baselines on the same chunks and saved splits as ``experiment.py``.
+
+Each method is evaluated on the saved ``within_book`` / ``cross_book``
+splits, so its test chunks are exactly those of the Random Forest run and
+``stats.py compare`` / ``friedman`` can test the methods against each other.
+Only the StyloMetrix cache is read (it also defines the chunks left out for
+NaN features); run ``experiment.py`` first.
+
+On StyloMetrix features (does the conclusion depend on Random Forest?):
+
+- ``logreg``: standardized features, multinomial logistic regression.
+- ``hgb``: scikit-learn's histogram gradient boosting.
+
+On the chunk text (are StyloMetrix features needed at all?):
+
+- ``char_svm``: TF-IDF of character 2-4-grams (case and punctuation kept,
+  sublinear tf), linear SVM.
+- ``delta``: Burrows' Delta on the most frequent words of the training
+  chunks.
+
+On both (does StyloMetrix add anything beyond character n-grams?), only with
+``--methods`` or ``--config configs/baselines/fusion.yaml``:
+
+- ``fusion_mean``, ``fusion_weighted``, ``fusion_stacking``: the char SVM
+  (Platt-scaled probabilities) and the StyloMetrix logistic regression,
+  their probabilities averaged, averaged with weights, or stacked
+  (``authorship/fusion.py``); also plotted in
+  ``results/baselines/accuracy_fusion.png`` against each model alone.
+
+Hyperparameters are fixed, common defaults; nothing is tuned on test data
+(``authorship/models.py``). Output: ``results/baselines/<method>/`` with
+``all_results[_cross_book].csv`` and ``predictions[_cross_book].csv`` in the
+format of ``experiment.py``, a ``run_<mode>.json`` record, and
+``results/baselines/accuracy_by_method.png`` (with the Random Forest from
+``results/``). With ``--normalize`` the methods see the normalized chunk
+texts and features, and everything goes to ``results/normalized/baselines/``
+(Random Forest from ``results/normalized/``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from authorship import config, logs, run_record
+from authorship.models import BASELINES, FUSIONS
+from authorship.runs import baselines
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--only", choices=["en", "uk"], help="run one language only")
+    p.add_argument("--lengths", type=int, nargs="+", help="override the length grid")
+    p.add_argument("--mode", choices=["within_book", "cross_book", "both"],
+                   help="split(s) to evaluate on (default: both)")
+    p.add_argument("--methods", nargs="+", choices=[*BASELINES, *FUSIONS],
+                   help="methods to run (default: the four baselines, without fusion)")
+    p.add_argument("--normalize", action=argparse.BooleanOptionalAction,
+                   help="normalized chunk texts and features (run experiment.py --normalize first); "
+                   "output in results/normalized/baselines/")
+    config.add_parse_argument(p)
+    config.add_mlflow_argument(p)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    logs.setup()
+    args, config_record = config.parse_args(build_parser(), config.BaselinesConfig, argv)
+    record = run_record.start("baselines.py", argv) | {"config": config_record}
+    return baselines.run(args, record)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

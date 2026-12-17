@@ -1,0 +1,5 @@
+mode,language,metric,a,b,n_lengths,mean_diff_b_minus_a,n_b_higher,n_b_lower,wilcoxon_p
+within_book,en,accuracy,delta_raw_within,delta_norm_within,19,-0.00026315789473684817,5,5,0.7957199701326212
+within_book,en,macro_f1,delta_raw_within,delta_norm_within,19,0.00030447310601741515,9,7,0.7959872153886274
+within_book,uk,accuracy,delta_raw_within,delta_norm_within,19,0.0016447577174945605,7,2,0.26039294361048326
+within_book,uk,macro_f1,delta_raw_within,delta_norm_within,19,0.0021821496578054286,9,2,0.050460608611093596

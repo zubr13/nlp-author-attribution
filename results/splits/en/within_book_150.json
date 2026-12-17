@@ -1,0 +1,1213 @@
+{
+ "lang": "en",
+ "mode": "within_book",
+ "length": 150,
+ "corpus_version": "ce892d16d6669b10",
+ "params": {
+  "seed": 42,
+  "max_folds": 5
+ },
+ "n_folds": 5,
+ "chunks": [
+  {
+   "text_sha256": "40f76817b29b4746fe7dd556c6529a8958615d3ee8ca982cbeb3ad817c7ce6f7",
+   "author": "austen",
+   "book": "emma",
+   "fold": 2
+  },
+  {
+   "text_sha256": "e828e7de4e5c710769f5103bbae4ee98bcc5e498d3ff1fb9bfc1f01c3772e703",
+   "author": "austen",
+   "book": "emma",
+   "fold": 2
+  },
+  {
+   "text_sha256": "982f2c7f170f0b923bb8bff623d5b712acdc9c6a369358d8950b7cacd7218691",
+   "author": "austen",
+   "book": "emma",
+   "fold": 1
+  },
+  {
+   "text_sha256": "61e7a81b3aadb11a61453d5393cfb57766d5fb6ea69d8fd77fbfdce64c1ec06c",
+   "author": "austen",
+   "book": "emma",
+   "fold": 3
+  },
+  {
+   "text_sha256": "92f851cd82f74afa85428f4c4ca23a3de04021abb31b0a495ca274a0848d8c5e",
+   "author": "austen",
+   "book": "emma",
+   "fold": 0
+  },
+  {
+   "text_sha256": "667140c107a8c1c626bce31664c0fda20c783d25e017621fa6d792cb77d755a2",
+   "author": "austen",
+   "book": "emma",
+   "fold": 1
+  },
+  {
+   "text_sha256": "822137b1e2ca3789a0b838451b73093b8678cc201754aed2f0b7edf9f926e606",
+   "author": "austen",
+   "book": "emma",
+   "fold": 4
+  },
+  {
+   "text_sha256": "364305f4dfd365ba00f1fd1d53e65e1e26e9131cc459eca1a32954244f4b8684",
+   "author": "austen",
+   "book": "emma",
+   "fold": 3
+  },
+  {
+   "text_sha256": "b549736a0dfe365983076ad34ee73246d86787e2bf5c87c6bd9d944e35597eb4",
+   "author": "austen",
+   "book": "emma",
+   "fold": 4
+  },
+  {
+   "text_sha256": "3aeeac7f3ecb11b0c7c768f14089aaf76718a0440f0d1f58e6f2aebe998b4ee2",
+   "author": "austen",
+   "book": "emma",
+   "fold": 0
+  },
+  {
+   "text_sha256": "291b56354870222c603981050a311684193ce326e5c0d334b1127a6b9919ff7e",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 3
+  },
+  {
+   "text_sha256": "5c4c267bf52e2a430f9f575aae26832e81ac83d695c76e23c68f37008f26f272",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 1
+  },
+  {
+   "text_sha256": "4022ee483bcb6d822ca72a327bdc06dcfa29d7e366c7babcd73886e974ee5df7",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 1
+  },
+  {
+   "text_sha256": "aaf8ab397f724c0dd76b2d28c27e5ea29cd8ef1bd75b2f95cac2d364a2341eed",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 3
+  },
+  {
+   "text_sha256": "1abd9b645eaa954b61260e0e635d6b22f88c2419ad52971ddce77f34bbc636d7",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 4
+  },
+  {
+   "text_sha256": "e6f62ce730bff869d82df92eeb74b7083a03c84288fa2ea996fcdf8b3396abe2",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 1
+  },
+  {
+   "text_sha256": "6814c714a536b44c74cbc127e52e3a08634f5a0aa4f46ac56ac818c57495fc93",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 2
+  },
+  {
+   "text_sha256": "f517d593b670836d0b7beb94199aa0779656933b96a4f210635f1c42dcd5ccb6",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 3
+  },
+  {
+   "text_sha256": "f4b6c3fbeba37081706b17cd7cdce44c9774bccf9165bd33bbd331a9fa226f8a",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 0
+  },
+  {
+   "text_sha256": "851870c88132394ad7786daf667e91835d2f4c119a866d52dd0f92e13345f27c",
+   "author": "austen",
+   "book": "mansfield_park",
+   "fold": 4
+  },
+  {
+   "text_sha256": "cc654601bc61a3f92566a86910846a196dd8ab946a203a26e20fafa49c40c764",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 0
+  },
+  {
+   "text_sha256": "562360354e0d924c4fe36998e9ca017a6073559707a6d60dd1f47da42f942f2f",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 1
+  },
+  {
+   "text_sha256": "ab36d6c676fa4f02501a17b679a7af06c38a2072a4c7a0210e7672da9d446e45",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 0
+  },
+  {
+   "text_sha256": "c1283bac1a4ba39f7db56bfc34aae074072dcf321818e551fe1ffae68ccc66dc",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 3
+  },
+  {
+   "text_sha256": "5499aaca1c01d84b2842d24f3fef57f649bb576366bfd3b3366af0725a6a440f",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 2
+  },
+  {
+   "text_sha256": "8687956f72baffd3d72edcc759c7cdd0555abb44eb503fe83d26fdc90a4dd5e7",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 0
+  },
+  {
+   "text_sha256": "aa8cd18abe4fadfe57299ed358ca3dedcf9a9e0dfac0da0a36a13ad6705bd844",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 3
+  },
+  {
+   "text_sha256": "97f69e720da33f8baf767fb14c98dd74992917cbfa7b7c9713dac0d6af840b12",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 4
+  },
+  {
+   "text_sha256": "532bc41f656959877cfbe7e687de52f1c1aaff5b0dd7b454eb760fb1de7fc41b",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 0
+  },
+  {
+   "text_sha256": "97ee73f9b5a2a6be128de2f1441215b60be7f6f6597ac2ea01f80384ce50e6e7",
+   "author": "austen",
+   "book": "pride_and_prejudice",
+   "fold": 4
+  },
+  {
+   "text_sha256": "d86d39114d0f0d7d006fc62d106f31435a2ecd3684e1bb25c7ed62d5340b9ea7",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 2
+  },
+  {
+   "text_sha256": "ff97cac7eeb4210201879f24b06f946a6a71926dbf286de46d843f663ac46f39",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 4
+  },
+  {
+   "text_sha256": "7289c6ad881ce064908800cffe41c86d0431e03b9a7cad033243ae1a349335db",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 1
+  },
+  {
+   "text_sha256": "7d23e4a9822213227d04b0f75c7e7205bf88a1b6db523adee9ca972330915ea6",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 2
+  },
+  {
+   "text_sha256": "3df57610373980d5039234f4f6e83e2546ad6c480e3fa3b5a06cf359924b083e",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 2
+  },
+  {
+   "text_sha256": "2a17e6e7e31111190682aabd4231f529797a2d69c35ba9a4bba6b5cf9b7feaa8",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 2
+  },
+  {
+   "text_sha256": "d773b28753f1e948ab6aadaf3e18e305ed11326019deecb346f1c4f622ecd37a",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 0
+  },
+  {
+   "text_sha256": "a6ea674711a9c51d83ea5c8f8cacd4246c8eadbf96ae65a4c7baca1bf99c46d5",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 1
+  },
+  {
+   "text_sha256": "3a5c3722c3ca16f5c8fac83b1609dff0c756000084f6d486f9a3b890e8eccdaf",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 3
+  },
+  {
+   "text_sha256": "95d618c240ea798220e520be8946d1452b59f46e0ae181d1337ce8ad7c011bb3",
+   "author": "austen",
+   "book": "sense_and_sensibility",
+   "fold": 4
+  },
+  {
+   "text_sha256": "4e6fd6c8dd323967a309f3cd6a6454f36921c8bab89145fc0302b5d23381ecd4",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 2
+  },
+  {
+   "text_sha256": "c8697d19f148e948b253013c8ac184516a944f91d4bad5f34091e68ff0f1306b",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 0
+  },
+  {
+   "text_sha256": "4cfcfe8e1e4f9b58d18ee931a9de3841e15d2c077064c5f776c1f02ddc445c7c",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 3
+  },
+  {
+   "text_sha256": "de9996675a4e63c4448aae0949554dab11a43cf4d7da3d9e9bc00412be31eb23",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 0
+  },
+  {
+   "text_sha256": "f30e1efc278251e676cd815bc18ab19391ac68e4806f0ae72dcb407485f01332",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 4
+  },
+  {
+   "text_sha256": "ffe1e4c0ec2b37fa5ff0e576e91dd6c0acfbcfdc1bb0c22cd41a35ebfef6eab5",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 2
+  },
+  {
+   "text_sha256": "69c2024d3384ff9ded6e4f800235c09cec481d64dc544b160edeb082d34f69b6",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 1
+  },
+  {
+   "text_sha256": "7a255f3a12b3a9a6035affb6bbe6d208d5efa33d9df32cf969d1f48a350c8f0e",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 4
+  },
+  {
+   "text_sha256": "525c400d4ac67a760984bd0a7b415433ba93c4d0c8dd5fca5eb0839b29390a4b",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 1
+  },
+  {
+   "text_sha256": "be428dd3e33437ff011a800aab7c886766e4f845366adc0e5a11f6bbc027c502",
+   "author": "dickens",
+   "book": "david_copperfield",
+   "fold": 1
+  },
+  {
+   "text_sha256": "1e5614eb056d560df3a59a844f4e16e943d8e109f8babd32566556d15e3c9dd7",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 3
+  },
+  {
+   "text_sha256": "c8c6e439bf258788bf52fbd4e39893897bf5fda2808d0888d25ed33465c5c04f",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 1
+  },
+  {
+   "text_sha256": "f610e51e944d0f231299eab9c45ccf03f7c09917096c4112ec3d81590043775d",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 2
+  },
+  {
+   "text_sha256": "44b33a9b33bb16b255fd8f6aebbeb36698489d0ccc0da0b80caa18ec60b4ac98",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 0
+  },
+  {
+   "text_sha256": "f1fbce3249ac783f96c1db71b5bb5651f42e6acc79a68edd181c1d88d6990cfe",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 2
+  },
+  {
+   "text_sha256": "43cf7776f600ce8551d253908ec725fc2519b46521bca7045303145f1fd6bf4b",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 3
+  },
+  {
+   "text_sha256": "6c70a611c7dd86ef880baf7a982d129278ca260a5c6a70afe0b2383d1e469b25",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 3
+  },
+  {
+   "text_sha256": "03c56c06d9d83dd992ab1b972e6299ff01a349ccb614200b5d0cfb53d6bcd83b",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 4
+  },
+  {
+   "text_sha256": "8f61269e0d55881458e8cb604a723200325450615aaecf24eee005291adc646d",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 4
+  },
+  {
+   "text_sha256": "62a992cdf0c46e9a29477650f0fdefdc6475d21d7ed633c43b50ea6c41eab802",
+   "author": "dickens",
+   "book": "great_expectations",
+   "fold": 4
+  },
+  {
+   "text_sha256": "cb7638a5b1008a7b1d83589537a159e0752701e372e193285a5396e5bf0ad78f",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 2
+  },
+  {
+   "text_sha256": "c58899476a4023c40f208c302a6c123cceb8c259409c2cef07e5b3ec126ecaa8",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 4
+  },
+  {
+   "text_sha256": "5ac5711e563c3e0ad05b5881b6023a7e6dc94e3d590bf735cc35c18f0d4be1b4",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 0
+  },
+  {
+   "text_sha256": "f84cf5d044e738515189967843f44da5f049d746327df62b618b226d10e0596a",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 3
+  },
+  {
+   "text_sha256": "93038d874f2aa2b6ef2fbd29449d1e0c6d29709cffeaa99431495181c2244774",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 0
+  },
+  {
+   "text_sha256": "f9cbf1029b762199eaeec778cf7052483b09083993342f9168ba29df83ce94a4",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 1
+  },
+  {
+   "text_sha256": "b00e4a9b696dcb96ab64f4341370d6a22ba5b71091023ef8a7759d0c80c93bf2",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 0
+  },
+  {
+   "text_sha256": "0cf417535fc13dfb947dfe02636db4773e6c54cb0ce900dd5eb67980399970ad",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 1
+  },
+  {
+   "text_sha256": "75d982172f57435538ea5b9783a36d318d01a3baec9e3b84ce17e763e5a60b2c",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 3
+  },
+  {
+   "text_sha256": "a6a9b3c17f16b2762ad6190e52bfd0cb0805516707c0953c674f96fdfbfeefcd",
+   "author": "dickens",
+   "book": "oliver_twist",
+   "fold": 2
+  },
+  {
+   "text_sha256": "87cf2c0066da9328d35b17b70e6cf568d4021e2196770d6425418ca2401b1462",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 0
+  },
+  {
+   "text_sha256": "2287bf00bb710b9c2ba1e7270a5e26c008dda21e40751400c4631c4aaad0fb57",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 2
+  },
+  {
+   "text_sha256": "606b02de026178c9e18a6f7afaa919f0f6526faaf52902db8ac9c28b4de24aba",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 3
+  },
+  {
+   "text_sha256": "846396d2acc7b62eff22b2f02f0a54e3088ae89e1c24aca9028b02f71b638e7e",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 4
+  },
+  {
+   "text_sha256": "e3431a7008b065dc71c3ed2516ca9198343720fc19a74dbf55c63f33f40bb5a1",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 1
+  },
+  {
+   "text_sha256": "4e1a776bf6a9ac422f3f8c8a56ec64d8da93f33da42abddb76121cf38465e7d1",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 3
+  },
+  {
+   "text_sha256": "70d0552e51e4ac2eb6175a00534519e0fc95ff2544862ee5453b31147aaaddb0",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 0
+  },
+  {
+   "text_sha256": "73f8de640023562572535f1891c727632b651b45e855efe9612d687d9cb9f129",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 2
+  },
+  {
+   "text_sha256": "8600d1405e399b015afec6b4764679887e6687c9555005d40fd6ea9f32c4907d",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 4
+  },
+  {
+   "text_sha256": "cc2b8f70dd10756a673f944707b8201555c216278eb22aa1afc5cd29ab760b20",
+   "author": "dickens",
+   "book": "tale_of_two_cities",
+   "fold": 1
+  },
+  {
+   "text_sha256": "6f8914e179b272c6f747800e3c64d3e5507d31f6aa517c8666ea82225112b9ac",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 2
+  },
+  {
+   "text_sha256": "d1e13c6dbce45428889288646787516548f5f2891c14e4da51231364703d866a",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 1
+  },
+  {
+   "text_sha256": "017e170c09349109805e228ed57d204f1a327bb20c08d0731c1d5d8460684613",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 4
+  },
+  {
+   "text_sha256": "de9f792525aad02e1f9469c7da6ebcfecec3d8aa02ab81807a8e06b0d20de93a",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 0
+  },
+  {
+   "text_sha256": "181be64e761bc74b4f7cc9c8abc6f4c500eec705092a002b7354be894909aef3",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 4
+  },
+  {
+   "text_sha256": "404743b6ad380fd0417e22c5abc71f7fd754dbf98041c0494c963d6d3d2e62b3",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 0
+  },
+  {
+   "text_sha256": "edce6ce0b8a53e712413f731e215d95008aeafa689cf40683bed36fc1f8a90c5",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 2
+  },
+  {
+   "text_sha256": "8cfb213de3cf27b6544fb6ed368a9fb4ec11995bac55d2392f5f152232e444c9",
+   "author": "doyle",
+   "book": "adventures_sherlock_holmes",
+   "fold": 0
+  },
+  {
+   "text_sha256": "63776d0b7ab75843e337b7f9cf7569317e753e273611d5c000c95a7e5297f458",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 2
+  },
+  {
+   "text_sha256": "8248c7c0387725717e005d1640a763f692eea35412b66c272c62df544e3e875d",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 0
+  },
+  {
+   "text_sha256": "475c3963657a2a6f78f0436a92e3c738ea3734d09fe9b26e736cdea76471b6c1",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 3
+  },
+  {
+   "text_sha256": "b1b7e7481ae1e31a9fec2092c7d0a3a1e32f299cb0f5e6e9b73ade6391d842d9",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 4
+  },
+  {
+   "text_sha256": "3717ad52d760ec970b3ba217444619709b83458f79772c9fc3cf7c1a321571b0",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 4
+  },
+  {
+   "text_sha256": "ac667474d485c6d3e8de1defc22ef5acecc50383b33611c346d71817f9ea304e",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 4
+  },
+  {
+   "text_sha256": "f86fa42a1b0e859f78f430937daacaf12e818cf93f30a391ea3d8211e959a6db",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 2
+  },
+  {
+   "text_sha256": "db34dd179037b54944c04d4a29bc60ffff79a1c2f6dbcdc30479f1f056f2406a",
+   "author": "doyle",
+   "book": "hound_of_baskervilles",
+   "fold": 0
+  },
+  {
+   "text_sha256": "a5db23f29baa561e94f9be3ad1f5f60714122799eb33164fc406702529f917d8",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 1
+  },
+  {
+   "text_sha256": "0b04935111d18d7d279fe164e2657221b13527eca18a4bc00a48c1d19943d10f",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 4
+  },
+  {
+   "text_sha256": "5c4a7b60b8865387f32426f0789d32819c989a489adbbac9f20413dc5d1a9240",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 1
+  },
+  {
+   "text_sha256": "3523b751f015c0f47ff1b867a63cd37a443333b660780c0b8bafc30b58637d00",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 4
+  },
+  {
+   "text_sha256": "17d493718818d73f25fd3d149726b359653d071c142f2ea31fc908e3f3c5303e",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 3
+  },
+  {
+   "text_sha256": "45ad9136f65039e74ed518ed25f2ed643475400640d447364ff679d07007e11b",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 0
+  },
+  {
+   "text_sha256": "7d30f7c3cb34d7dbe34238b2822503759306bed715a4662161f0920f8d12b763",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 0
+  },
+  {
+   "text_sha256": "8bf99175da8f11b2770059264be2c20bd089988c49fa113e48b784f7f2bce08e",
+   "author": "doyle",
+   "book": "memoirs_sherlock_holmes",
+   "fold": 3
+  },
+  {
+   "text_sha256": "62ec6285ac827231538007f942ed3cb608c68e177132ea8c1b2bfdd5367fb487",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 4
+  },
+  {
+   "text_sha256": "5dfc88e49dfbedb40a0cc4b60154d3330b5bef4c6207a561351caacbcde39377",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 1
+  },
+  {
+   "text_sha256": "5a6a7422300519cfff9e2202e4e0b57098d83ffa27f4239f9fcefeadb42cd050",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 1
+  },
+  {
+   "text_sha256": "3b1d27edb2e21f38464f6e7f2fb3b5fcd7ed04c569711691d731a06cbb3c63a9",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 3
+  },
+  {
+   "text_sha256": "ade4a18f389c163879fa1a3ed64f64febc600e34333799592ab37278ee2bc9a2",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 3
+  },
+  {
+   "text_sha256": "dcbcb3933fd358869e0df5a5a8f5074e0d7378ccd9413d566e687a185974eac1",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 3
+  },
+  {
+   "text_sha256": "7854f8668482714dd7149f111325a9f28a109d9284d90e1ab352a7ec584f0666",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 3
+  },
+  {
+   "text_sha256": "6c76e690ac2b44196c1b034568f5387666b679d9ff15b54272494d97965f43b9",
+   "author": "doyle",
+   "book": "sign_of_four",
+   "fold": 3
+  },
+  {
+   "text_sha256": "58c3fc6559045414355e2091520651db5ef22cbc802aee6538f9d98a8791f927",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 2
+  },
+  {
+   "text_sha256": "e9d6ee8628b8bb4f0c70cb65f4d59bda4a050d7174b8c3f404207bf539f183ce",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 2
+  },
+  {
+   "text_sha256": "adcbaaca7318e0715ee23c4d654c0e10644648bc94501c5d0ac5c5ba9d7d8604",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 1
+  },
+  {
+   "text_sha256": "dab5ea313a869ede2b9a27f3a9cc58478947d920304177a2c06c56e356188cb2",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 2
+  },
+  {
+   "text_sha256": "d8e2272c559aca71f387ee2af148a159f42b420e9d444f135f85158fb144228c",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 2
+  },
+  {
+   "text_sha256": "a5daec1f8a61ea7cc43f809bfb24ccf0cd345e0fa2f5feec8aae7fb5d99e1f28",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 1
+  },
+  {
+   "text_sha256": "54f19f9f8bf5b966d29ec7b65e973ef451a6f326cecf26efefb00fc00ada09ba",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 0
+  },
+  {
+   "text_sha256": "fc938abd93988bf2009df4caaebce219a89c22211207d3a40c9edc7acbaf5d2b",
+   "author": "doyle",
+   "book": "study_in_scarlet",
+   "fold": 1
+  },
+  {
+   "text_sha256": "7d164cc0c47abac20f73d00810ab0f511e87bd6aed74183ce4a118d84bd29c24",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 3
+  },
+  {
+   "text_sha256": "8fefee79ef578ca8d1faaf4ea36823343a17f1b839536016cf63ca0c08b44856",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 4
+  },
+  {
+   "text_sha256": "1ba0ab17a2dc45289996840e20762fcf04533673f5629c84e471454f590573b1",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 3
+  },
+  {
+   "text_sha256": "5ff7f3d9b97debcd226c007d6f2c13bcdca63ab11da35b677fad759de76b7d77",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 3
+  },
+  {
+   "text_sha256": "db8ef8003500f72d2b3d19e3eba113846f7d150b71a80ff63a7349adacbaf39f",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 0
+  },
+  {
+   "text_sha256": "9e60b9eb67ad484a03a48ae20d6dde2caffd82eda1a8e1783bc4f0b214ad556d",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 0
+  },
+  {
+   "text_sha256": "5dd0627af30f4cb54b5d2f329fa45a56fa01412bd985bf5bc58bc6b177889639",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 1
+  },
+  {
+   "text_sha256": "59bae60c2c39f4324b92d630f9d52f3acb244681f0fd7c682ac3dcd0fa4902c6",
+   "author": "twain",
+   "book": "connecticut_yankee",
+   "fold": 0
+  },
+  {
+   "text_sha256": "90bb41cd5ae316af3125a62692a8d3f8f7fc03fde3e990570ae9b697231229e0",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 3
+  },
+  {
+   "text_sha256": "f108c3db62da78fed39c3176ef1fb177027cb394022a3fd6281ecb4043862bbb",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 2
+  },
+  {
+   "text_sha256": "a05987c3cdcc37b9fb536a9fd0b0a046e0c2ebed0cb33b6aa87b2c1ce5a0fb13",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 2
+  },
+  {
+   "text_sha256": "c0debaedceca79f0700a7017fe5e6c1f6ce3670b2ce86b1732793c3777b5b0c2",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 1
+  },
+  {
+   "text_sha256": "7eb2a8fa2346b09b80657564ef213fba2d955375a38919466a5d77c8daf21d9a",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 1
+  },
+  {
+   "text_sha256": "bc08769119f9f0e38de1f12829eab334c64ac08ebc388b9b6ee163e4981953c9",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 2
+  },
+  {
+   "text_sha256": "09d1ec370f1f5639f55183205100580f65d61c53fe213267debdd0a3b05dd5cd",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 3
+  },
+  {
+   "text_sha256": "62a85bbe8694722cf3252915e7b9975afaf52ca06f548827d63b68cfe30b80f2",
+   "author": "twain",
+   "book": "huckleberry_finn",
+   "fold": 4
+  },
+  {
+   "text_sha256": "d7b8ffe78a1592f5d00e76b69c740195a761adac719bf37dc97a81c231641c12",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 0
+  },
+  {
+   "text_sha256": "4f3bfaba9be9c2a0ad427edfb171b39919efb309f00a8033838fd5e37fd4e133",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 2
+  },
+  {
+   "text_sha256": "1c30100710e3e323ff8df0c0e7884e3b8b32f9f074e753c37ebc2ffbbb69ca7d",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 3
+  },
+  {
+   "text_sha256": "eefbfd2f704950f2857027139544d474c08516d7f5dc037bb3f6776f56b325ea",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 2
+  },
+  {
+   "text_sha256": "9b91e63f29e699177f83e55e769991a7e32c36288ebf5189275fe40bb4bcb66a",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 1
+  },
+  {
+   "text_sha256": "c15575a385840bf5832b9e8da50674995f4690a589e9d5c3a7855574abbc6354",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 1
+  },
+  {
+   "text_sha256": "f0a582ee741b5420d28f49fa6c65e9bc8fced0added5640f499598bbc976b639",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 4
+  },
+  {
+   "text_sha256": "e265f3b02393c075ce8e2bf2711719277ff02c31d5c2ae320807ed5dcf9302f7",
+   "author": "twain",
+   "book": "innocents_abroad",
+   "fold": 1
+  },
+  {
+   "text_sha256": "f917ebe52e1df033e651e9d94fefe0477cf93b0f27ffbe5f8cb291ff35d76cde",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 1
+  },
+  {
+   "text_sha256": "35452ef7948eb7835fb3379791c0bdea474a82bfe5206f1706489e038e3ea1c5",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 0
+  },
+  {
+   "text_sha256": "85c09ff05dde9c724ca40eda323a66f5ddc822368492bfa1500f1906445a8ab7",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 4
+  },
+  {
+   "text_sha256": "7a4c1e1062de1f1e3c061a5af80afd1c5f1685c6725733c64bd353e9bc25d94f",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 4
+  },
+  {
+   "text_sha256": "1d32d5c4603c9688358930c8d820331f91d08c258a97d2c9c5da567dffa5770a",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 3
+  },
+  {
+   "text_sha256": "b1f12adb2c427e6ececb874c2e2409b77d9c6c00c30699ed43b600e745e036f8",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 0
+  },
+  {
+   "text_sha256": "f6f78d765bb8cc713a595348d0bebd2debf8d0ba16be1b05bbf8a01f17a5e0ab",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 4
+  },
+  {
+   "text_sha256": "93a7b793f4fa7b696b477c1f6ef23f78272ab5337439c6bfae448b822704ad8e",
+   "author": "twain",
+   "book": "prince_and_pauper",
+   "fold": 0
+  },
+  {
+   "text_sha256": "cc0ab5914526ecc4a5085ca2caf90b1bd1504b3a1bafc12b1bfd045c88c8b6e5",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 1
+  },
+  {
+   "text_sha256": "ee704cc2cc2d53ecece4ddbf2287fabab815a2dc0ff554950c96c9af10dca796",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 0
+  },
+  {
+   "text_sha256": "da3314698fad8b0db165e970884c8894767e8320a966b41fc31ccc0f105e4b11",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 3
+  },
+  {
+   "text_sha256": "0475dba308162d0ff2ac51af4c93331e20d7d934f2afacb24cdde7b7521cda55",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 2
+  },
+  {
+   "text_sha256": "32a7cfa6d6f84be706f424d26eb26fad6515d35a2d06d9928aba5990aa2fa3f9",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 4
+  },
+  {
+   "text_sha256": "dc841857c69dc0cb8e8ace554ea67d3532d0a65e9bbb9f47690094c759f6b066",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 4
+  },
+  {
+   "text_sha256": "1b7ed7c4221ebe336371d983dfc1131a134930b1b60e426fb5bb0d5a5dab49e2",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 2
+  },
+  {
+   "text_sha256": "a0cf0f73b6d35930922b5662899ca78dafc543365b3f72de16111a0ebd232b59",
+   "author": "twain",
+   "book": "tom_sawyer",
+   "fold": 2
+  },
+  {
+   "text_sha256": "7bd41f10bc479ef71ef3217b0e55c02596a9cd65dd2ac3cc6717d1464a61e49b",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 1
+  },
+  {
+   "text_sha256": "cb02011f8390f863287a6eddb8b6e1b18bb0ae932777d52d2e4dfdb68d9993a6",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 2
+  },
+  {
+   "text_sha256": "c42ef96e97208c7c00cf5133d86b134a09d201cf778bceff53390342732291c2",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 2
+  },
+  {
+   "text_sha256": "78cf83a3ea6c1698b2a53436bb2f17af01f8cfb5926155ac06dae48700b98436",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 0
+  },
+  {
+   "text_sha256": "fd105ba7db740f35d54aa6dd106e17df548861e2fc101b5254d9c772e81cf8e7",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 1
+  },
+  {
+   "text_sha256": "c2f59a6b585b05a2dae5698df0b4b74886a258d00c40a846e0d6e60bab4eceac",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 2
+  },
+  {
+   "text_sha256": "900e63bde04b84dcda248e1fcb1a48658a0a56c7fc9bed75f292aff6ac321f26",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 0
+  },
+  {
+   "text_sha256": "702b919c0716b891ed511551719f35d59e3481531a3d3e8434e2ddf1ac65f0b9",
+   "author": "wells",
+   "book": "first_men_moon",
+   "fold": 1
+  },
+  {
+   "text_sha256": "ec92d2a321c0d230987b9884cade8efc4ca48e89e69a4fe648b5ec359a840552",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 2
+  },
+  {
+   "text_sha256": "8c88c8355edd42458a30931970c88ac5dc223c33875c14594150520b864e8b0e",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 3
+  },
+  {
+   "text_sha256": "311785b8b7b51c3d0d30dd032520fd48e172c38e539c8a0c4c9db55cf44852d9",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 4
+  },
+  {
+   "text_sha256": "e2a9c42ea2d46712c97d08976808178faa10751a0c83e551ff74201728d0ce1d",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 2
+  },
+  {
+   "text_sha256": "2775b33b45d0bb2542f45c6119d4966c16f1d5b85ef17306faf9d8d15bed929b",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 1
+  },
+  {
+   "text_sha256": "21aa45078ab97f95e52438d8eafae7bfe1307f5ea8dba08b5e928c7ccd7dad7e",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 1
+  },
+  {
+   "text_sha256": "f548461c5f87e79d90a79740ad53973f910da3b50c0d110a7b25a3314534b9b5",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 2
+  },
+  {
+   "text_sha256": "ac59f840768e803c1d6523d5ab8e3cf7e19ea3c4229014990be264b299e9bd2f",
+   "author": "wells",
+   "book": "invisible_man",
+   "fold": 3
+  },
+  {
+   "text_sha256": "2cb031fee7894fb17a96f1cd5b9dcf47d98595fa5cad0502a4c2fb4fbc56aac6",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 0
+  },
+  {
+   "text_sha256": "cecffa1dea66dd9683551fc2ff650ba2080a3aa0068cc7b5684fe8d468ab5d9d",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 2
+  },
+  {
+   "text_sha256": "311fc400df99db54e878588ab77af36a027442a9f7daaf25a55ef53f2ece1537",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 0
+  },
+  {
+   "text_sha256": "04bf3eee7a994bd39fb9d869c3ecb5a1ace45b0ab6d83df4e201f884defc9023",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 4
+  },
+  {
+   "text_sha256": "78600384d834c70a589b76cb9e5ad9f20effddb5b905499c7407c54b4e6a1ba7",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 3
+  },
+  {
+   "text_sha256": "20e7247e4f79e1622dd3238def514dae367b6e5dbc4a8df27286964140a2a9ea",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 0
+  },
+  {
+   "text_sha256": "7bf93009e1b65e78e588a5fec378af750cc947f8b2d0cc32b12d0e75375912bb",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 1
+  },
+  {
+   "text_sha256": "177f0dd316c1094e16adf9e275e38ba3d615e4799a0abbe61ba5e6caa4cd6375",
+   "author": "wells",
+   "book": "island_dr_moreau",
+   "fold": 1
+  },
+  {
+   "text_sha256": "82e4474465ad71b005d8e1910b5c39691167a027d7c1261eb801d9e2a2ece2c6",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 4
+  },
+  {
+   "text_sha256": "988e54a2ba2ec13657eeef750c7111ab1540e06ecb2da720bca17c0f577a1018",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 4
+  },
+  {
+   "text_sha256": "f907f8a0e7f8770dbfc497464bc161270101f4df59ac9deaa2803e27a1063c1e",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 3
+  },
+  {
+   "text_sha256": "15f5ff21ea98b357e50ea897bca650b0440da78e117df04f5ac37c233b75c7dc",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 4
+  },
+  {
+   "text_sha256": "f962787c2db12dd9421943c059b317a19f0d0df3c78c5820017503a53827e193",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 3
+  },
+  {
+   "text_sha256": "e227d47407f59d87e4d35fb99c648a59ada47083214b3f3bef2a6998cffc5abf",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 0
+  },
+  {
+   "text_sha256": "27fb5390369b33cede6eddbd70b157657e89cc2cea93010b4dc5e25972cf2276",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 4
+  },
+  {
+   "text_sha256": "59dd060f5ca51235e0a4e2c29004250ee3dc384da8e680088a2cc28aca687e3f",
+   "author": "wells",
+   "book": "time_machine",
+   "fold": 0
+  },
+  {
+   "text_sha256": "24b4aef4e06c6adc8d1bee443f36db0c61615fc04a499138aad73e959807eddf",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 3
+  },
+  {
+   "text_sha256": "191bf1713358083352c85f3e18d6bb78028915d424e89c639b7bc653600f9989",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 4
+  },
+  {
+   "text_sha256": "0d205da6ef9e8ebd374d9d9bc3241e3d22e09a78df8b95fd8a86a5f530a6262a",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 1
+  },
+  {
+   "text_sha256": "766c9de2868f9f8b8c6465c1034874c21991daf638779a3d3c6ed81b3e8c55cb",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 3
+  },
+  {
+   "text_sha256": "99b5d732afe4cebaa2c0df21c8282e4dccab84470003a1fadbe7ee65334775df",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 2
+  },
+  {
+   "text_sha256": "82e9b55a900394556b9697a9e7d995f8b5b0dce9780a2f0adc993b92e886fdb0",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 4
+  },
+  {
+   "text_sha256": "a6655b565298e76642233d6d427abda3453b3d3ec1c5ba70015601d52a16b739",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 3
+  },
+  {
+   "text_sha256": "a54e98ecbe691b68717da550c55da2b99c65a7b83bbfc50f4741acd190eacd30",
+   "author": "wells",
+   "book": "war_of_worlds",
+   "fold": 0
+  }
+ ]
+}

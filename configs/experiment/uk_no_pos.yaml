@@ -1,0 +1,6 @@
+# results/feature_sets/uk_no_pos/: Ukrainian without the PartOfSpeech group
+script: experiment.py
+only: uk
+mode: cross_book
+exclude_features: [PartOfSpeech]
+tag: uk_no_pos

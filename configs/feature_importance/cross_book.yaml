@@ -1,0 +1,3 @@
+# results/importance/cross_book/: group and feature importance on unseen books
+script: feature_importance.py
+mode: cross_book

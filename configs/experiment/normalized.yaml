@@ -1,0 +1,4 @@
+# results/normalized/: as main.yaml on normalized texts (textnorm.py)
+script: experiment.py
+mode: both
+normalize: true

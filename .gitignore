@@ -15,3 +15,6 @@ results/parses/
 
 # MLflow index of the run records (rebuilt with `python track.py sync`)
 results/mlflow/
+
+# Thesis drafts (kept local, not published)
+papers/theses_2026_autumn/

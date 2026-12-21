@@ -32,6 +32,7 @@ corpus run through the same pipeline.
 | [0017](0017-late-fusion-with-swappable-strategies.md) | Late fusion with swappable strategies | 2026-11-01 | §25 |
 | [0018](0018-hardened-corpus-downloader.md) | A hardened corpus downloader | 2025-04 | §6 |
 | [0019](0019-ci-and-audit-policy.md) | CI, with the dependency audit as a separate gate | 2026-12-21 | plan 0.4 |
+| [0020](0020-security-update-2026-12.md) | Fix new dependency advisories with the smallest lock change | 2026-12-21 | plan 0.4 |
 
 ## Decisions and quality attributes
 
@@ -59,6 +60,7 @@ Attributes as defined in [docs/quality-model.md](../quality-model.md).
 | 0017 | ● | | | | | | | | ● |
 | 0018 | | | | | | ● | | | |
 | 0019 | | | ● | ● | | ● | | | |
+| 0020 | | | | ○ | | ● | | | |
 
 \* **Validity** of the evaluation (that the measured accuracy means what it
 claims): a property of the method rather than an ISO/IEC 25010

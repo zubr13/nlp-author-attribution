@@ -4,6 +4,27 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 0.4a Security update (2026-12-21)
+
+**Targets:** security. ADR 0020.
+
+- `requirements.lock`: filelock 4.3.0, soupsieve 4.0, mlflow (with skinny and
+  tracing) 3.18.0, new python-multipart 0.0.37. `requirements-dev.lock`:
+  filelock 4.3.0. Every other package keeps its version and hashes.
+- Python ≥ 3.11.5 (soupsieve 4).
+- The new setuptools advisory is accepted until the torch upgrade (step 6).
+- CI also runs the slow tests now.
+
+| Metric | Before | After |
+|---|---|---|
+| Unaccepted audit findings | 36 | 0 |
+| Accepted findings | 4 (3 packages) | 6 (3 packages) |
+| Slow tests run in CI | 0 | 5 pass, 12 skip (no feature cache) |
+| Fast tests / coverage | 200 / 58.1% | 200 / 58.1% |
+
+The downloader's HTML extraction gives byte-identical text on two Ukrainian
+Wikisource pages with the old and new soupsieve.
+
 ## 0.4 CI and repo hygiene (2026-12-21)
 
 **Targets:** testability, reproducibility, security. ADR 0019.

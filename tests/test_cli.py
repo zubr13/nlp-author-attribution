@@ -40,7 +40,7 @@ def test_help_of_every_command(name, capsys):
 
 
 def test_dispatch_passes_arguments_and_prog(monkeypatch):
-    seen = {}
+    seen: dict[str, object] = {}
 
     def fake_main(argv, prog):
         seen.update(argv=argv, prog=prog)

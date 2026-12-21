@@ -117,3 +117,18 @@ def test_report_of_this_repository_has_no_problems():
     text = report("HEAD", None, ["tools"])
     assert "### Footprint" in text and "### Architecture" in text
     assert "Problems at the end of the range" not in text
+
+
+def test_lock_filter_drops_whole_entries():
+    from tools.lock_filter import drop
+
+    lock = (
+        "numpy==2.0.2 \\\n    --hash=sha256:aa \\\n    --hash=sha256:bb\n    # via pandas\n"
+        "torch==2.11.0 \\\n    --hash=sha256:cc\n    # via\n    #   spacy\n"
+        "uk-core-news-trf @ https://x/uk.whl#sha256=dd \\\n    --hash=sha256:dd\n"
+    )
+    assert drop(lock, {"torch"}) == (
+        "numpy==2.0.2 \\\n    --hash=sha256:aa \\\n    --hash=sha256:bb\n    # via pandas\n"
+        "uk-core-news-trf @ https://x/uk.whl#sha256=dd \\\n    --hash=sha256:dd\n"
+    )
+    assert "uk-core" not in drop(lock, {"uk_core_news_trf"})

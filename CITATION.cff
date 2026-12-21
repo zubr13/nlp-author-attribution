@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "nlp-author-attribution: a hybrid authorship-attribution system for Ukrainian texts"
+abstract: >-
+  Reproducible authorship-attribution experiments and system for Ukrainian
+  texts, with English as a comparison corpus: StyloMetrix stylometric
+  features, character n-grams and late fusion, within- and cross-book
+  evaluation, statistical tests, feature-group importance, and MLflow
+  tracking. Part of a dissertation in software engineering.
+authors:
+  - family-names: Zubrytskyi
+    given-names: Andrii
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/zubr13/nlp-author-attribution"
+keywords:
+  - authorship attribution
+  - stylometry
+  - Ukrainian
+  - natural language processing
+  - software engineering

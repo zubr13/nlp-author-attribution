@@ -1,14 +1,55 @@
 # nlp-author-attribution
 
-Reproducible authorship-attribution experiments for **English** and
-**Ukrainian**: stylometric feature extraction with a resumable cache,
-Random Forest plus baselines and late fusion, within- and cross-book
-evaluation, statistical tests, feature importance and MLflow tracking.
-The main study measures how attribution accuracy depends on input length,
-with the same pipeline for both languages on one plot.
+[![CI](https://github.com/zubr13/nlp-author-attribution/actions/workflows/ci.yml/badge.svg)](https://github.com/zubr13/nlp-author-attribution/actions/workflows/ci.yml)
 
-Stylometry: [StyloMetrix](https://github.com/ZILiAT-NASK/StyloMetrix) (spaCy
-backed) + scikit-learn `RandomForestClassifier` (no custom stylometric code).
+An authorship-attribution system for **Ukrainian** texts, built around a
+**hybrid method**: stylometric features
+([StyloMetrix](https://github.com/ZILiAT-NASK/StyloMetrix), spaCy-backed),
+character n-grams and, next, neural embeddings, combined by late fusion. The
+same pipeline runs on an **English** corpus for comparison with a
+well-studied language.
+
+It is the software part of a dissertation in software engineering, so the
+system is also the object of study: every design decision is recorded with
+its measured effect on reproducibility, modifiability and performance.
+
+- **Experiments:** 19 text lengths (100–3,000 words), two evaluation modes
+  (`within_book`, and `cross_book` on books unseen in training), five
+  classifiers plus three late-fusion strategies, feature-group ablations and
+  importance, text normalization, and statistical tests on saved predictions.
+- **Engineering:** a layered package with an `Extractor` interface, a
+  versioned feature cache, saved splits, a run record next to every output,
+  validated YAML configs, hash-pinned dependencies, MLflow as an index, and
+  CI.
+
+## Results at a glance
+
+Mean accuracy over the 19 lengths, 5 authors per language:
+
+| Method | UK within_book | UK cross_book | EN cross_book (comparison) |
+| ------ | -------------: | ------------: | -------------------------: |
+| Char 2–4-grams + linear SVM | 0.970 | **0.856** | 0.839 |
+| Late fusion, weighted (char SVM + StyloMetrix) | **0.977** | 0.835 | **0.868** |
+| Logistic regression on StyloMetrix | 0.847 | 0.718 | 0.727 |
+| Burrows' Delta | | 0.742 | 0.689 |
+| Random Forest on StyloMetrix | | 0.640 | 0.701 |
+
+On unseen Ukrainian books, character n-grams alone are still the strongest;
+StyloMetrix adds a consistent gain only in English (+0.029, Wilcoxon
+p = 0.0002). The neural block is the next step. Details and tests:
+[NOTES.md](NOTES.md) §16–§25.
+
+![Accuracy by text length, per method](results/baselines/accuracy_by_method.png)
+
+## Documentation
+
+| | |
+|---|---|
+| [docs/PLAN.md](docs/PLAN.md) | development plan and progress |
+| [docs/quality-model.md](docs/quality-model.md) | quality attributes, scenarios, metrics and baseline |
+| [docs/adr/](docs/adr/README.md) | architecture decision records |
+| [docs/changelog.md](docs/changelog.md) | what each plan step changed, with its measured effect |
+| [NOTES.md](NOTES.md) | developer log: results and findings, by date |
 
 ## Authors
 
@@ -135,10 +176,26 @@ the chunk parsed alone, that the cached vectors reproduce the committed
 `results/all_results*.csv` at lengths 100, 1000 and 3000, and that records
 are logged to a temporary MLflow database once each, with telemetry off.
 
-`pip-audit` reports three known issues of medium or low severity that are
-accepted, because upgrading would change the results or break torch:
-scikit-learn 1.4.2 (fixed in 1.5.0), setuptools 81 (torch 2.11 needs < 82)
-and torch 2.11 (low).
+Accepted vulnerabilities are listed, each with its reason, in
+`.github/pip-audit-accepted.txt`: scikit-learn 1.4.2 (fixed in 1.5.0, which
+may change the results), setuptools 81 (torch 2.11 needs < 82) and torch 2.11
+(low). Pass them to `pip-audit` with `--ignore-vuln`, as CI does.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull
+request:
+
+- **checks:** installs the locked environment (torch from the PyTorch CPU
+  index, the same version), then `ruff`, `mypy`, the fast tests with
+  coverage, and the `tools/se_quality.py` report of the pushed commits in
+  the job summary.
+- **audit:** `pip-audit` on both locks, ignoring only the accepted list. It is
+  a separate job, so a new advisory in a dependency shows up even when the
+  code checks pass.
+
+The slow tests need the feature cache, which is not in git, so they run
+locally only.
 
 ## Run
 

@@ -1,0 +1,83 @@
+# Lint, type check, fast tests with coverage, the se-quality report, and a
+# dependency audit. Slow tests are not run here: they need the feature cache
+# in results/features/, which is not in git.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # se-quality compares the commits of the push
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.lock
+            requirements-dev.lock
+
+      - name: Install the locked environment
+        # As in the README, but torch comes from the PyTorch CPU index: the
+        # PyPI wheel the lock pins is the CUDA build on Linux, and its NVIDIA
+        # libraries are not in the lock. Same version, so the vectors match.
+        run: |
+          python tools/lock_filter.py requirements.lock --drop torch > "$RUNNER_TEMP/runtime.lock"
+          pip install --no-deps --require-hashes -r "$RUNNER_TEMP/runtime.lock"
+          pip install --no-deps torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-deps --require-hashes -r requirements-dev.lock
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Type check
+        run: mypy
+
+      - name: Fast tests with coverage
+        env:
+          MPLBACKEND: Agg
+        run: pytest --cov=authorship --cov-report=term --cov-report=xml
+
+      - name: se-quality report
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then BASE="HEAD~1"; fi
+          python tools/se_quality.py "$BASE..HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Line coverage of authorship/: $(python -c "import xml.etree.ElementTree as E; print(round(100*float(E.parse('coverage.xml').getroot().get('line-rate')), 1))")%" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  audit:
+    # Separate job: a new advisory in a dependency fails this job only, and
+    # shows up even when the code checks pass.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.lock
+
+      - name: Install pip-audit
+        run: pip install --no-deps --require-hashes -r requirements-dev.lock
+
+      - name: Audit both locks
+        run: |
+          ignore=$(grep -Eo '^[A-Z]+-[0-9A-Za-z-]+' .github/pip-audit-accepted.txt | sed 's/^/--ignore-vuln /' | tr '\n' ' ')
+          status=0
+          pip-audit -r requirements.lock --no-deps --disable-pip $ignore || status=1
+          pip-audit -r requirements-dev.lock --no-deps --disable-pip $ignore || status=1
+          exit $status

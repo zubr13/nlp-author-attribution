@@ -16,7 +16,8 @@ attributes follow ISO/IEC 25010:2023, with two additions:
 - **Transparency.** From ISO/IEC 25059 (quality of AI systems): the tool must
   show why it chose an author, not just which author.
 
-**Baseline:** commit `6487475` (2026-12-21), before any plan step. Values
+**Baseline:** commit `6487475` (2026-12-21), before any plan step. The
+structural numbers come from `python tools/se_quality.py 6487475..HEAD`. Values
 marked *measured in CI* need the full environment, which this baseline
 machine does not have. Step 0.4 measures them first.
 
@@ -44,8 +45,8 @@ Baseline:
   pipeline (`runs/experiment.py`) from every other method
   (`runs/baselines.py`), so feature-set ablations exist for the Random
   Forest only.
-- M3: the language codes `"en"`/`"uk"` appear as literals 29 times in 13
-  files, and the corpora are hard-coded in `authorship/corpus/__init__.py`
+- M3: the language codes `"en"`/`"uk"` appear as string literals 49 times
+  in 13 files, and the corpora are hard-coded in `authorship/corpus/__init__.py`
   and `corpus/books.py`.
 
 ### 2. Maintainability: modularity and analysability
@@ -53,10 +54,10 @@ Baseline:
 | | |
 |---|---|
 | **Scenario** | A developer changes one layer (e.g. the cache) and needs to know what can break. |
-| **Metric** | Layer violations (must stay 0, enforced by `tests/test_architecture.py`); modules; non-blank lines; internal import statements; duplicated pipelines. |
+| **Metric** | Layer violations (must stay 0, enforced by `tests/test_architecture.py`); modules; non-blank lines; internal import edges (distinct module → module imports); duplicated pipelines. |
 
-Baseline: 0 layer violations, 33 modules in `authorship/`, 3,801 non-blank
-lines, 86 internal import statements, plus 8 entry scripts (462 lines) that
+Baseline: 0 layer violations, 32 modules in `authorship/` (not counting
+the package's `__init__.py`), 3,801 non-blank lines, 93 internal import edges, plus 8 entry scripts (462 lines) that
 each build their own argument parser. There are 2 parallel classification
 pipelines.
 

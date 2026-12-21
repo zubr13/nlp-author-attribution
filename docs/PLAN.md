@@ -10,7 +10,7 @@ effect on the quality model (`docs/quality-model.md`).
 | Step | Status |
 | ---- | ------ |
 | 0.1 Quality model | done |
-| 0.2 `se-quality` tool | todo |
+| 0.2 `se-quality` tool | done |
 | 0.3 Retroactive ADRs | todo |
 | 0.4 CI and repo hygiene | todo |
 | 1 Installable package, one CLI | todo |
@@ -75,7 +75,7 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - Metric: lines removed, and the cost of adding a method (now one `models.METHODS` entry, ablations included).
 
 ### 3. Language registry: Ukrainian primary, English comparison
-- 29 `"en"`/`"uk"` literals across 13 files, plus a hard-coded `corpus.CORPORA`, become a `Language` registry (code, role `primary`/`comparison`, dataset folder, spaCy model, StyloMetrix language, books, normalization).
+- 49 `"en"`/`"uk"` literals across 13 files, plus a hard-coded `corpus.CORPORA`, become a `Language` registry (code, role `primary`/`comparison`, dataset folder, spaCy model, StyloMetrix language, books, normalization).
 - Ukrainian-only work (the neural extractor, the tool, ablations) runs without English. English joins explicitly (`--with-comparison` or the configs that produce comparison figures).
 - Ukrainian becomes the default of every command.
 

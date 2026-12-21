@@ -93,6 +93,24 @@ pip-audit -r requirements.lock --no-deps --disable-pip            # known vulner
 pip-audit -r requirements-dev.lock --no-deps --disable-pip
 ```
 
+### Software-quality report
+
+`tools/se_quality.py` measures a change for the quality model in
+[docs/quality-model.md](docs/quality-model.md): where its lines went (the new
+module against everything outside it) and the architecture at both ends of
+the range (modules, import edges, layer violations, entry scripts, tests,
+hard-coded `"en"`/`"uk"` literals). It reads git directly and needs only the
+standard library:
+
+```bash
+python tools/se_quality.py 6487475..HEAD                           # a range of commits
+python tools/se_quality.py HEAD.. --module authorship/fusion.py    # uncommitted work, with its new module
+python tools/se_quality.py HEAD.. --tests                          # plus tests collected and coverage (needs the env)
+```
+
+The layer table lives in `tools/layers.py`, shared with
+`tests/test_architecture.py`; a new layer is added there.
+
 `requirements-dev.lock` is compiled from `requirements-dev.txt` with
 `-c requirements.lock`, so the dev tools never change a runtime package:
 

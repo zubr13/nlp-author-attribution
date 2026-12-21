@@ -49,5 +49,5 @@ script, and the committed records hold those commands.
 tool counts a move whose old path stays as a shim as new lines); layer
 violations stay 0. CI run `50801447743`: `pip install --no-deps -e .` works,
 `authorship experiment --list-features` and `python experiment.py
---list-features` give identical output; 236 fast tests (36 new) and 5 slow
+--list-features` give identical output; 236 fast tests (36 new: 27 CLI tests and 9 layer checks) and 5 slow
 tests pass; coverage 58.1% → 60.9%.

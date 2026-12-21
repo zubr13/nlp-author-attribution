@@ -15,8 +15,9 @@ moves here in step 5.
 - `pyproject.toml`: setuptools build, `authorship` entry point,
   dependencies read from `requirements.txt`. Install: the lock, then
   `pip install --no-deps -e .`.
-- `tests/test_cli.py` (36 tests); `test_config.py` and `test_tracking.py`
-  import the parsers from `authorship.cli`.
+- `tests/test_cli.py` (27 tests, plus 9 new layer checks, one per new
+  module); `test_config.py` and `test_tracking.py` import the parsers from
+  `authorship.cli`.
 - CI installs the package and diffs `authorship experiment --list-features`
   against `python experiment.py --list-features`.
 

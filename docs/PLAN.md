@@ -1,0 +1,136 @@
+# Development plan
+
+Approved 2026-12-21. Rebuilt from the open items NOTES.md refers to (the
+original Cursor plan was never committed) and a review of the code. Steps are
+done one at a time; each ships with an ADR (`docs/adr/`) and its measured
+effect on the quality model (`docs/quality-model.md`).
+
+## Progress
+
+| Step | Status |
+| ---- | ------ |
+| 0.1 Quality model | done |
+| 0.2 `se-quality` tool | todo |
+| 0.3 Retroactive ADRs | todo |
+| 0.4 CI and repo hygiene | todo |
+| 1 Installable package, one CLI | todo |
+| 2 One classification pipeline | todo |
+| 3 Language registry (Ukrainian primary) | todo |
+| 4 Presentation separated from models | todo |
+| 5 Docs split | todo |
+| 6 Dependency refresh | todo |
+| 7 Ukrainian corpus growth | todo |
+| 8 Neural extractor (Modern-LiBERTa) | todo |
+| 9 Hybrid fusion | todo |
+| 10 Research robustness | todo |
+| 11 Model registry | todo |
+| 12 Attribution CLI | todo |
+
+## Context
+
+This repo is the system part of a dissertation on an authorship-attribution system **for Ukrainian texts** with a **hybrid method**: stylometry (StyloMetrix) combined with neural networks. **English is a comparison corpus only:** the same pipeline runs on it to show how the Ukrainian results relate to a well-studied language. Research focus, defaults and the end-user tool are Ukrainian-first.
+
+The specialization is **F2 Software Engineering**, so the contribution has two sides, and both need evidence:
+
+1. **Method:** does the hybrid (stylometry + char n-grams + neural embeddings, late fusion) beat its parts on Ukrainian, within and across books? English runs the same pipeline as a reference point.
+2. **Software:** which architecture and engineering decisions make such a system reproducible, extensible and usable, and how is that measured?
+
+The original Cursor plan was never committed. NOTES.md refers to its open items by ID (`neural-embeddings`/`neural-fusion`, Modern-LiBERTa, `model-registry`, the attribution tool, `se-quality`), and this plan rebuilds it from them plus a fresh code review. Order: engineering first. The tool is a CLI for now; an API and UI are future work and appear in the plan only as an architectural extension point.
+
+**The rule that ties the two sides together:** every step is a software decision with a written rationale (an ADR) and a measured effect on a quality attribute. The thesis then reports decision → quality attribute → metric before and after.
+
+## Phase 0: Measurement and decision record (do first, since everything after uses it)
+
+### 0.1 Quality model
+- `docs/quality-model.md`: the ISO/IEC 25010 attributes this system targets, each with a scenario and a metric:
+  - **Modifiability:** "add an extractor, classifier or fusion block" → files and lines changed outside the new module (`se-quality`).
+  - **Reproducibility:** "rerun a committed result from its config" → byte-identical CSVs; a run record with commit, corpus version, extractor version and packages.
+  - **Testability:** coverage, fast-test runtime, fixed-seed regression test.
+  - **Performance efficiency:** extraction throughput on the Ukrainian transformer (parse-once speedup, NOTES §20), memory per worker.
+  - **Maintainability:** layer violations (`tests/test_architecture.py`), coupling, mypy/ruff clean.
+  - **Usability (tool):** steps from a raw Ukrainian text to an explained prediction.
+
+### 0.2 `se-quality` tool
+- `tools/se_quality.py`: for a git range it reports files and lines touched inside and outside the new module (what NOTES §25 did by hand), the import graph and layer check (reusing `tests/test_architecture.py`'s layer table), coverage (`pytest-cov`) and test counts.
+- The output is a markdown table added to each step's changelog entry.
+
+### 0.3 Architecture Decision Records
+- `docs/adr/NNNN-*.md` (context, decision, alternatives, consequences, measured effect).
+- Write the past decisions retroactively from NOTES.md: versioned feature cache (§10), saved splits and overlap exclusion (§12; the reprinted Vynnychenko stories), run records (§15), Ukrainian text normalization (§18: apostrophes, ї/ґ, Galician spelling), parse each book once (§20), hash-pinned lock (§21), YAML configs (§22), layered package and the `Extractor` protocol (§23), MLflow as an index (§24), late fusion (§25).
+- Every later step adds its own ADR.
+
+### 0.4 CI and repo hygiene
+- `.github/workflows/ci.yml`: `ruff`, `mypy`, fast `pytest` with coverage, `pip-audit` and the `se-quality` report. Cache pip; use a CPU torch wheel if needed.
+- Add `LICENSE`, `CITATION.cff`, and a README rewritten Ukrainian-first: the goal, the Ukrainian results figure, English as comparison.
+
+## Phase 1: Architecture improvements (each one is an ADR plus a before/after metric)
+
+### 1. Installable package, one CLI (deployability, usability)
+- `pyproject.toml` gets a build system, dependencies and `[project.scripts] authorship = "authorship.cli:main"`.
+- `authorship/cli.py` adds subcommands that reuse each script's `build_parser()`/`main()`.
+- The root scripts stay as shims, so the README, configs and run records stay valid.
+
+### 2. One classification pipeline (modifiability)
+- `runs/experiment.py` (Random Forest) and `runs/baselines.py` (every other model) duplicate the language × mode × length loop. Make `baselines.run_length` the single path, with feature selection, and keep the output paths.
+- Metric: lines removed, and the cost of adding a method (now one `models.METHODS` entry, ablations included).
+
+### 3. Language registry: Ukrainian primary, English comparison
+- 29 `"en"`/`"uk"` literals across 13 files, plus a hard-coded `corpus.CORPORA`, become a `Language` registry (code, role `primary`/`comparison`, dataset folder, spaCy model, StyloMetrix language, books, normalization).
+- Ukrainian-only work (the neural extractor, the tool, ablations) runs without English. English joins explicitly (`--with-comparison` or the configs that produce comparison figures).
+- Ukrainian becomes the default of every command.
+
+### 4. Presentation separated from models (separation of concerns)
+- Move the Ukrainian plot labels out of `models.METHODS` into `plotting.py`. Ukrainian stays the default label set (thesis figures byte-identical), with English labels optional.
+
+### 5. Docs split
+- NOTES.md (1,235 lines) becomes `docs/results.md` (Ukrainian results first, English comparison after), `docs/setup.md` and `docs/changelog.md`, with the ADRs alongside. Add `docs/PLAN.md` holding this plan.
+
+### 6. Dependency refresh (security vs. reproducibility trade-off, its own ADR)
+- Try scikit-learn ≥1.5 and Python 3.12. The slow reproduction test decides: update the lock, or rerun the results and record the trade-off.
+
+## Phase 2: The hybrid method for Ukrainian (core of the dissertation)
+
+### 7. Ukrainian corpus growth
+- The Ukrainian corpus (0.7M words, 3 cross-book rounds) is smaller than the English one (2.6M words, 4 rounds), and NOTES §3.1 lists confounds (genre mix, fewer test chunks at long lengths).
+- Add Ukrainian authors and books from Wikisource through `corpus/books.py` and the existing downloader, with genre metadata. The goal is ≥4 books per author and more authors, giving the 15-candidate pool that §8's author draws need.
+- New `corpus_version`; rerun the Ukrainian results.
+
+### 8. Neural extractor (`neural-embeddings`, Modern-LiBERTa)
+- `authorship/extractors/neural.py` implements the `Extractor` protocol (`extractors/base.py`). It produces mean-pooled chunk embeddings from Modern-LiBERTa, with long chunks windowed to the model's context.
+- A multilingual or English encoder runs only for the English comparison, as an optional spec entry.
+- It reuses `cache.fill` (workers, resume, versioned cache) unchanged. **SE evidence:** the `se-quality` diff must show only the new module, a spec and a registry entry, which validates the `Extractor`-protocol ADR.
+- Brings `transformers` back and rebuilds both locks.
+
+### 9. Hybrid fusion (`neural-fusion`)
+- The neural block becomes a third entry in `models.FUSION_BLOCKS`; add a `neural_logreg` entry to `METHODS`.
+- Evaluation on Ukrainian: accuracy and macro-F1 by length, `stats.py compare`/`friedman` against char SVM, StyloMetrix and the 2-block fusion, plus the oracle gap (NOTES §25: StyloMetrix gave no gain over the char SVM in Ukrainian, with about 4 points of oracle room). The stacking collapse on Ukrainka (§25) is a known risk to report.
+- Interpretability: which StyloMetrix UK groups (Grammar, Lexical, READABILITY) still explain the decisions (`interpretation.py`).
+- Run once on English for comparison.
+- **SE evidence:** cost of adding the block (it should not touch `fusion.py`), extraction time and memory per extractor, and the accuracy vs. cost trade-off.
+
+### 10. Research robustness (NOTES §8, Ukrainian-first)
+- Several classifier seeds and resampled chunk subsets reported as variance.
+- Several 5-author draws from the enlarged Ukrainian pool (needs steps 3 and 7).
+- A Wilcoxon test per length, UK vs. EN, for the comparison chapter.
+
+## Phase 3: From experiment to system (Ukrainian)
+
+### 11. `model-registry`
+- `authorship train`: fit and save the final Ukrainian models (method, length), each with its extractor version, corpus version and settings. Store them in `results/models/` (git-ignored) and register them through `tracking.py` (still the only MLflow importer).
+- ADR: versioning and traceability, so a deployed model can be traced back to its data and code.
+
+### 12. Attribution CLI (the end-user system)
+- `authorship attribute FILE [--method hybrid]`, Ukrainian by default: normalizes and chunks the text, extracts features with the registered model's extractor spec, and prints the author ranking with probabilities and the most influential stylometric groups (Ukrainian group names).
+- Built as a function in a new `authorship/service.py` layer that the CLI calls. A future API or UI plugs into the same function. Only the extension point is documented here (ADR); it is not built.
+
+## Dissertation artifacts this produces
+- Architecture views: layers (already in `papers/…/architecture_layers.png`), components, data flow (Ukrainian corpus → normalization → chunks → extractors → cache → models/fusion → evaluation/stats → registry → CLI), and deployment.
+- The ADR set, a decisions → quality-attributes matrix, and before/after `se-quality` tables per step.
+- Method results: the hybrid vs. its components on Ukrainian, by length and mode, with statistical tests; English as the comparison.
+
+## Verification (every step)
+- `ruff`, `mypy`, fast `pytest` (fixed-seed and architecture tests) locally and in CI.
+- `pytest -m slow` before and after steps 2–4 and 6: the committed results must be reproduced. Steps 7 and 9 intentionally change results; rerun and record them.
+- Step 1: `pip install -e .` in a fresh venv, then `authorship experiment --config configs/experiment/main.yaml --lengths 100` gives the same CSV as `python experiment.py …`.
+- Steps 8, 9, 11 and 12: new tests on the synthetic corpus (stub encoder for the neural extractor, saving and loading models, `attribute` end to end on a Ukrainian sample).
+- Each step ships with its ADR and its `se-quality` report.

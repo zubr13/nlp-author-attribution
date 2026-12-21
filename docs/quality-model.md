@@ -1,0 +1,164 @@
+# Quality model
+
+What "better" means for this system, and how each plan step
+(`docs/PLAN.md`) is measured. The thesis reports every engineering decision as
+**decision → quality attribute → metric before and after**; this file fixes
+the attributes, the scenarios that make them concrete, the metrics and the
+baseline they are compared against.
+
+The system is research ML software whose end product is an authorship-
+attribution tool for **Ukrainian** texts (English is a comparison corpus). The
+attributes follow ISO/IEC 25010:2023, with two additions:
+
+- **Reproducibility.** Not a 25010 characteristic, but central to research
+  software: a result that cannot be regenerated from code, data and
+  configuration cannot be cited.
+- **Transparency.** From ISO/IEC 25059 (quality of AI systems): the tool must
+  show why it chose an author, not just which author.
+
+**Baseline:** commit `6487475` (2026-12-21), before any plan step. Values
+marked *measured in CI* need the full environment, which this baseline
+machine does not have. Step 0.4 measures them first.
+
+## Attributes, scenarios and metrics
+
+Each scenario follows the usual form: a stimulus arrives at an artifact, and
+the response is judged by a measure.
+
+### 1. Maintainability: modifiability
+
+| | |
+|---|---|
+| **Scenario M1** | A researcher adds a new feature extractor (e.g. neural embeddings) to the system. The cache, worker processes, resuming, splits, evaluation and statistics work for it without changes. |
+| **Scenario M2** | A researcher adds a new classifier or fusion block. It runs in every mode, length and feature-set ablation, and gets run records and MLflow logging. |
+| **Scenario M3** | A researcher adds another corpus (more Ukrainian authors, or another author set for comparison). |
+| **Metric** | Files and lines changed **outside** the new module(s) (`tools/se_quality.py`, step 0.2). Lower is better; the ideal is a registry entry. |
+
+Baseline:
+
+- M1: not yet exercised by a second extractor. The `Extractor` protocol
+  (`authorship/extractors/base.py`) is the design claim to validate in step 8.
+- M2: late fusion (NOTES §25) added a 180-line module, and outside it changed
+  10 files (+172 / −38 lines). A plain new classifier is one
+  `models.METHODS` entry, but the Random Forest runs through a separate
+  pipeline (`runs/experiment.py`) from every other method
+  (`runs/baselines.py`), so feature-set ablations exist for the Random
+  Forest only.
+- M3: the language codes `"en"`/`"uk"` appear as literals 29 times in 13
+  files, and the corpora are hard-coded in `authorship/corpus/__init__.py`
+  and `corpus/books.py`.
+
+### 2. Maintainability: modularity and analysability
+
+| | |
+|---|---|
+| **Scenario** | A developer changes one layer (e.g. the cache) and needs to know what can break. |
+| **Metric** | Layer violations (must stay 0, enforced by `tests/test_architecture.py`); modules; non-blank lines; internal import statements; duplicated pipelines. |
+
+Baseline: 0 layer violations, 33 modules in `authorship/`, 3,801 non-blank
+lines, 86 internal import statements, plus 8 entry scripts (462 lines) that
+each build their own argument parser. There are 2 parallel classification
+pipelines.
+
+### 3. Maintainability: testability
+
+| | |
+|---|---|
+| **Scenario** | A change is made; the developer learns within seconds whether results or architecture broke. |
+| **Metric** | Fast tests (count, runtime); slow tests; line coverage of `authorship/`; whether a fixed-seed regression test exists; tests run in CI. |
+
+Baseline: 12 test files, 85 test functions (191 fast tests after
+parametrization, 17 slow, per NOTES §25). The fast suite runs in a few
+seconds on a synthetic 3-author corpus. A fixed-seed regression test exists,
+and a slow test reproduces the committed results at lengths 100, 1000 and
+3000. Coverage: *measured in CI*. CI: none.
+
+### 4. Reproducibility
+
+| | |
+|---|---|
+| **Scenario** | A reader of the thesis reruns a published result from its config on a fresh clone. |
+| **Metric** | The regenerated CSVs are byte-identical to the committed ones; every output has a run record naming the commit, corpus version, extractor version, configuration and package versions; dependencies are pinned with hashes. |
+
+Baseline: satisfied for every committed result. There is one YAML config per
+result (`configs/`), run records (`authorship/run_record.py`), hash-pinned
+`requirements.lock`, saved splits, and a versioned feature cache. Gap: the
+environment pins Python 3.11 exactly, and there is no CI that proves the
+rebuild on a clean machine.
+
+### 5. Performance efficiency
+
+| | |
+|---|---|
+| **Scenario** | The Ukrainian corpus grows (step 7), or a new extractor is added (step 8). Full feature extraction must stay practical on one laptop. |
+| **Metric** | Extraction wall time per language; throughput (chunks/s); peak memory per worker; and, from step 8, time and memory per extractor against the accuracy it adds. |
+
+Baseline (NOTES §19–20, Apple Silicon): Ukrainian full extraction takes about
+5 min raw / 4.5 min normalized (English: 17 min). Parsing each book once gives
+a 3.5× speed-up on Ukrainian (927 chunks: 282 s → 80 s). A CPU worker peaks at
+about 3 GB of memory.
+
+### 6. Security
+
+| | |
+|---|---|
+| **Scenario** | A dependency gets a published vulnerability. |
+| **Metric** | Open `pip-audit` findings and their severity; each accepted one is documented with a reason. |
+
+Baseline: 3 accepted findings of medium or low severity (scikit-learn 1.4.2,
+setuptools 81, torch 2.11), documented in the README. Configs are read with
+`yaml.safe_load` and limited to 64 KB, and ruff's bandit rules are on.
+
+### 7. Usability and installability
+
+| | |
+|---|---|
+| **Scenario U1** | A user with a Ukrainian text wants to know its likely author. |
+| **Scenario U2** | A new developer installs the system and runs one experiment. |
+| **Metric** | U1: commands or steps from a raw text file to a ranked author list (target: one command). U2: commands from clone to first result; whether `pip install` works. |
+
+Baseline: U1 is not possible, because no model is saved and there is no
+attribution command. U2: create a venv, install the lock with `--no-deps`, run
+`download_corpus.py`, then a script. The project is not installable as a
+package (`pyproject.toml` has no build system or dependencies).
+
+### 8. Transparency (ISO/IEC 25059)
+
+| | |
+|---|---|
+| **Scenario** | The tool attributes a text; the user asks why. |
+| **Metric** | The tool's output names the stylometric feature groups that drove the decision, in Ukrainian group names. |
+
+Baseline: group importance exists for research runs
+(`authorship/interpretation.py`, `feature_importance.py`) but is not
+available for a single text.
+
+## Which plan step targets which attribute
+
+| Step | Main attributes |
+| ---- | --------------- |
+| 0.2 `se-quality` tool | measurement of 1–3 |
+| 0.3 ADRs | analysability |
+| 0.4 CI | testability, reproducibility, security |
+| 1 Installable package, one CLI | installability, usability (U2) |
+| 2 One classification pipeline | modifiability (M2), modularity |
+| 3 Language registry | modifiability (M3) |
+| 4 Presentation separated from models | modularity |
+| 5 Docs split | analysability |
+| 6 Dependency refresh | security vs. reproducibility |
+| 7 Ukrainian corpus growth | (method) and performance at scale |
+| 8 Neural extractor | modifiability (M1), performance |
+| 9 Hybrid fusion | modifiability (M2), performance vs. accuracy |
+| 10 Research robustness | (method) |
+| 11 Model registry | reproducibility, traceability of deployed models |
+| 12 Attribution CLI | usability (U1), transparency |
+
+## How a step is reported
+
+Each step's changelog entry and ADR contain:
+
+1. the scenario(s) it targets;
+2. the metric before (from the previous step, or this baseline) and after;
+3. the `se-quality` report of its commit range;
+4. the reproducibility check: `pytest -m slow` reproduces the committed
+   results, or the results changed on purpose and were rerun.

@@ -1,6 +1,6 @@
-# Lint, type check, fast tests with coverage, the se-quality report, and a
-# dependency audit. Slow tests are not run here: they need the feature cache
-# in results/features/, which is not in git.
+# Lint, type check, fast and slow tests, the se-quality report, and a
+# dependency audit. The one slow test that needs the feature cache
+# (results/features/, not in git) skips here.
 name: CI
 
 on:
@@ -48,6 +48,11 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: pytest --cov=authorship --cov-report=term --cov-report=xml
+
+      - name: Slow tests (spaCy models, MLflow; the cached-results test skips)
+        env:
+          MPLBACKEND: Agg
+        run: pytest -m slow -rs
 
       - name: se-quality report
         env:

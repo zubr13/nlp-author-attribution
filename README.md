@@ -62,9 +62,9 @@ All texts are public domain (Project Gutenberg, Ukrainian Wikisource).
 
 ## Install
 
-Python 3.11. `requirements.lock` pins every package of the environment the
-results were computed in, with hashes, including StyloMetrix and both spaCy
-models:
+Python 3.11 (3.11.5 or newer: soupsieve 4 requires it). `requirements.lock`
+pins every package of the environment the results were computed in, with
+hashes, including StyloMetrix and both spaCy models:
 
 ```bash
 python3.11 -m venv .venv
@@ -84,7 +84,7 @@ dependencies):
 
 ```bash
 uv pip freeze --python .venv/bin/python > /tmp/freeze.txt
-uv pip compile /tmp/freeze.txt --no-deps --generate-hashes --python-version 3.11 \
+uv pip compile /tmp/freeze.txt --no-deps --generate-hashes --python-version 3.11.5 \
     --no-header --no-annotate -o requirements.lock
 ```
 
@@ -156,7 +156,7 @@ The layer table lives in `tools/layers.py`, shared with
 `-c requirements.lock`, so the dev tools never change a runtime package:
 
 ```bash
-uv pip compile requirements-dev.txt -c requirements.lock --python-version 3.11 \
+uv pip compile requirements-dev.txt -c requirements.lock --python-version 3.11.5 \
     --generate-hashes --no-header -o requirements-dev.lock
 ```
 
@@ -180,6 +180,7 @@ Accepted vulnerabilities are listed, each with its reason, in
 `.github/pip-audit-accepted.txt`: scikit-learn 1.4.2 (fixed in 1.5.0, which
 may change the results), setuptools 81 (torch 2.11 needs < 82) and torch 2.11
 (low). Pass them to `pip-audit` with `--ignore-vuln`, as CI does.
+The setuptools entries go once torch is upgraded (plan step 6).
 
 ### Continuous integration
 
@@ -188,14 +189,14 @@ request:
 
 - **checks:** installs the locked environment (torch from the PyTorch CPU
   index, the same version), then `ruff`, `mypy`, the fast tests with
-  coverage, and the `tools/se_quality.py` report of the pushed commits in
-  the job summary.
+  coverage, the slow tests, and the `tools/se_quality.py` report of the
+  pushed commits in the job summary.
 - **audit:** `pip-audit` on both locks, ignoring only the accepted list. It is
   a separate job, so a new advisory in a dependency shows up even when the
   code checks pass.
 
-The slow tests need the feature cache, which is not in git, so they run
-locally only.
+One slow test compares the cached feature vectors with the committed results;
+the cache is not in git, so that test skips in CI and runs locally.
 
 ## Run
 

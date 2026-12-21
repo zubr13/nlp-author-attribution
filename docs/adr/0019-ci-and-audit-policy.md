@@ -21,7 +21,9 @@ lock does not contain.
 - Job **audit:** pip-audit of both locks, ignoring only the IDs in
   `.github/pip-audit-accepted.txt`, each with a reason. A separate job, so a
   new advisory is visible without hiding whether the code is sound.
-- Slow tests stay local: they need the feature cache, which is not in git.
+- Slow tests run too (spaCy models, MLflow). The one that compares the
+  cached vectors with the committed results needs the feature cache, which
+  is not in git, so it skips in CI and runs locally.
 
 ## Alternatives considered
 - One job: a new advisory would turn every commit red and hide real test

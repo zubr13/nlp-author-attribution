@@ -70,6 +70,7 @@ hashes, including StyloMetrix and both spaCy models:
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install --no-deps --require-hashes -r requirements.lock
+pip install --no-deps -e .     # the `authorship` command
 ```
 
 `--no-deps` is needed: StyloMetrix 0.1.9.1 declares `spacy==3.7.2` and
@@ -92,10 +93,14 @@ See [NOTES.md](NOTES.md) for the numpy / spaCy version story on recent macOS.
 
 ## Code layout
 
-The scripts in the project folder (`download_corpus.py`, `experiment.py`,
+One command, `authorship <command>`, runs every step (`authorship --help`
+lists them). Each command is a module of `authorship/cli/`. The scripts in
+the project folder (`python experiment.py …`, `download_corpus.py`,
 `baselines.py`, `feature_importance.py`, `stats.py`, `textnorm.py`,
-`plot.py`, `track.py`) only parse the command line and call the `authorship` package,
-which has one module per layer of the architecture:
+`plot.py`, `track.py`) are three-line shims that call the same `main`, so
+older commands, configs and run records keep working; records name a run
+by its script either way. The package has one module per layer of the
+architecture:
 
 | Module | Contents |
 | ------ | -------- |
@@ -113,7 +118,8 @@ which has one module per layer of the architecture:
 | `stats` | bootstrap intervals and tests on saved predictions |
 | `plotting` | all figures |
 | `config`, `run_record`, `tracking` | validated configs; what produced each output; the MLflow index of those records |
-| `runs/` | one module per script, from the arguments to the files in `results/` |
+| `runs/` | one module per command, from the arguments to the files in `results/` |
+| `cli/` | the `authorship` command: one module per command, parsing its options |
 
 Each module imports only from the rows above it, and none imports a script;
 `tests/test_architecture.py` checks both. A new extractor (e.g. a neural
@@ -200,23 +206,28 @@ the cache is not in git, so that test skips in CI and runs locally.
 
 ## Run
 
+Every command below also runs as the older script: `authorship experiment …`
+is `python experiment.py …`, `authorship download` is
+`python download_corpus.py`, `authorship importance` is
+`python feature_importance.py`.
+
 ```bash
 # once: corpora (idempotent, skips present files; rewrites corpus_manifest.json)
-python download_corpus.py
+authorship download
 # rebuild corpus_manifest.json from local files only (offline)
-python download_corpus.py --manifest-only
+authorship download --manifest-only
 # re-fetch every source and record whether it still matches the local copy
-python download_corpus.py --manifest-only --verify-sources
+authorship download --manifest-only --verify-sources
 
 # the main results (both modes, shares the same feature cache), from its config:
-python experiment.py --config configs/experiment/main.yaml
+authorship experiment --config configs/experiment/main.yaml
 # the same with options only (default mode: within_book):
-python experiment.py --mode both
+authorship experiment --mode both
 
 # plot within-book only
-python plot.py
+authorship plot
 # four-line overlay (EN/UK within vs. cross) after a cross-book run:
-python plot.py --compare results/all_results_cross_book.csv
+authorship plot --compare results/all_results_cross_book.csv
 ```
 
 ### Configs
@@ -300,11 +311,11 @@ them under `settings`.
   `results/feature_sets/<NAME>/` (same CSV names as below) together with
   `feature_set.json` (the selection and the resolved feature codes per
   language), so the full-feature results in `results/` are never overwritten.
-  Plot with `python plot.py --input results/feature_sets/<NAME>/all_results.csv`.
+  Plot with `authorship plot --input results/feature_sets/<NAME>/all_results.csv`.
 
 ```bash
-python experiment.py --only uk --mode both --exclude-features PartOfSpeech --tag uk_no_pos
-python experiment.py --only uk --mode both --features Lexical --tag uk_lexical
+authorship experiment --only uk --mode both --exclude-features PartOfSpeech --tag uk_no_pos
+authorship experiment --only uk --mode both --features Lexical --tag uk_lexical
 ```
 
 Saved splits: `results/splits/<lang>/<mode>_<L>.json` (committed) record the
@@ -432,8 +443,8 @@ off. The files in `results/` stay the source of truth; MLflow is an index
 over them for searching, comparing and charting runs:
 
 ```bash
-python track.py sync      # log every record in results/ not logged yet (after a clone, or after --no-mlflow)
-python track.py ui        # browse at http://127.0.0.1:5000 (--port to change)
+authorship track sync      # log every record in results/ not logged yet (after a clone, or after --no-mlflow)
+authorship track ui        # browse at http://127.0.0.1:5000 (--port to change)
 ```
 
 Each record becomes one run:
@@ -455,7 +466,7 @@ Each record becomes one run:
 A record is logged once (by its SHA-256), so `sync` can run any time; a
 rerun that rewrites a record adds a new run and keeps the old one. If
 logging fails, the results are still written and the script only warns. To
-rebuild the index, delete `results/mlflow/` and run `python track.py sync`.
+rebuild the index, delete `results/mlflow/` and run `authorship track sync`.
 MLflow's telemetry is turned off before it is imported, and the UI listens
 on 127.0.0.1 only.
 
@@ -465,10 +476,10 @@ on 127.0.0.1 only.
 writes to `results/stats/`:
 
 ```bash
-python stats.py summary          # intervals per length, plateau, EN vs. UK
-python stats.py compare results/predictions_cross_book.csv \
+authorship stats summary          # intervals per length, plateau, EN vs. UK
+authorship stats compare results/predictions_cross_book.csv \
     results/feature_sets/uk_no_pos/predictions_cross_book.csv
-python stats.py friedman results/predictions_cross_book.csv \
+authorship stats friedman results/predictions_cross_book.csv \
     results/feature_sets/uk_only_{Lexical,Grammar,PartOfSpeech,Syntactic,READABILITY}/predictions_cross_book.csv \
     --labels all Lexical Grammar PartOfSpeech Syntactic READABILITY --only uk --name uk_groups
 ```
@@ -501,8 +512,8 @@ writes a `run_<output>.json` record with the input files' hashes.
 ## Feature importance
 
 ```bash
-python feature_importance.py                      # both languages, all lengths, cross_book
-python feature_importance.py --only uk --lengths 500 1000 --mode within_book
+authorship importance                      # both languages, all lengths, cross_book
+authorship importance --only uk --lengths 500 1000 --mode within_book
 ```
 
 Reads only the feature cache and saved splits (run `experiment.py` for the
@@ -527,10 +538,10 @@ covers.
 ## Baselines
 
 ```bash
-python baselines.py                                   # the four baselines, both modes, both languages
-python baselines.py --methods char_svm delta --mode cross_book --only uk
-python baselines.py --config configs/baselines/fusion.yaml   # the three fusion methods (about an hour)
-python stats.py friedman results/predictions_cross_book.csv \
+authorship baselines                                   # the four baselines, both modes, both languages
+authorship baselines --methods char_svm delta --mode cross_book --only uk
+authorship baselines --config configs/baselines/fusion.yaml   # the three fusion methods (about an hour)
+authorship stats friedman results/predictions_cross_book.csv \
     results/baselines/{logreg,hgb,char_svm,delta}/predictions_cross_book.csv \
     --labels rf logreg hgb char_svm delta --name methods_cross_book
 ```
@@ -577,17 +588,17 @@ embeddings) or strategy needs no change elsewhere.
 fusions; test them with `stats.py compare`:
 
 ```bash
-python stats.py compare results/baselines/char_svm/predictions_cross_book.csv \
+authorship stats compare results/baselines/char_svm/predictions_cross_book.csv \
     results/baselines/fusion_weighted/predictions_cross_book.csv
 ```
 
 ## Text normalization
 
 ```bash
-python textnorm.py                          # how often each rule fires, per author
-python experiment.py --normalize --mode both   # extracts StyloMetrix for the normalized texts
-python baselines.py --normalize
-python stats.py compare results/predictions_cross_book.csv \
+authorship textnorm                          # how often each rule fires, per author
+authorship experiment --normalize --mode both   # extracts StyloMetrix for the normalized texts
+authorship baselines --normalize
+authorship stats compare results/predictions_cross_book.csv \
     results/normalized/predictions_cross_book.csv --labels rf_raw_cross rf_norm_cross
 ```
 

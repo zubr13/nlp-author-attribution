@@ -7,9 +7,8 @@ from collections.abc import Callable
 
 import pytest
 
-import baselines
-import experiment
-import feature_importance
+from authorship.cli import baselines, experiment
+from authorship.cli import importance as feature_importance
 from authorship import config, paths
 from authorship.extractors.stylometrix import PARSE_UNITS
 from authorship.models import BASELINES, FUSIONS

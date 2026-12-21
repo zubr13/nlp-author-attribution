@@ -1,7 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "nlp-author-attribution"
 version = "0.1.0"
+description = "Hybrid authorship attribution for Ukrainian texts: stylometry, character n-grams and late fusion"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Andrii Zubrytskyi" }]
 requires-python = ">=3.11.5,<3.12"
+# The direct dependencies, from requirements.txt. The tested environment is
+# requirements.lock (with StyloMetrix and the spaCy models, whose declared
+# requirements conflict), so install the lock first and this with --no-deps.
+dynamic = ["dependencies"]
+
+[project.scripts]
+authorship = "authorship.cli:main"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["authorship*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

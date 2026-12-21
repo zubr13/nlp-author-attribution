@@ -10,10 +10,9 @@ from datetime import UTC, datetime
 import pandas as pd
 import pytest
 
-import baselines
-import experiment
-import feature_importance
-import stats
+from authorship.cli import baselines, experiment
+from authorship.cli import importance as feature_importance
+from authorship.cli import stats
 from authorship import paths, tracking
 
 

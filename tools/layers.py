@@ -25,6 +25,7 @@ LAYERS: list[set[str]] = [
     {"plotting"},
     {"config", "run_record", "tracking"},
     {"runs"},
+    {"cli"},
 ]
 LAYER = {name: i for i, names in enumerate(LAYERS) for name in names}
 

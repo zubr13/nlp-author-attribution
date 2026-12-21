@@ -37,6 +37,15 @@ jobs:
           pip install --no-deps --require-hashes -r "$RUNNER_TEMP/runtime.lock"
           pip install --no-deps torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
           pip install --no-deps --require-hashes -r requirements-dev.lock
+          pip install --no-deps -e .
+
+      - name: The authorship command matches the scripts
+        run: |
+          authorship --help
+          authorship experiment --list-features > "$RUNNER_TEMP/cli.txt"
+          python experiment.py --list-features > "$RUNNER_TEMP/script.txt"
+          diff "$RUNNER_TEMP/cli.txt" "$RUNNER_TEMP/script.txt"
+          wc -l "$RUNNER_TEMP/cli.txt"
 
       - name: Lint
         run: ruff check .

@@ -1,8 +1,8 @@
 """Authorship attribution by text length: the layers of the experiment.
 
 Each layer imports only from the layers above it in this list (enforced by
-``tests/test_architecture.py``); the scripts in the project folder parse the
-command line and call ``runs``.
+``tests/test_architecture.py``); ``cli`` parses the command line of each
+command and calls ``runs``.
 
 1. ``paths``, ``seed``, ``logs``: folder locations, the random seed, the log format.
 2. ``corpus``: the book list, downloads and ``corpus_manifest.json``.
@@ -18,5 +18,6 @@ command line and call ``runs``.
 12. ``plotting``: the figures.
 13. ``config``, ``run_record``, ``tracking``: validated configs, what produced
     each output, and the MLflow index of those records.
-14. ``runs``: one module per script, from the config to the files in ``results/``.
+14. ``runs``: one module per command, from the config to the files in ``results/``.
+15. ``cli``: the ``authorship`` command; the scripts in the project folder call it.
 """

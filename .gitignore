@@ -18,3 +18,7 @@ results/mlflow/
 
 # Thesis drafts (kept local, not published)
 papers/theses_2026_autumn/
+
+# Package metadata from `pip install -e .`
+*.egg-info/
+build/

@@ -18,7 +18,7 @@ moves here in step 5.
 | Metric | Before | After |
 |---|---|---|
 | Unaccepted audit findings | 36 | 0 |
-| Accepted findings | 4 (3 packages) | 6 (3 packages) |
+| Accepted advisories | 3 (scikit-learn, setuptools, torch) | 4 (+1 setuptools) |
 | Slow tests run in CI | 0 | 5 pass, 12 skip (no feature cache) |
 | Fast tests / coverage | 200 / 58.1% | 200 / 58.1% |
 

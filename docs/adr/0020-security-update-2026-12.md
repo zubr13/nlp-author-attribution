@@ -36,8 +36,8 @@ changed:
   mlflow by `tracking.py`. Both were checked (below).
 
 ## Measured effect
-- Audit: 36 open advisories → 0; 6 accepted findings (scikit-learn 1.4.2,
-  setuptools 81 ×2, torch 2.11).
+- Audit: 36 open advisories → 0; 4 accepted advisories (scikit-learn 1.4.2,
+  setuptools 81 ×2, torch 2.11; pip-audit reports them as 6 ignored rows).
 - Lock diff: exactly the five packages above changed and one was added; every
   other package keeps the same version and the same hashes.
 - Downloader: `_extract_prose` on two Ukrainian Wikisource pages

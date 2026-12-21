@@ -115,7 +115,7 @@ Baseline: 3 accepted findings of medium or low severity (scikit-learn 1.4.2,
 setuptools 81, torch 2.11), documented in the README. The first CI audit
 (step 0.4) found **36 newer, unaccepted advisories** in filelock (30),
 soupsieve (4), mlflow (1) and setuptools (1); the security update after it
-(ADR 0020) brought that to **0**, with 6 accepted findings in 3 packages. Configs are read with
+(ADR 0020) brought that to **0**, with 4 accepted advisories in 3 packages. Configs are read with
 `yaml.safe_load` and limited to 64 KB, and ruff's bandit rules are on.
 
 ### 7. Usability and installability

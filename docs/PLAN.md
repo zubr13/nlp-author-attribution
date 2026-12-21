@@ -13,7 +13,7 @@ effect on the quality model (`docs/quality-model.md`).
 | 0.2 `se-quality` tool | done |
 | 0.3 Retroactive ADRs | done |
 | 0.4 CI and repo hygiene | done |
-| 1 Installable package, one CLI | todo |
+| 1 Installable package, one CLI | done |
 | 2 One classification pipeline | todo |
 | 3 Language registry (Ukrainian primary) | todo |
 | 4 Presentation separated from models | todo |

@@ -77,7 +77,8 @@ and a slow test reproduces the committed results at lengths 100, 1000 and
 3000. CI: none at the baseline.
 
 First CI measurement (step 0.4, same code as the baseline): 200 fast tests
-pass in 21 s; line coverage of `authorship/` is **58.1%**.
+pass in 21 s; line coverage of `authorship/` is **58.1%**. After step 1: 236
+fast tests, 60.9%.
 
 ### 4. Reproducibility
 
@@ -130,6 +131,10 @@ Baseline: U1 is not possible, because no model is saved and there is no
 attribution command. U2: create a venv, install the lock with `--no-deps`, run
 `download_corpus.py`, then a script. The project is not installable as a
 package (`pyproject.toml` has no build system or dependencies).
+
+After step 1: the lock, then `pip install --no-deps -e .`; every step is
+`authorship <command>` (`authorship --help` lists them), and the old scripts
+still work.
 
 ### 8. Transparency (ISO/IEC 25059)
 

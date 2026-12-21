@@ -4,6 +4,47 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 1 Installable package, one CLI (2026-12-21)
+
+**Targets:** installability and usability (U2), modularity. ADR 0021.
+
+- `authorship/cli/`: the code of the eight scripts, one module per command,
+  as a new top layer; `authorship <command>` dispatches to them.
+- The scripts in the project folder are now shims calling the same `main`;
+  run records still name a run by its script.
+- `pyproject.toml`: setuptools build, `authorship` entry point,
+  dependencies read from `requirements.txt`. Install: the lock, then
+  `pip install --no-deps -e .`.
+- `tests/test_cli.py` (36 tests); `test_config.py` and `test_tracking.py`
+  import the parsers from `authorship.cli`.
+- CI installs the package and diffs `authorship experiment --list-features`
+  against `python experiment.py --list-features`.
+
+**Footprint** (`se-quality 48d74b9..3ff4a4b --module authorship/cli --module tests/test_cli.py`):
+
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| module (`authorship/cli/`, `tests/test_cli.py`) | 10 | +660 | −0 |
+| code (the eight scripts → shims, layers, package docstring) | 10 | +38 | −510 |
+| tests | 2 | +5 | −7 |
+| config (`pyproject.toml`, CI, `.gitignore`) | 3 | +35 | −0 |
+| **outside the new module** | **15** | **+78** | **−517** |
+
+About 470 of the module's lines were moved from the scripts, not written:
+the scripts stay at their paths as shims, so git sees a rewrite rather than
+a move, and so does `se-quality`.
+
+| Metric | Before | After |
+|---|---:|---:|
+| Entry points | 8 scripts | 1 command (+ 8 shims) |
+| Non-blank lines in entry scripts | 462 | 64 |
+| Modules in `authorship/` | 32 | 41 |
+| Layer violations | 0 | 0 |
+| Fast tests / coverage | 200 / 58.1% | 236 / 60.9% |
+| Installable with pip | no | yes (editable) |
+
+CI run `50801447743`: all checks and the audit pass; 5 slow tests pass.
+
 ## 0.4a Security update (2026-12-21)
 
 **Targets:** security. ADR 0020.

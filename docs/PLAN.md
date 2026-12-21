@@ -11,7 +11,7 @@ effect on the quality model (`docs/quality-model.md`).
 | ---- | ------ |
 | 0.1 Quality model | done |
 | 0.2 `se-quality` tool | done |
-| 0.3 Retroactive ADRs | todo |
+| 0.3 Retroactive ADRs | done |
 | 0.4 CI and repo hygiene | todo |
 | 1 Installable package, one CLI | todo |
 | 2 One classification pipeline | todo |

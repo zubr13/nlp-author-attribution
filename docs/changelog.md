@@ -4,6 +4,23 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 0.3 Retroactive ADRs (2026-12-21)
+
+**Targets:** analysability; the decision record the thesis reports from.
+
+- `docs/adr/`: 18 Architecture Decision Records reconstructed from NOTES.md
+  §6 and §9–§25, each with context, decision, alternatives, consequences and
+  the measured effect NOTES.md recorded. From chunk sampling and the two
+  evaluation modes to the versioned cache, saved splits, run records, the
+  layered package with the `Extractor` protocol, MLflow and late fusion.
+- `docs/adr/README.md`: index, and a matrix of decisions against quality
+  attributes. `0000-template.md` for new records.
+- `docs/quality-model.md`: adds validity of the evaluation (closest to
+  functional correctness), which several decisions exist to protect.
+
+Every number in the ADRs is taken from the NOTES.md section each one cites.
+No code changed, so the architecture metrics are unchanged.
+
 ## 0.2 `se-quality` tool (2026-12-21)
 
 **Targets:** measurement of modifiability, modularity and testability.

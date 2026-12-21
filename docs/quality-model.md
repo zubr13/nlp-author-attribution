@@ -8,13 +8,15 @@ baseline they are compared against.
 
 The system is research ML software whose end product is an authorship-
 attribution tool for **Ukrainian** texts (English is a comparison corpus). The
-attributes follow ISO/IEC 25010:2023, with two additions:
+attributes follow ISO/IEC 25010:2023, with three additions:
 
 - **Reproducibility.** Not a 25010 characteristic, but central to research
   software: a result that cannot be regenerated from code, data and
   configuration cannot be cited.
 - **Transparency.** From ISO/IEC 25059 (quality of AI systems): the tool must
   show why it chose an author, not just which author.
+- **Validity of the evaluation.** That a measured accuracy means what it
+  claims; closest to 25010's functional correctness.
 
 **Baseline:** commit `6487475` (2026-12-21), before any plan step. The
 structural numbers come from `python tools/se_quality.py 6487475..HEAD`. Values
@@ -134,12 +136,24 @@ Baseline: group importance exists for research runs
 (`authorship/interpretation.py`, `feature_importance.py`) but is not
 available for a single text.
 
+### 9. Validity of the evaluation (functional correctness)
+
+| | |
+|---|---|
+| **Scenario** | A reviewer asks whether a reported accuracy could come from leakage (the same text in train and test), from editions' typography, or from chance. |
+| **Metric** | Leakage controls in place (cross_book mode, overlap exclusion); paired tests over identical splits; intervals on every reported number. |
+
+Baseline: cross_book holds out whole books, reprinted text is excluded (143
+UK test chunks), normalization tests the typography concern, and every
+comparison uses saved splits with McNemar, Wilcoxon and Friedman tests
+(ADRs 0002, 0005, 0009, 0010).
+
 ## Which plan step targets which attribute
 
 | Step | Main attributes |
 | ---- | --------------- |
 | 0.2 `se-quality` tool | measurement of 1–3 |
-| 0.3 ADRs | analysability |
+| 0.3 ADRs | analysability (decisions recorded with their effect) |
 | 0.4 CI | testability, reproducibility, security |
 | 1 Installable package, one CLI | installability, usability (U2) |
 | 2 One classification pipeline | modifiability (M2), modularity |

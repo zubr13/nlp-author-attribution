@@ -4,6 +4,31 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 0.4 CI and repo hygiene (2026-12-21)
+
+**Targets:** testability, reproducibility, security. ADR 0019.
+
+- `.github/workflows/ci.yml`: job **checks** (locked install with CPU torch,
+  ruff, mypy, fast tests with coverage, `se-quality` report in the job
+  summary) and job **audit** (pip-audit of both locks against
+  `.github/pip-audit-accepted.txt`).
+- `tools/lock_filter.py` (+ a test): drops torch from the lock for CI.
+- `pytest-cov` 7.1.0 added to the dev lock (with coverage 7.18.0); no other
+  pin changed.
+- `LICENSE` (MIT), `CITATION.cff`, and a README that opens with the
+  Ukrainian system, a results table, the method figure and the docs index.
+
+**Measured** (first CI run, same code as the baseline):
+
+| Metric | Before | After |
+|---|---|---|
+| Fast tests run in CI | 0 | 200 passed (21 s) |
+| Line coverage of `authorship/` | not measured | 58.1% |
+| Clean build from the lock proven | no | yes (2 min 8 s) |
+| Unaccepted audit findings | not checked since 2026-10-31 | 36 (filelock 30, soupsieve 4, mlflow 1, setuptools 1) |
+
+The audit job fails until those 36 are fixed or accepted with a reason.
+
 ## 0.3 Retroactive ADRs (2026-12-21)
 
 **Targets:** analysability; the decision record the thesis reports from.

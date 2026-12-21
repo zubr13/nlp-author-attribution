@@ -74,7 +74,10 @@ Baseline: 12 test files, 85 test functions (191 fast tests after
 parametrization, 17 slow, per NOTES §25). The fast suite runs in a few
 seconds on a synthetic 3-author corpus. A fixed-seed regression test exists,
 and a slow test reproduces the committed results at lengths 100, 1000 and
-3000. Coverage: *measured in CI*. CI: none.
+3000. CI: none at the baseline.
+
+First CI measurement (step 0.4, same code as the baseline): 200 fast tests
+pass in 21 s; line coverage of `authorship/` is **58.1%**.
 
 ### 4. Reproducibility
 
@@ -109,7 +112,9 @@ about 3 GB of memory.
 | **Metric** | Open `pip-audit` findings and their severity; each accepted one is documented with a reason. |
 
 Baseline: 3 accepted findings of medium or low severity (scikit-learn 1.4.2,
-setuptools 81, torch 2.11), documented in the README. Configs are read with
+setuptools 81, torch 2.11), documented in the README. The first CI audit
+(step 0.4) found **36 newer, unaccepted advisories** in filelock (30),
+soupsieve (4), mlflow (1) and setuptools (1). Configs are read with
 `yaml.safe_load` and limited to 64 KB, and ruff's bandit rules are on.
 
 ### 7. Usability and installability

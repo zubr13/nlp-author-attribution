@@ -36,6 +36,7 @@ corpus run through the same pipeline.
 | [0021](0021-installable-package-one-cli.md) | An installable package with one `authorship` command | 2026-12-21 | plan 1 |
 | [0022](0022-docker-reference-environment.md) | The committed results are computed in the Docker environment (linux/amd64) | 2026-12-22 | plan 1a |
 | [0023](0023-feature-cache-as-release-assets.md) | The feature cache is published as release assets, not committed | 2026-12-22 | plan 1b |
+| [0024](0024-one-classification-pipeline.md) | One classification pipeline, and a thread limit per worker | 2026-12-22 | plan 2 |
 
 ## Decisions and quality attributes
 
@@ -67,6 +68,7 @@ Attributes as defined in [docs/quality-model.md](../quality-model.md).
 | 0021 | ○ | ● | ○ | | | | ● | | |
 | 0022 | | | ○ | ● | ○ | | | | ● |
 | 0023 | | | ● | ● | ○ | ○ | | | |
+| 0024 | ● | ● | ○ | | ● | | | | |
 
 \* **Validity** of the evaluation (that the measured accuracy means what it
 claims): a property of the method rather than an ISO/IEC 25010

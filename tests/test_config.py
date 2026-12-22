@@ -110,6 +110,19 @@ def test_invalid_configs(tmp_path, text, message):
         config.load_config(write(tmp_path, text), config.ExperimentConfig)
 
 
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("methods: [random_forest]\n", "unknown method 'random_forest'"),
+        ("methods: [logreg]\nfeatures: [Lexical]\n", "need tag"),
+        ("methods: [logreg, char_svm]\nfeatures: [Lexical]\ntag: x\n", "does not change char_svm"),
+    ],
+)
+def test_invalid_baselines_configs(tmp_path, text, message):
+    with pytest.raises(ValueError, match=message):
+        config.load_config(write(tmp_path, "script: baselines.py\n" + text), config.BaselinesConfig)
+
+
 def test_config_size_limit(tmp_path):
     path = write(tmp_path, "script: experiment.py\n" + "# padding\n" * 10_000)
     with pytest.raises(ValueError, match="limited to 64 KB"):
@@ -133,7 +146,7 @@ def test_bad_config_path_is_a_usage_error(tmp_path, capsys):
 
 
 def test_schema_choices_match_the_code():
-    assert config.BASELINE_METHODS == BASELINES
-    assert typing.get_args(config.Method) == BASELINES + FUSIONS
+    values, _ = parse("baselines.py", ["--methods", *BASELINES, *FUSIONS])
+    assert values["methods"] == [*BASELINES, *FUSIONS]
     parse_field = config.RunConfig.model_fields["parse"].annotation
     assert typing.get_args(parse_field) == PARSE_UNITS

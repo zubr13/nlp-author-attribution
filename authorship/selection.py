@@ -51,6 +51,15 @@ def resolve_feature_selection(
     return selected
 
 
+def selection(
+    specs: Sequence[ExtractorSpec], include: Sequence[str], exclude: Sequence[str]
+) -> dict[str, list[str] | None]:
+    """Kept feature codes per language, or None for each when nothing is selected."""
+    if not include and not exclude:
+        return {spec.lang: None for spec in specs}
+    return {**resolve_feature_selection(specs, tuple(include), tuple(exclude))}
+
+
 def select_features(df: pd.DataFrame, codes: list[str]) -> pd.DataFrame:
     """``df`` from :func:`authorship.cache.cached_features` with only the features ``codes``."""
     return df[["author", "book", *codes]]

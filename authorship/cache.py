@@ -11,6 +11,8 @@ import json
 import logging
 import os
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
@@ -19,6 +21,8 @@ from authorship.extractors.base import Extractor, ExtractorSpec
 from authorship.preprocessing.chunks import Sample, text_key
 
 SAVE_EVERY_S = 60
+# Read by OpenMP (torch), OpenBLAS (numpy), MKL and Accelerate when a process loads them.
+THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
 
 log = logging.getLogger(__name__)
 
@@ -64,10 +68,41 @@ def add_vectors(
     return new if store.empty else pd.concat([store, new])
 
 
+def worker_threads(workers: int) -> dict[str, str]:
+    """Thread limits of each of ``workers`` processes: an equal share of the CPUs.
+
+    Unlimited, every worker starts one thread per CPU, and extraction on
+    the CPU is several times slower. Variables already set are kept, and
+    ``OMP_NUM_THREADS`` then also sets the others. One worker runs in this
+    process and may use every CPU.
+    """
+    if workers == 1:
+        return {}
+    cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    share = os.environ.get("OMP_NUM_THREADS") or str(max(1, cpus // workers))
+    return {name: os.environ.get(name) or share for name in THREAD_VARIABLES}
+
+
+@contextmanager
+def _environment(values: dict[str, str]) -> Iterator[None]:
+    """``values`` in ``os.environ``, which spawned processes inherit, until the block ends."""
+    before = {name: os.environ.get(name) for name in values}
+    os.environ.update(values)
+    try:
+        yield
+    finally:
+        for name, value in before.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
 def fill(extractor: Extractor, samples: list[Sample], workers: int) -> None:
     """Extract every chunk missing from the store, in ``workers`` processes.
 
-    Jobs go to whichever worker is free, and the store is saved at least
+    Jobs go to whichever worker is free, each worker is limited to its share
+    of the CPUs (:func:`worker_threads`), and the store is saved at least
     every ``SAVE_EVERY_S`` seconds, so an interrupted run resumes where it
     stopped.
     """
@@ -108,7 +143,7 @@ def fill(extractor: Extractor, samples: list[Sample], workers: int) -> None:
     import multiprocessing
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
-    with ProcessPoolExecutor(
+    with _environment(worker_threads(workers)), ProcessPoolExecutor(
         workers,
         mp_context=multiprocessing.get_context("spawn"),
         initializer=initializer,

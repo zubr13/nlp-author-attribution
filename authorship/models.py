@@ -149,22 +149,24 @@ class Method:
     # cached StyloMetrix features, the chunk text, or both (fusion.Blocks)
     input: Literal["features", "text", "blocks"]
     label: str  # in plots
+    # which command runs it: experiment.py, baselines.py by default, or baselines.py when asked for
+    group: Literal["main", "baseline", "fusion"] = "baseline"
 
 
 METHODS: dict[str, Method] = {
-    "random_forest": Method(random_forest, "features", "Random Forest (StyloMetrix)"),
+    "random_forest": Method(random_forest, "features", "Random Forest (StyloMetrix)", "main"),
     "logreg": Method(_logreg, "features", "Логістична регресія (StyloMetrix)"),
     "hgb": Method(_hgb, "features", "Градієнтний бустинг (StyloMetrix)"),
     "char_svm": Method(_char_svm, "text", "Символьні 2–4-грами + SVM"),
     "delta": Method(BurrowsDelta, "text", "Дельта Берроуза"),
-    "fusion_mean": Method(partial(LateFusion, FUSION_BLOCKS, "mean"), "blocks", "Злиття: середнє"),
-    "fusion_weighted": Method(partial(LateFusion, FUSION_BLOCKS, "weighted"), "blocks", "Злиття: зважене середнє"),
-    "fusion_stacking": Method(partial(LateFusion, FUSION_BLOCKS, "stacking"), "blocks", "Злиття: стекінг"),
+    "fusion_mean": Method(partial(LateFusion, FUSION_BLOCKS, "mean"), "blocks", "Злиття: середнє", "fusion"),
+    "fusion_weighted": Method(partial(LateFusion, FUSION_BLOCKS, "weighted"), "blocks", "Злиття: зважене середнє", "fusion"),
+    "fusion_stacking": Method(partial(LateFusion, FUSION_BLOCKS, "stacking"), "blocks", "Злиття: стекінг", "fusion"),
 }
 # Run by baselines.py, next to the Random Forest of experiment.py; the
 # fusion methods only when asked for (--methods, configs/baselines/fusion.yaml).
-BASELINES = ("logreg", "hgb", "char_svm", "delta")
-FUSIONS = ("fusion_mean", "fusion_weighted", "fusion_stacking")
+BASELINES = tuple(name for name, m in METHODS.items() if m.group == "baseline")
+FUSIONS = tuple(name for name, m in METHODS.items() if m.group == "fusion")
 
 
 def classifier_settings() -> dict:

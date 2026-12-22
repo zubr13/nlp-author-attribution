@@ -46,7 +46,9 @@ Baseline:
   `models.METHODS` entry, but the Random Forest runs through a separate
   pipeline (`runs/experiment.py`) from every other method
   (`runs/baselines.py`), so feature-set ablations exist for the Random
-  Forest only.
+  Forest only. After step 2 (ADR 0024): one pipeline
+  (`runs/classification.py`); a new classifier is one edit instead of four,
+  and ablations work for every method that reads features (6 of 8).
 - M3: the language codes `"en"`/`"uk"` appear as string literals 49 times
   in 13 files, and the corpora are hard-coded in `authorship/corpus/__init__.py`
   and `corpus/books.py`.
@@ -61,7 +63,8 @@ Baseline:
 Baseline: 0 layer violations, 32 modules in `authorship/` (not counting
 the package's `__init__.py`), 3,801 non-blank lines, 93 internal import edges, plus 8 entry scripts (462 lines) that
 each build their own argument parser. There are 2 parallel classification
-pipelines.
+pipelines. After step 2 (ADR 0024): 1 pipeline, 0 layer violations, 44
+modules, 4,503 non-blank lines, 135 import edges.
 
 ### 3. Maintainability: testability
 
@@ -78,7 +81,8 @@ and a slow test reproduces the committed results at lengths 100, 1000 and
 
 First CI measurement (step 0.4, same code as the baseline): 200 fast tests
 pass in 21 s; line coverage of `authorship/` is **58.1%**. After step 1: 236
-fast tests, 60.9%.
+fast tests, 60.9%. After step 2: 265 fast tests, 67.5% (measured in the
+step's own environment, not in CI).
 
 ### 4. Reproducibility
 
@@ -114,6 +118,10 @@ Baseline (NOTES §19–20, Apple Silicon): Ukrainian full extraction takes about
 5 min raw / 4.5 min normalized (English: 17 min). Parsing each book once gives
 a 3.5× speed-up on Ukrainian (927 chunks: 282 s → 80 s). A CPU worker peaks at
 about 3 GB of memory.
+
+After step 2 (ADR 0024): each worker is limited to its share of the CPUs.
+With 4 workers on a 4-CPU cloud machine, 20 Ukrainian 500-word chunks went
+from 575 s to 30 s (one run each), with identical vectors.
 
 ### 6. Security
 

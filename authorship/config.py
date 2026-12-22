@@ -30,11 +30,12 @@ from pathlib import Path
 from typing import Annotated, Any, ClassVar, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from authorship import paths
 from authorship.extractors.book_parse import PARSE_SEGMENT_WORDS
 from authorship.extractors.stylometrix import PARSE_UNITS
+from authorship.models import BASELINES, FUSIONS, METHODS
 
 # Application Security Requirement: config files are parsed with
 # yaml.safe_load, capped in size, and validated against strict schemas
@@ -51,8 +52,14 @@ def _default_lengths() -> tuple[int, ...]:
 
 DEFAULT_LENGTHS: tuple[int, ...] = _default_lengths()
 
-Method = Literal["logreg", "hgb", "char_svm", "delta", "fusion_mean", "fusion_weighted", "fusion_stacking"]
-BASELINE_METHODS: tuple[Method, ...] = ("logreg", "hgb", "char_svm", "delta")
+
+def _registered(name: str) -> str:
+    if name not in BASELINES + FUSIONS:
+        raise ValueError(f"unknown method {name!r}; choose from {', '.join(BASELINES + FUSIONS)}")
+    return name
+
+
+Method = Annotated[str, AfterValidator(_registered)]
 Language = Literal["en", "uk"]
 Mode = Literal["within_book", "cross_book"]
 Length = Annotated[int, Field(ge=10, le=100_000)]
@@ -90,14 +97,26 @@ class RunConfig(BaseModel):
         return ["en", "uk"] if self.only is None else [self.only]
 
 
-class ExperimentConfig(RunConfig):
-    script_name = "experiment.py"
+class ClassificationConfig(RunConfig):
+    """Options of the classification pipeline (``runs/classification.py``)."""
 
-    mode: Mode | Literal["both"] = "within_book"
+    mode: Mode | Literal["both"]
     features: list[FeatureName] = Field(default_factory=list, max_length=500)
     exclude_features: list[FeatureName] = Field(default_factory=list, max_length=500)
     tag: Tag | None = None
     normalize: bool = False
+
+    @model_validator(mode="after")
+    def _selection_needs_tag(self) -> ClassificationConfig:
+        if (self.features or self.exclude_features) and not self.tag:
+            raise ValueError("features / exclude_features need tag to name the feature set")
+        return self
+
+
+class ExperimentConfig(ClassificationConfig):
+    script_name = "experiment.py"
+
+    mode: Mode | Literal["both"] = "within_book"
     workers: int = Field(default=2, ge=1)
     device: Literal["auto", "cpu", "gpu"] = "auto"
 
@@ -108,21 +127,19 @@ class ExperimentConfig(RunConfig):
             raise ValueError(f"use 1 to {os.cpu_count()} workers")
         return value
 
-    @model_validator(mode="after")
-    def _selection_needs_tag(self) -> ExperimentConfig:
-        if (self.features or self.exclude_features) and not self.tag:
-            raise ValueError("features / exclude_features need tag to name the feature set")
-        return self
 
-
-class BaselinesConfig(RunConfig):
+class BaselinesConfig(ClassificationConfig):
     script_name = "baselines.py"
 
     mode: Mode | Literal["both"] = "both"
-    methods: list[Method] = Field(
-        default_factory=lambda: list(BASELINE_METHODS), min_length=1
-    )
-    normalize: bool = False
+    methods: list[Method] = Field(default_factory=lambda: list(BASELINES), min_length=1)
+
+    @model_validator(mode="after")
+    def _selection_needs_features(self) -> BaselinesConfig:
+        text_only = [m for m in self.methods if METHODS[m].input == "text"]
+        if (self.features or self.exclude_features) and text_only:
+            raise ValueError(f"a feature selection does not change {', '.join(text_only)}; name the methods to run")
+        return self
 
 
 class ImportanceConfig(RunConfig):
@@ -173,6 +190,26 @@ def add_parse_argument(p: argparse.ArgumentParser) -> None:
         help="book: parse each book once, in segments of about "
         f"{PARSE_SEGMENT_WORDS} words, and cut every chunk out of that parse (default); "
         "chunk: parse every chunk on its own (the extractor of the results before 2026-10-31)",
+    )
+
+
+def add_selection_arguments(p: argparse.ArgumentParser, out: str) -> None:
+    """``--features``, ``--exclude-features`` and ``--tag``; ``out`` is where a tagged run writes."""
+    p.add_argument(
+        "--features",
+        nargs="+",
+        metavar="NAME",
+        help="use only these StyloMetrix groups (e.g. Lexical Grammar) or feature codes",
+    )
+    p.add_argument(
+        "--exclude-features",
+        nargs="+",
+        metavar="NAME",
+        help="drop these StyloMetrix groups or feature codes",
+    )
+    p.add_argument(
+        "--tag",
+        help=f"name of the feature set; results go to {out} (required with --features / --exclude-features)",
     )
 
 

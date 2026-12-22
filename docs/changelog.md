@@ -4,6 +4,52 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 2 One classification pipeline (2026-12-22)
+
+**Targets:** modifiability (M2), modularity, performance efficiency. ADR 0024.
+
+- `authorship/runs/classification.py`: the one language × mode × length ×
+  method loop, with feature selection, CSVs and run records.
+  `runs/experiment.py` (extraction, then the Random Forest) and
+  `runs/baselines.py` (every other method, then the figures) call it.
+- `models.METHODS` is the only list of methods: `BASELINES`, `FUSIONS` and
+  the names a config accepts are derived from it.
+- `authorship baselines --features/--exclude-features/--tag`: ablations for
+  every method that reads StyloMetrix features.
+- `cache.fill` limits each extraction worker to its share of the CPUs; the
+  README no longer asks for `OMP_NUM_THREADS`.
+- Run records: every one names its `method` and `model`; `extraction` lists
+  the thread limits.
+- README: the CI section said the reproduction tests skip in CI; they have
+  run there since step 1b.
+- `tests/test_classification.py` (6 tests: both commands end to end on the
+  tiny corpus), 2 test functions for the thread limit, 1 for the configs of
+  `baselines`.
+
+**Footprint** (`se-quality e71034d.. --module authorship/runs/classification.py --module tests/test_classification.py`):
+
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| module (the pipeline and its tests) | 2 | +306 | −0 |
+| code | 8 | +181 | −281 |
+| tests | 2 | +54 | −2 |
+| **outside the new module** | **10** | **+235** | **−283** |
+
+| Metric | Before | After |
+|---|---:|---:|
+| Copies of the classification loop | 2 | 1 |
+| Edits to add a method | 4, in 2 files | 1 |
+| Methods with feature-set ablations | 1 of 8 | 6 of 8 |
+| Non-blank lines in the two run modules / the shared one | 245 / 0 | 77 / 169 |
+| Extraction, 20 Ukrainian chunks, 4 workers on 4 CPUs (one run each) | 574.9 s | 30.4 s |
+| Fast tests | 249 | 265 |
+| Layer violations | 0 | 0 |
+
+All 11 classification configs were rerun with the new code: the 78 CSVs and
+the 3 method figures are byte-identical to the committed ones. The committed
+run records are unchanged and get the new keys at the next recomputation.
+The audit job still fails on the pillow advisory of step 1b.
+
 ## 1b Feature cache as release assets (2026-12-22)
 
 **Targets:** reproducibility (exact check in CI), setup time of a new

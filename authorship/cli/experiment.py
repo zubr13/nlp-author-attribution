@@ -45,7 +45,7 @@ import argparse
 from authorship import config, logs, run_record
 from authorship.extractors.stylometrix import stylometrix_spec
 from authorship.runs import experiment
-from authorship.selection import feature_listing, resolve_feature_selection
+from authorship.selection import feature_listing, selection
 
 
 def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
@@ -64,23 +64,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
         choices=["within_book", "cross_book", "both"],
         help="within: stratified 5-fold on chunks; cross: holdout book rounds; both: two passes (slow). Default: within_book",
     )
-    p.add_argument(
-        "--features",
-        nargs="+",
-        metavar="NAME",
-        help="use only these StyloMetrix groups (e.g. Lexical Grammar) or feature codes",
-    )
-    p.add_argument(
-        "--exclude-features",
-        nargs="+",
-        metavar="NAME",
-        help="drop these StyloMetrix groups or feature codes",
-    )
-    p.add_argument(
-        "--tag",
-        help="name of the feature set; results go to results/feature_sets/<tag>/ "
-        "(required with --features / --exclude-features)",
-    )
+    config.add_selection_arguments(p, "results/feature_sets/<tag>/")
     p.add_argument(
         "--normalize",
         action=argparse.BooleanOptionalAction,
@@ -91,7 +75,8 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
         "--workers",
         type=int,
         help="processes extracting missing StyloMetrix vectors in parallel (default 2; "
-        "each loads its own spaCy model, up to about 3 GB on the CPU)",
+        "each loads its own spaCy model, up to about 3 GB on the CPU, and gets an equal share of "
+        "the CPU threads unless OMP_NUM_THREADS is set)",
     )
     p.add_argument(
         "--device",
@@ -119,12 +104,10 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     if args.list_features:
         print(feature_listing(specs))
         return 0
-    selected: dict[str, list[str] | None] = {spec.lang: None for spec in specs}
-    if args.features or args.exclude_features:
-        try:
-            selected |= resolve_feature_selection(specs, tuple(args.features), tuple(args.exclude_features))
-        except ValueError as exc:
-            p.error(str(exc))
+    try:
+        selected = selection(specs, args.features, args.exclude_features)
+    except ValueError as exc:
+        p.error(str(exc))
 
     record = run_record.start("experiment.py", argv) | {"config": config_record}
     return experiment.run(args, specs, selected, record)

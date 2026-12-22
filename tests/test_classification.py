@@ -1,0 +1,112 @@
+"""Both commands run one pipeline: the same files, splits, feature selection and records for every method."""
+
+from __future__ import annotations
+
+import argparse
+import json
+
+import pandas as pd
+import pytest
+from synthetic import MARKERS, TINY_CORPUS, fake_spec, marker_features, write_corpus
+
+from authorship import cache, paths
+from authorship.corpus import Corpus
+from authorship.models import METHODS, Method
+from authorship.preprocessing.chunks import build_samples, text_key
+from authorship.runs import baselines, classification, common, experiment
+
+CODES = [f"F_{m}" for m in MARKERS]
+SPEC = fake_spec("en", {code: "GROUP_A" if i < 4 else "GROUP_B" for i, code in enumerate(CODES)})
+
+
+@pytest.fixture
+def project(tmp_path, results_dirs, monkeypatch):
+    """The tiny corpus as the English one, with cached marker features; every output under ``tmp_path``."""
+    root = write_corpus(tmp_path / "corpus", TINY_CORPUS)
+    corpus = Corpus("en", "english", root, frozenset(TINY_CORPUS))
+    monkeypatch.setitem(classification.CORPORA, "en", corpus)
+    monkeypatch.setattr(paths, "ROOT", tmp_path)
+    monkeypatch.setattr(paths, "RESULTS_DIR", results_dirs)
+    monkeypatch.setattr(paths, "NORMALIZED_DIR", results_dirs / "normalized")
+    monkeypatch.setattr(paths, "FEATURE_SETS_DIR", results_dirs / "feature_sets")
+    for module in (experiment, baselines):
+        monkeypatch.setattr(module, "corpus_state", lambda: {"corpus_version": "v-test"})
+    samples = build_samples(root, set(TINY_CORPUS), 100)
+    vectors = marker_features(samples)[CODES]
+    vectors.index = pd.Index([text_key(s.text) for s in samples], name="text_sha256")
+    cache.save_vector_store(SPEC, vectors)
+    return results_dirs
+
+
+def options(**values) -> argparse.Namespace:
+    return argparse.Namespace(**{
+        "mode": "both", "lengths": [100], "normalize": False, "tag": None, "features": [], "exclude_features": [],
+        "mlflow": False, "workers": 1, "device": "cpu", "methods": ["logreg", "char_svm", "fusion_mean"],
+    } | values)
+
+
+def record(folder, mode="cross_book") -> dict:
+    return json.loads((folder / f"run_{mode}.json").read_text(encoding="utf-8"))
+
+
+def test_experiment_writes_the_random_forest_and_each_language(project):
+    assert experiment.run(options(), [SPEC], {"en": None}, {"script": "experiment.py"}) == 0
+    for mode, suffix in (("within_book", ""), ("cross_book", "_cross_book")):
+        outputs = [f"english{suffix}.csv", f"all_results{suffix}.csv", f"predictions{suffix}.csv"]
+        written = record(project, mode)
+        assert written["outputs"] == outputs and all((project / o).is_file() for o in outputs)
+        assert written["method"] == "random_forest" and written["mode"] == mode
+        assert written["settings"]["classifier"]["n_estimators"] == 300
+        assert (project / outputs[0]).read_bytes() == (project / outputs[1]).read_bytes()
+        assert written["data_quality"]["en"][0]["n_samples"] > 0
+
+
+def test_every_method_is_tested_on_the_chunks_of_the_random_forest(project):
+    experiment.run(options(), [SPEC], {"en": None}, {})
+    baselines.run(options(), [SPEC], {"en": None}, {})
+    keys = ["mode", "language", "length", "fold", "round", "text_sha256", "book", "author"]
+    for name in ("predictions.csv", "predictions_cross_book.csv"):
+        rf = pd.read_csv(project / name)
+        for method in options().methods:
+            pd.testing.assert_frame_equal(rf[keys], pd.read_csv(project / "baselines" / method / name)[keys])
+    assert record(project / "baselines" / "logreg")["settings"]["model"]["steps"][-1]["class"] == "LogisticRegression"
+
+
+def test_a_feature_selection_works_for_every_method_that_reads_features(project, monkeypatch):
+    """The ablation reaches the model of a baseline and the feature block of a fusion, and has its own folder."""
+    selected: dict[str, list[str] | None] = {"en": CODES[:4]}
+    args = options(tag="only_a", features=["GROUP_A"], mode="cross_book", methods=["logreg", "fusion_mean"])
+    widths = []
+    evaluate = classification.evaluate
+
+    def spy(df, split, make_model, inputs):
+        widths.append((df.shape[1] - 2, None if inputs is None else inputs.inputs["features"].shape[1]))
+        return evaluate(df, split, make_model, inputs)
+
+    monkeypatch.setattr(classification, "evaluate", spy)
+    baselines.run(args, [SPEC], selected, {})
+    assert widths == [(4, None), (4, 4)]
+    folder = project / "feature_sets" / "only_a" / "baselines"
+    assert record(folder / "logreg")["feature_set"]["features"] == selected
+    assert json.loads((folder / "feature_set.json").read_text())["include"] == ["GROUP_A"]
+    assert not (project / "baselines").exists() and not (project / "feature_sets" / "only_a" / "feature_set.json").exists()
+
+
+def test_a_new_method_is_one_registry_entry(project, monkeypatch):
+    monkeypatch.setitem(METHODS, "nearest", Method(METHODS["logreg"].make, "features", "Nearest"))
+    baselines.run(options(methods=["nearest"]), [SPEC], {"en": None}, {})
+    assert record(project / "baselines" / "nearest")["method"] == "nearest"
+
+
+def test_a_length_without_samples_is_skipped(project, monkeypatch):
+    chunks = common.chunks
+    monkeypatch.setattr(common, "chunks", lambda c, length, n=False: chunks(c, length, n) if length == 100 else ([], []))
+    baselines.run(options(lengths=[100, 9000], methods=["logreg"]), [SPEC], {"en": None}, {})
+    assert set(pd.read_csv(project / "baselines" / "logreg" / "all_results.csv")["length"]) == {100}
+
+
+def test_cross_book_without_books_fails_before_any_work(project, tmp_path, monkeypatch):
+    (tmp_path / "empty" / "ames").mkdir(parents=True)
+    monkeypatch.setitem(classification.CORPORA, "en", Corpus("en", "english", tmp_path / "empty", frozenset({"ames"})))
+    with pytest.raises(RuntimeError, match="at least one .txt per author"):
+        experiment.run(options(), [SPEC], {"en": None}, {})

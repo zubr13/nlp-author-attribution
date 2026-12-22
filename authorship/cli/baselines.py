@@ -27,6 +27,10 @@ On both (does StyloMetrix add anything beyond character n-grams?), only with
   (``authorship/fusion.py``); also plotted in
   ``results/baselines/accuracy_fusion.png`` against each model alone.
 
+``--features`` / ``--exclude-features`` with ``--tag`` run the methods that
+read StyloMetrix features on a subset of them, as in ``experiment.py``, into
+``results/feature_sets/<tag>/baselines/``.
+
 Hyperparameters are fixed, common defaults; nothing is tuned on test data
 (``authorship/models.py``). Output: ``results/baselines/<method>/`` with
 ``all_results[_cross_book].csv`` and ``predictions[_cross_book].csv`` in the
@@ -42,8 +46,10 @@ from __future__ import annotations
 import argparse
 
 from authorship import config, logs, run_record
+from authorship.extractors.stylometrix import stylometrix_spec
 from authorship.models import BASELINES, FUSIONS
 from authorship.runs import baselines
+from authorship.selection import selection
 
 
 def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
@@ -54,6 +60,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
                    help="split(s) to evaluate on (default: both)")
     p.add_argument("--methods", nargs="+", choices=[*BASELINES, *FUSIONS],
                    help="methods to run (default: the four baselines, without fusion)")
+    config.add_selection_arguments(p, "results/feature_sets/<tag>/baselines/")
     p.add_argument("--normalize", action=argparse.BooleanOptionalAction,
                    help="normalized chunk texts and features (run experiment.py --normalize first); "
                    "output in results/normalized/baselines/")
@@ -64,7 +71,14 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     logs.setup()
-    args, config_record = config.parse_args(build_parser(prog), config.BaselinesConfig, argv)
+    p = build_parser(prog)
+    args, config_record = config.parse_args(p, config.BaselinesConfig, argv)
+    langs = ["en", "uk"] if args.only is None else [args.only]
+    specs = [stylometrix_spec(lang, args.parse, args.normalize) for lang in langs]
+    try:
+        selected = selection(specs, args.features, args.exclude_features)
+    except ValueError as exc:
+        p.error(str(exc))
     record = run_record.start("baselines.py", argv) | {"config": config_record}
-    return baselines.run(args, record)
+    return baselines.run(args, specs, selected, record)
 

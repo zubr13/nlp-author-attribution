@@ -22,7 +22,7 @@ stay valid. Steps 8 and 9 are rerun when the corpus grows (step 7).
 | 1 Installable package, one CLI | done |
 | 1a Reference environment (Docker, linux/amd64) | done |
 | 1b Feature cache as release assets | done |
-| 2 One classification pipeline | todo |
+| 2 One classification pipeline | done |
 | 8 Neural extractor (Modern-LiBERTa) | todo |
 | 9 Hybrid fusion | todo |
 | 3 Language registry (Ukrainian primary) | todo |

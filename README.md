@@ -115,14 +115,14 @@ mounted, so caches and results are written to it:
 ```bash
 docker build -t nlp-author-attribution .
 docker run --rm -v "$PWD":/work nlp-author-attribution pytest -m slow
-docker run --rm -e OMP_NUM_THREADS=2 -v "$PWD":/work nlp-author-attribution \
+docker run --rm -v "$PWD":/work nlp-author-attribution \
     authorship experiment --config configs/experiment/main.yaml --workers 4 --device cpu
 ```
 
 Give Docker about 10 GB of memory for 4 extraction workers (each holds a
-transformer model, about 0.9 GB) and cap the threads per worker
-(`OMP_NUM_THREADS`): unbounded, every worker starts one thread per core and
-extraction is about 5 times slower. A full extraction of both corpora, raw
+transformer model, about 0.9 GB). Each worker is limited to its share of the
+CPUs (ADR 0024); set `OMP_NUM_THREADS` to choose the threads per worker
+yourself. A full extraction of both corpora, raw
 and normalized, takes about 5 hours on an 8th-generation Core i7.
 
 ## Code layout
@@ -160,7 +160,9 @@ Each module imports only from the rows above it, and none imports a script;
 one) implements `Extractor` (a spec with id, version and schema; jobs for
 the missing chunks; a worker initializer) and gets the cache, the worker
 processes and resuming for free. A new classifier is one entry in
-`models.METHODS`.
+`models.METHODS`: the commands, configs, feature-set ablations, run records
+and MLflow pick it up from there. `runs/classification.py` is the one
+pipeline behind `authorship experiment` and `authorship baselines`.
 
 ## Development
 
@@ -235,8 +237,8 @@ request:
   a separate job, so a new advisory in a dependency shows up even when the
   code checks pass.
 
-One slow test compares the cached feature vectors with the committed results;
-the cache is not in git, so that test skips in CI and runs locally.
+The slow tests that compare the cached feature vectors with the committed
+results run in CI too: it fetches the published cache first (ADR 0023).
 
 ## Run
 
@@ -595,6 +597,14 @@ Output in `results/baselines/<method>/`: `all_results[_cross_book].csv` and
 `predictions[_cross_book].csv` (same format as `experiment.py`) and
 `run_<mode>.json`. `results/baselines/accuracy_by_method.png` plots the mean
 accuracy per length of every method next to the Random Forest.
+
+The methods that read StyloMetrix features take the feature selection of
+`experiment.py`, for example the Grammar group alone with logistic
+regression (output in `results/feature_sets/<tag>/baselines/<method>/`):
+
+```bash
+authorship baselines --only uk --mode cross_book --methods logreg --features Grammar --tag uk_only_Grammar
+```
 
 ### Fusion
 

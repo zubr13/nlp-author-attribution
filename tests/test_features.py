@@ -1,6 +1,7 @@
 """Extractor specs, the vector cache, feature selection and CLI validation."""
 
 import argparse
+import os
 from pathlib import Path
 
 import numpy as np
@@ -181,3 +182,41 @@ def test_tag_accepts(tag):
 def test_tag_rejects(tag):
     with pytest.raises(argparse.ArgumentTypeError):
         config.tag(tag)
+
+
+def _limits() -> pd.DataFrame:
+    return pd.DataFrame({name: [float(os.environ[name])] for name in cache.THREAD_VARIABLES})
+
+
+def _no_setup() -> None: ...
+
+
+@pytest.mark.parametrize(("workers", "omp", "want"), [(1, None, {}), (2, None, "4"), (3, None, "2"), (99, None, "1"), (2, "7", "7")])
+def test_worker_threads_share_the_cpus(monkeypatch, workers, omp, want):
+    monkeypatch.setattr(os, "sched_getaffinity", lambda _: set(range(8)), raising=False)
+    for name in cache.THREAD_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+    if omp:
+        monkeypatch.setenv("OMP_NUM_THREADS", omp)
+    assert cache.worker_threads(workers) == (want and dict.fromkeys(cache.THREAD_VARIABLES, want))
+
+
+def test_workers_start_with_the_thread_limit_and_this_process_keeps_its_own(results_dirs, monkeypatch):
+    for name in cache.THREAD_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(os, "sched_getaffinity", lambda _: set(range(6)), raising=False)
+    spec = fake_spec(schema=dict.fromkeys(cache.THREAD_VARIABLES, "THREADS"))
+
+    class Threads:
+        def __init__(self):
+            self.spec = spec
+
+        def jobs(self, samples, store):
+            return [(["chunk"], _limits, ())]
+
+        def initializer(self):
+            return _no_setup, ()
+
+    cache.fill(Threads(), [], workers=2)
+    assert set(cache.load_vector_store(spec).loc["chunk"]) == {3.0}
+    assert not set(cache.THREAD_VARIABLES) & set(os.environ)

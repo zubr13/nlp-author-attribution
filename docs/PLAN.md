@@ -5,6 +5,12 @@ original Cursor plan was never committed) and a review of the code. Steps are
 done one at a time; each ships with an ADR (`docs/adr/`) and its measured
 effect on the quality model (`docs/quality-model.md`).
 
+**Order changed 2026-12-22:** the neural extractor (8) and hybrid fusion (9)
+follow step 2 directly, because the hybrid claim depends on a neural result
+that does not exist yet and neither step needs steps 3–7. The remaining order
+is 3, 4, 5, 11, 12, then 6, 7, 10. Step numbers are kept, so ADRs and records
+stay valid. Steps 8 and 9 are rerun when the corpus grows (step 7).
+
 ## Progress
 
 | Step | Status |
@@ -17,16 +23,16 @@ effect on the quality model (`docs/quality-model.md`).
 | 1a Reference environment (Docker, linux/amd64) | done |
 | 1b Feature cache as release assets | done |
 | 2 One classification pipeline | todo |
+| 8 Neural extractor (Modern-LiBERTa) | todo |
+| 9 Hybrid fusion | todo |
 | 3 Language registry (Ukrainian primary) | todo |
 | 4 Presentation separated from models | todo |
 | 5 Docs split | todo |
-| 6 Dependency refresh | todo |
-| 7 Ukrainian corpus growth | todo |
-| 8 Neural extractor (Modern-LiBERTa) | todo |
-| 9 Hybrid fusion | todo |
-| 10 Research robustness | todo |
 | 11 Model registry | todo |
 | 12 Attribution CLI | todo |
+| 6 Dependency refresh | todo |
+| 7 Ukrainian corpus growth | todo |
+| 10 Research robustness | todo |
 
 ## Context
 
@@ -37,7 +43,7 @@ The specialization is **F2 Software Engineering**, so the contribution has two s
 1. **Method:** does the hybrid (stylometry + char n-grams + neural embeddings, late fusion) beat its parts on Ukrainian, within and across books? English runs the same pipeline as a reference point.
 2. **Software:** which architecture and engineering decisions make such a system reproducible, extensible and usable, and how is that measured?
 
-The original Cursor plan was never committed. NOTES.md refers to its open items by ID (`neural-embeddings`/`neural-fusion`, Modern-LiBERTa, `model-registry`, the attribution tool, `se-quality`), and this plan rebuilds it from them plus a fresh code review. Order: engineering first. The tool is a CLI for now; an API and UI are future work and appear in the plan only as an architectural extension point.
+The original Cursor plan was never committed. NOTES.md refers to its open items by ID (`neural-embeddings`/`neural-fusion`, Modern-LiBERTa, `model-registry`, the attribution tool, `se-quality`), and this plan rebuilds it from them plus a fresh code review. Order: engineering first, except that steps 8 and 9 follow step 2 (see Progress). The tool is a CLI for now; an API and UI are future work and appear in the plan only as an architectural extension point.
 
 **The rule that ties the two sides together:** every step is a software decision with a written rationale (an ADR) and a measured effect on a quality attribute. The thesis then reports decision → quality attribute → metric before and after.
 

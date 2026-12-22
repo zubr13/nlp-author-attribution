@@ -1233,3 +1233,77 @@ byte-identical.
 Checks: 191 fast tests (21 new: strategies, book folds, the one-book and
 one-chunk fallbacks, that within_book fusion gets no books, record settings,
 the config) and 17 slow tests pass; ruff and mypy are clean.
+
+---
+
+## 26. Update 2026-12-22 — reference results recomputed in Docker (linux/amd64)
+
+The Apple Silicon Mac that computed §9–§25 is gone, and the locked torch has
+no wheel for the Intel Mac used now. The `Dockerfile` installs the same lock
+on Linux with the CPU build of the same torch. The feature cache and every
+committed result were recomputed there. **The numbers in §1–§25 are the Mac
+numbers;** from here on the reference is this environment (ADR 0022).
+
+- **Cost.** StyloMetrix extraction, both corpora, raw and normalized:
+  4 h 50 min (raw 2 h 18 min, normalized 2 h 30 min) on an 8th-gen Core i7
+  with 4 workers × 2 threads, 3.8 GB in the container. Without a thread
+  cap each worker starts one thread per core and extraction is about 5×
+  slower; 6 workers need more than 10.7 GB. Then baselines 13 min (raw) and
+  13 min (normalized), the six UK feature sets 45 s each, importance
+  1 h 40 min, fusion 1 h 30 min, statistics 2 min.
+- **What is identical.** Splits and test chunks everywhere. The predictions
+  of logreg, hgb, char_svm, Delta and the three fusion methods, raw and
+  normalized, are byte-identical to the Mac ones.
+- **What differs: only the Random Forest.** 0.2–0.7% of its predictions per file, 190 of 41,570 in all
+  (`python tools/compare_runs.py 51d1e3d`):
+
+| File | Language | Chunks | Changed | Right only at `51d1e3d` (Mac) | Right only now | McNemar p | Accuracy at `51d1e3d` (Mac) | Accuracy now |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `results/feature_sets/uk_no_pos/predictions_cross_book.csv` | uk | 2569 | 7 | 2 | 4 | 0.69 | 0.6322 | 0.6329 |
+| `results/feature_sets/uk_only_Grammar/predictions_cross_book.csv` | uk | 2569 | 6 | 3 | 1 | 0.62 | 0.5718 | 0.5710 |
+| `results/feature_sets/uk_only_Lexical/predictions_cross_book.csv` | uk | 2569 | 4 | 2 | 1 | 1.00 | 0.5695 | 0.5691 |
+| `results/feature_sets/uk_only_PartOfSpeech/predictions_cross_book.csv` | uk | 2569 | 15 | 2 | 4 | 0.69 | 0.4792 | 0.4800 |
+| `results/feature_sets/uk_only_READABILITY/predictions_cross_book.csv` | uk | 2569 | 8 | 6 | 1 | 0.12 | 0.3799 | 0.3780 |
+| `results/feature_sets/uk_only_Syntactic/predictions_cross_book.csv` | uk | 2569 | 10 | 1 | 6 | 0.12 | 0.4500 | 0.4519 |
+| `results/normalized/predictions.csv` | en | 3800 | 28 | 10 | 11 | 1.00 | 0.7876 | 0.7879 |
+| `results/normalized/predictions.csv` | uk | 3365 | 11 | 4 | 5 | 1.00 | 0.7958 | 0.7961 |
+| `results/normalized/predictions_cross_book.csv` | en | 3344 | 18 | 8 | 5 | 0.58 | 0.6965 | 0.6956 |
+| `results/normalized/predictions_cross_book.csv` | uk | 2569 | 19 | 3 | 8 | 0.23 | 0.6286 | 0.6306 |
+| `results/predictions.csv` | en | 3800 | 20 | 8 | 6 | 0.79 | 0.7884 | 0.7879 |
+| `results/predictions.csv` | uk | 3365 | 10 | 4 | 3 | 1.00 | 0.8036 | 0.8033 |
+| `results/predictions_cross_book.csv` | en | 3344 | 22 | 9 | 5 | 0.42 | 0.7007 | 0.6995 |
+| `results/predictions_cross_book.csv` | uk | 2569 | 12 | 5 | 5 | 1.00 | 0.6357 | 0.6357 |
+
+- **Cause: the CPU architecture, in the Random Forest's training, not the
+  feature extraction.** Nudging every feature by one unit in the last place
+  changes 0 RF predictions (of 2,721), and the RF fitted on the Docker
+  vectors with the same scikit-learn on emulated linux/arm64 gives the Mac
+  predictions exactly (0 of 7,093 in the 40 cells that differ; amd64: 64). So
+  the spaCy/StyloMetrix vectors are the same on macOS/arm64 (Apple GPU) and
+  Linux/amd64 (CPU), as §19 found for CPU vs. GPU on the Mac; tree building
+  resolves near-tied splits differently on arm64 and amd64.
+- **What the Random Forest numbers become** (mean over the 19 lengths; all
+  other methods unchanged):
+  - RF accuracy: EN cross 0.701 → 0.699, UK normalized cross 0.634 → 0.635;
+    EN within 0.788, UK within 0.813, UK cross 0.640 unchanged.
+  - EN − UK (§16, §20): cross_book accuracy +0.060 (p 0.0003) → +0.059
+    (p 0.0004), EN higher at 15 of 19 lengths (was 16); macro-F1 +0.096 →
+    +0.094, Holm-significant lengths 3 → 4. Within_book accuracy −0.025,
+    p 0.045 → 0.032, so UK stays significantly higher; macro-F1 p 0.11 → 0.10.
+  - Without PartOfSpeech (§16): mean −0.0035 → −0.0026, Wilcoxon p 0.91 →
+    0.95; at 350 words McNemar p = 0.049 uncorrected (Holm 0.83), so still
+    no length is significant.
+  - Methods, cross_book Friedman (§17): mean ranks char_svm 1.21, logreg 2.99,
+    delta 3.12, rf 3.76, hgb 3.91, the same order; logreg beats RF, Nemenyi
+    p 0.0014 → 0.0007 (UK alone 0.0009 → 0.0010).
+  - UK groups (§16): ranks all 1.50, Grammar 2.68, Lexical 2.81,
+    PartOfSpeech 4.09, Syntactic 4.42, READABILITY 5.51, the same order.
+  - Group importance (§14): every UK and EN mean moves by at most 0.002.
+  - The plateau lengths do not change.
+  - Of 1,443 p-values in `results/stats/`, 3 cross 0.05, all single lengths
+    near the threshold: the one above, EN − UK within 400 words (p 0.049 →
+    0.09) and EN − UK cross macro-F1 at 2000 words (Holm 0.064 → 0.048).
+- **So:** every method is reproduced across platforms; tree ensembles exactly
+  only on the same CPU architecture. `pytest -m slow` passes on linux/amd64
+  (Docker, CI runners); on Apple Silicon it fails for the Random Forest by
+  design. No conclusion of §1–§25 changes.

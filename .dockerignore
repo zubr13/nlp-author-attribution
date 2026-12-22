@@ -1,0 +1,10 @@
+# The image needs the locks, the lock filter and the packaging metadata; the
+# project itself is mounted.
+*
+!requirements.lock
+!requirements-dev.lock
+!tools/lock_filter.py
+!pyproject.toml
+!requirements.txt
+!README.md
+!LICENSE

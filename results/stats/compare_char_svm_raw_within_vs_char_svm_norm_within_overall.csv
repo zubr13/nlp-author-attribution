@@ -1,5 +1,5 @@
 mode,language,metric,a,b,n_lengths,mean_diff_b_minus_a,n_b_higher,n_b_lower,wilcoxon_p
-within_book,en,accuracy,char_svm_raw_within,char_svm_norm_within,19,-0.003684210526315793,0,7,0.015764115299612396
+within_book,en,accuracy,char_svm_raw_within,char_svm_norm_within,19,-0.003684210526315793,0,7,0.0157641152996124
 within_book,en,macro_f1,char_svm_raw_within,char_svm_norm_within,19,-0.0038542622570868607,0,9,0.007685794055213263
 within_book,uk,accuracy,char_svm_raw_within,char_svm_norm_within,19,0.0007976997768583376,3,1,0.27332167829229814
 within_book,uk,macro_f1,char_svm_raw_within,char_svm_norm_within,19,0.0007847529151758792,5,3,0.4838398513935682

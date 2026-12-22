@@ -34,6 +34,7 @@ corpus run through the same pipeline.
 | [0019](0019-ci-and-audit-policy.md) | CI, with the dependency audit as a separate gate | 2026-12-21 | plan 0.4 |
 | [0020](0020-security-update-2026-12.md) | Fix new dependency advisories with the smallest lock change | 2026-12-21 | plan 0.4 |
 | [0021](0021-installable-package-one-cli.md) | An installable package with one `authorship` command | 2026-12-21 | plan 1 |
+| [0022](0022-docker-reference-environment.md) | The committed results are computed in the Docker environment (linux/amd64) | 2026-12-22 | plan 1a |
 
 ## Decisions and quality attributes
 
@@ -63,6 +64,7 @@ Attributes as defined in [docs/quality-model.md](../quality-model.md).
 | 0019 | | | ● | ● | | ● | | | |
 | 0020 | | | | ○ | | ● | | | |
 | 0021 | ○ | ● | ○ | | | | ● | | |
+| 0022 | | | ○ | ● | ○ | | | | ● |
 
 \* **Validity** of the evaluation (that the measured accuracy means what it
 claims): a property of the method rather than an ISO/IEC 25010

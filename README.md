@@ -32,7 +32,7 @@ Mean accuracy over the 19 lengths, 5 authors per language:
 | Late fusion, weighted (char SVM + StyloMetrix) | **0.977** | 0.835 | **0.868** |
 | Logistic regression on StyloMetrix | 0.847 | 0.718 | 0.727 |
 | Burrows' Delta | | 0.742 | 0.689 |
-| Random Forest on StyloMetrix | | 0.640 | 0.701 |
+| Random Forest on StyloMetrix | | 0.640 | 0.699 |
 
 On unseen Ukrainian books, character n-grams alone are still the strongest;
 StyloMetrix adds a consistent gain only in English (+0.029, Wilcoxon
@@ -90,6 +90,27 @@ uv pip compile /tmp/freeze.txt --no-deps --generate-hashes --python-version 3.11
 ```
 
 See [NOTES.md](NOTES.md) for the numpy / spaCy version story on recent macOS.
+
+### Docker (the reference environment)
+
+The committed results are computed in the Docker image built from
+`Dockerfile`: the same lock on Linux, with the CPU build of the locked torch
+version (ADR 0022). Use it on machines with no wheel for the locked torch
+(Intel Macs), or to reproduce the results exactly; the project folder is
+mounted, so caches and results are written to it:
+
+```bash
+docker build -t nlp-author-attribution .
+docker run --rm -v "$PWD":/work nlp-author-attribution pytest -m slow
+docker run --rm -e OMP_NUM_THREADS=2 -v "$PWD":/work nlp-author-attribution \
+    authorship experiment --config configs/experiment/main.yaml --workers 4 --device cpu
+```
+
+Give Docker about 10 GB of memory for 4 extraction workers (each holds a
+transformer model, about 0.9 GB) and cap the threads per worker
+(`OMP_NUM_THREADS`): unbounded, every worker starts one thread per core and
+extraction is about 5 times slower. A full extraction of both corpora, raw
+and normalized, takes about 5 hours on an 8th-generation Core i7.
 
 ## Code layout
 

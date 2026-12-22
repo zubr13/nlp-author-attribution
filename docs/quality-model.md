@@ -93,6 +93,12 @@ result (`configs/`), run records (`authorship/run_record.py`), hash-pinned
 environment pins Python 3.11 exactly, and there is no CI that proves the
 rebuild on a clean machine.
 
+After step 1a (ADR 0022): the reference environment is the Docker image on
+linux/amd64, and every result was recomputed there; `pytest -m slow` passes
+(17 of 17). Across architectures every method but the Random Forest is
+byte-identical; the Random Forest differs in 0.2–0.7% of its predictions (190 of 41,570),
+not significantly (`tools/compare_runs.py`).
+
 ### 5. Performance efficiency
 
 | | |

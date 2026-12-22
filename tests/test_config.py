@@ -49,13 +49,23 @@ def test_every_committed_result_has_a_config():
     assert sorted(c.relative_to(paths.CONFIGS_DIR).as_posix() for c in CONFIGS) == sorted(RECORDS)
 
 
+# How a run executes, not what it computes: the vectors are the same for any
+# number of workers and on either device (NOTES.md §19), so a run may set them
+# on the command line for its machine.
+EXECUTION = {"workers", "device"}
+
+
+def without_execution(values: dict) -> dict:
+    return {k: v for k, v in values.items() if k not in EXECUTION}
+
+
 @pytest.mark.parametrize("path", CONFIGS, ids=lambda p: p.relative_to(paths.CONFIGS_DIR).as_posix())
 def test_config_matches_its_committed_run(path):
     """The config gives the same arguments as the command line of the committed run."""
     record = json.loads((paths.RESULTS_DIR / RECORDS[path.relative_to(paths.CONFIGS_DIR).as_posix()]).read_text())
     from_config, source = parse(record["script"], ["--config", str(path)])
     from_argv, _ = parse(record["script"], record["argv"])
-    assert from_config == from_argv
+    assert without_execution(from_config) == without_execution(from_argv)
     assert source["source"]["path"] == path.relative_to(paths.ROOT).as_posix()
     assert len(source["source"]["sha256"]) == 64
 

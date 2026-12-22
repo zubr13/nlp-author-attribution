@@ -132,3 +132,19 @@ def test_lock_filter_drops_whole_entries():
         "uk-core-news-trf @ https://x/uk.whl#sha256=dd \\\n    --hash=sha256:dd\n"
     )
     assert "uk-core" not in drop(lock, {"uk_core_news_trf"})
+
+
+def test_compare_runs_counts_changed_predictions():
+    import pandas as pd
+
+    from tools.compare_runs import compare
+
+    rows = [("uk", "a", "x", "a"), ("uk", "b", "y", "b"), ("uk", "a", "z", "b"), ("en", "c", "w", "c")]
+    base = {"mode": "cross_book", "length": 100, "fold": None, "round": 1}
+    old = pd.DataFrame([{**base, "language": lang, "author": a, "text_sha256": h, "predicted": p} for lang, a, h, p in rows])
+    new = old.assign(predicted=["a", "a", "a", "c"])  # uk: chunk y now wrong, chunk z now right
+    got = compare(old, new).set_index("language")
+    assert got.loc["uk", "changed"] == 2
+    assert (got.loc["uk", "right_only_before"], got.loc["uk", "right_only_now"]) == (1, 1)
+    assert got.loc["uk", "accuracy_before"] == got.loc["uk", "accuracy_now"] == 2 / 3
+    assert got.loc["en", "changed"] == 0 and got.loc["en", "mcnemar_p"] == 1.0

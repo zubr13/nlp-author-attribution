@@ -4,6 +4,29 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 1a Reference environment: Docker, linux/amd64 (2026-12-22)
+
+**Targets:** reproducibility, validity of the evaluation. ADR 0022.
+
+- `Dockerfile`, `.dockerignore`: the lock on Linux with the CPU torch, and the
+  `authorship` command as an editable install of the mounted project.
+- Every committed result recomputed in it: the feature cache, RF (raw and
+  normalized), the baselines and fusion, the six UK feature sets,
+  importance, the 26 statistics records and the plots.
+- `tools/compare_runs.py` (with a test): predictions at a git revision vs.
+  the working tree, per file and language, with McNemar.
+- `tests/test_config.py`: run records may set `--workers` and `--device`.
+- README: a Docker section; RF EN cross_book 0.701 → 0.699. NOTES.md §26.
+
+| Metric | Mac (`51d1e3d`) | Docker linux/amd64 |
+|---|---:|---:|
+| Slow reproduction tests passing here | 11 of 17 | 17 of 17 |
+| Predictions identical to the Mac (all but RF) | | 100% |
+| RF predictions identical to the Mac | | 99.3–99.8% per file |
+| RF on the same vectors, linux/arm64 vs. Mac | | 100% (7,093 chunks) |
+| p-values crossing 0.05 (of 1,443) | | 3, single lengths |
+| Full StyloMetrix extraction, both corpora, raw + normalized | Apple GPU | 4 h 50 min, CPU |
+
 ## 1 Installable package, one CLI (2026-12-21)
 
 **Targets:** installability and usability (U2), modularity. ADR 0021.

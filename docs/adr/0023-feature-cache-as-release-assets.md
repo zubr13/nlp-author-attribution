@@ -55,5 +55,7 @@ extractor change adds new folders.
 - Four assets, 4.1 MB compressed (5.3 MB unpacked); packing twice gives
   identical archives; fetching from the release into an empty folder gives
   files identical to the local cache.
-- CI: the 12 cached-results reproduction tests change from skipped to run
-  (see the changelog for the run).
+- CI run `51066978947` (linux/amd64 runner): the cache is fetched in about a
+  second and all 17 slow tests pass, the 12 cached-results reproduction tests
+  among them, which were skipped before. The committed results are thus
+  reproduced exactly on a machine other than the one that computed them.

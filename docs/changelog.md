@@ -37,6 +37,11 @@ environment. ADR 0023.
 | Fast tests | 237 | 249 |
 | Layer violations | 0 | 0 |
 
+CI run `51066978947`: 249 fast tests and 17 of 17 slow tests pass, the
+reproduction tests on the fetched cache included; coverage 61.6%. The audit
+job fails on a pillow advisory published after step 0.4a (no fix released
+yet), unrelated to this step.
+
 ## 1a Reference environment: Docker, linux/amd64 (2026-12-22)
 
 **Targets:** reproducibility, validity of the evaluation. ADR 0022.

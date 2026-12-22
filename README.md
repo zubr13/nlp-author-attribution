@@ -220,8 +220,9 @@ are logged to a temporary MLflow database once each, with telemetry off.
 
 Accepted vulnerabilities are listed, each with its reason, in
 `.github/pip-audit-accepted.txt`: scikit-learn 1.4.2 (fixed in 1.5.0, which
-may change the results), setuptools 81 (torch 2.11 needs < 82) and torch 2.11
-(low). Pass them to `pip-audit` with `--ignore-vuln`, as CI does.
+may change the results), setuptools 81 (torch 2.11 needs < 82), torch 2.11
+(low) and pillow 13.0.0 (a crash in `ImageMath`, which this project does not
+use; no fixed release yet). Pass them to `pip-audit` with `--ignore-vuln`, as CI does.
 The setuptools entries go once torch is upgraded (plan step 6).
 
 ### Continuous integration

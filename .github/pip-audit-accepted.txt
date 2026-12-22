@@ -7,3 +7,4 @@ PYSEC-2024-110     # scikit-learn 1.4.2: the fix (1.5.0) may change the Random F
 PYSEC-2026-3447    # setuptools 81: torch 2.11 requires setuptools < 82
 GHSA-xmj3-9gf7-h52w # setuptools 81: fixed in 84.1.0, but torch 2.11 requires setuptools < 82; step 6
 PYSEC-2025-194     # torch 2.11 (low): the fix (2.13) changes the spaCy transformer stack; step 6
+CVE-2026-137940    # pillow 13.0.0: a crash in ImageMath, which nothing here calls (only matplotlib uses pillow); no fixed release yet, upgrade when there is one

@@ -48,7 +48,11 @@ moves here in step 5.
 All 11 classification configs were rerun with the new code: the 78 CSVs and
 the 3 method figures are byte-identical to the committed ones. The committed
 run records are unchanged and get the new keys at the next recomputation.
-The audit job still fails on the pillow advisory of step 1b.
+
+CI run `51097744754`: 265 fast tests and 17 of 17 slow tests pass; coverage
+67%. The audit job failed only on the pillow advisory of step 1b
+(CVE-2026-137940), which was then accepted: it is a crash in `ImageMath`,
+which nothing here calls, and pillow has no fixed release yet.
 
 ## 1b Feature cache as release assets (2026-12-22)
 

@@ -1,0 +1,30 @@
+{
+  "release": "features-2026-12-22",
+  "base_url": "https://github.com/zubr13/nlp-author-attribution/releases/download/features-2026-12-22/",
+  "assets": [
+    {
+      "path": "results/features/en/stylometrix-6442857a2611",
+      "file": "features-en-stylometrix-6442857a2611.tar.gz",
+      "bytes": 1130992,
+      "sha256": "e3dc3ebab3530bd2ea59828f8327db533eaec09ab8828d3817a05796865babf9"
+    },
+    {
+      "path": "results/features/en/stylometrix-cfcb6fcd383b",
+      "file": "features-en-stylometrix-cfcb6fcd383b.tar.gz",
+      "bytes": 1282269,
+      "sha256": "6a53968e6496eb0a31f361889908f27a443cf95105c027d0da045278b6da0234"
+    },
+    {
+      "path": "results/features/uk/stylometrix-29deb4f1f356",
+      "file": "features-uk-stylometrix-29deb4f1f356.tar.gz",
+      "bytes": 933687,
+      "sha256": "d57791a051243a10b2cb099183644efa1a7d3d8b1ea344c111e0705ba18f7a10"
+    },
+    {
+      "path": "results/features/uk/stylometrix-33c0924473d6",
+      "file": "features-uk-stylometrix-33c0924473d6.tar.gz",
+      "bytes": 769000,
+      "sha256": "b74e16283a75a57ec328dac17a4feff96a6ef2c19ffbb68df00e133b4621c5a6"
+    }
+  ]
+}

@@ -7,7 +7,8 @@
 Each command is a module of this package with ``main(argv, prog)``. The
 scripts in the project folder (``python experiment.py`` …) call the same
 ``main``, so both entry points run identical code, and run records, configs
-and MLflow keep naming a command by its script (``Command.script``).
+and MLflow keep naming a command by its script (``Command.script``). Commands
+added after the scripts (``cache``) have no script.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Command:
     module: str  # in authorship.cli
-    script: str  # the script in the project folder, and the name run records use
+    script: str | None  # the script in the project folder, and the name run records use
     summary: str
 
 
@@ -33,6 +34,7 @@ COMMANDS: dict[str, Command] = {
     "textnorm": Command("textnorm", "textnorm.py", "how often each normalization rule fires"),
     "plot": Command("plot", "plot.py", "accuracy-by-length figure"),
     "track": Command("track", "track.py", "MLflow index of the run records (sync, ui)"),
+    "cache": Command("cache", None, "fetch the published feature cache, or pack a new one"),
 }
 
 PROG = "authorship"

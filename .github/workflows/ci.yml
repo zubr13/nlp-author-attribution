@@ -1,6 +1,8 @@
 # Lint, type check, fast and slow tests, the se-quality report, and a
-# dependency audit. The one slow test that needs the feature cache
-# (results/features/, not in git) skips here.
+# dependency audit. The slow tests include the exact reproduction of the
+# committed results from the feature cache, fetched from its release
+# (results/feature_cache.json, ADR 0023). The runners are linux/amd64, the
+# architecture of the reference results (ADR 0022).
 name: CI
 
 on:
@@ -58,7 +60,10 @@ jobs:
           MPLBACKEND: Agg
         run: pytest --cov=authorship --cov-report=term --cov-report=xml
 
-      - name: Slow tests (spaCy models, MLflow; the cached-results test skips)
+      - name: Fetch the feature cache
+        run: authorship cache fetch
+
+      - name: Slow tests (spaCy models, MLflow, reproduction of the committed results)
         env:
           MPLBACKEND: Agg
         run: pytest -m slow -rs

@@ -4,6 +4,39 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 1b Feature cache as release assets (2026-12-22)
+
+**Targets:** reproducibility (exact check in CI), setup time of a new
+environment. ADR 0023.
+
+- Release `features-2026-12-22`: the four StyloMetrix cache folders (EN/UK,
+  raw/normalized) as `features-<language>-<extractor id>.tar.gz`, 4.1 MB.
+- `results/feature_cache.json`: the release and each asset's size and SHA-256.
+- `authorship cache fetch` / `authorship cache pack`
+  (`authorship/runs/feature_cache.py`, `authorship/cli/cache.py`): verified
+  download, byte-reproducible archives; `tests/test_feature_cache.py`
+  (9 tests: reproducible packing, refusal of unexpected archive members,
+  checksum check, https only).
+- CI fetches the cache before the slow tests, so the exact reproduction of the
+  committed results runs on every push.
+
+**Footprint** (`se-quality a526ff4.. --module authorship/runs/feature_cache.py --module authorship/cli/cache.py --module tests/test_feature_cache.py`):
+
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| module (the two modules and their tests) | 3 | +304 | −0 |
+| code (`authorship/cli/__init__.py`) | 1 | +4 | −2 |
+| tests (`test_cli.py`: commands without a script) | 1 | +6 | −2 |
+| config (CI) | 1 | +8 | −3 |
+| **outside the new module** | **3** | **+18** | **−7** |
+
+| Metric | Before | After |
+|---|---:|---:|
+| Time to a working cache in a new environment | about 5 h (CPU) | seconds (4.1 MB download) |
+| Reproduction tests run in CI | 0 of 12 (skipped) | 12 of 12 |
+| Fast tests | 237 | 249 |
+| Layer violations | 0 | 0 |
+
 ## 1a Reference environment: Docker, linux/amd64 (2026-12-22)
 
 **Targets:** reproducibility, validity of the evaluation. ADR 0022.

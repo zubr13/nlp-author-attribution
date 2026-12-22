@@ -91,6 +91,19 @@ uv pip compile /tmp/freeze.txt --no-deps --generate-hashes --python-version 3.11
 
 See [NOTES.md](NOTES.md) for the numpy / spaCy version story on recent macOS.
 
+### Feature cache
+
+StyloMetrix extraction takes about five hours, and its cache
+(`results/features/`) is not in git. The cache behind the committed results
+is published as release assets; download, verify and unpack it with:
+
+```bash
+authorship cache fetch
+```
+
+`results/feature_cache.json` names the release and the checksum of each
+archive (ADR 0023). Without it, `authorship experiment` rebuilds the cache.
+
 ### Docker (the reference environment)
 
 The committed results are computed in the Docker image built from

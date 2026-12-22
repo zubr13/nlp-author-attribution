@@ -99,6 +99,10 @@ linux/amd64, and every result was recomputed there; `pytest -m slow` passes
 byte-identical; the Random Forest differs in 0.2–0.7% of its predictions (190 of 41,570),
 not significantly (`tools/compare_runs.py`).
 
+After step 1b (ADR 0023): the feature cache is a checksummed release asset,
+and CI fetches it and reproduces the committed results exactly on every
+push, closing the gap above.
+
 ### 5. Performance efficiency
 
 | | |

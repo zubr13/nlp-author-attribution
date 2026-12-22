@@ -12,6 +12,8 @@ from authorship import cli, paths
 @pytest.mark.parametrize("name", sorted(cli.COMMANDS))
 def test_script_and_command_share_main(name):
     command = cli.COMMANDS[name]
+    if command.script is None:
+        pytest.skip(f"{name} has no script")
     module = importlib.import_module(f"authorship.cli.{command.module}")
     script = importlib.import_module(command.script.removesuffix(".py"))
     assert script.main is module.main
@@ -19,7 +21,7 @@ def test_script_and_command_share_main(name):
 
 def test_every_script_in_the_project_folder_is_a_command():
     scripts = {p.name for p in paths.ROOT.glob("*.py")}
-    assert scripts == {c.script for c in cli.COMMANDS.values()}
+    assert scripts == {c.script for c in cli.COMMANDS.values() if c.script}
 
 
 @pytest.mark.parametrize("name", sorted(cli.COMMANDS))
@@ -27,7 +29,9 @@ def test_run_records_keep_the_script_name(name):
     """Records, configs and MLflow name a command by its script, whichever entry point ran it."""
     command = cli.COMMANDS[name]
     source = (paths.ROOT / "authorship" / "cli" / f"{command.module}.py").read_text(encoding="utf-8")
-    if "run_record.start(" in source:
+    if command.script is None:
+        assert "run_record.start(" not in source
+    elif "run_record.start(" in source:
         assert f'run_record.start("{command.script}"' in source
 
 

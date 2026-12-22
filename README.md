@@ -5,7 +5,8 @@
 An authorship-attribution system for **Ukrainian** texts, built around a
 **hybrid method**: stylometric features
 ([StyloMetrix](https://github.com/ZILiAT-NASK/StyloMetrix), spaCy-backed),
-character n-grams and, next, neural embeddings, combined by late fusion. The
+character n-grams and neural embeddings, combined by late fusion (the neural
+block joins the fusion next). The
 same pipeline runs on an **English** corpus for comparison with a
 well-studied language.
 
@@ -30,14 +31,18 @@ Mean accuracy over the 19 lengths, 5 authors per language:
 | ------ | -------------: | ------------: | -------------------------: |
 | Char 2–4-grams + linear SVM | 0.970 | **0.856** | 0.839 |
 | Late fusion, weighted (char SVM + StyloMetrix) | **0.977** | 0.835 | **0.868** |
+| Logistic regression on Modern-LiBERTa embeddings | 0.961 | 0.826 | |
 | Logistic regression on StyloMetrix | 0.847 | 0.718 | 0.727 |
 | Burrows' Delta | | 0.742 | 0.689 |
 | Random Forest on StyloMetrix | | 0.640 | 0.699 |
 
 On unseen Ukrainian books, character n-grams alone are still the strongest;
 StyloMetrix adds a consistent gain only in English (+0.029, Wilcoxon
-p = 0.0002). The neural block is the next step. Details and tests:
-[NOTES.md](NOTES.md) §16–§25.
+p = 0.0002). Neural embeddings are far ahead of StyloMetrix with the same
+classifier (+0.109, p < 0.0001) but 0.029 behind character n-grams
+(p = 0.003); fusing all three is the next step. Details and tests:
+[NOTES.md](NOTES.md) §16–§25 and [ADR 0025](docs/adr/0025-neural-extractor.md),
+which also explains that the encoder may have seen these public-domain books.
 
 ![Accuracy by text length, per method](results/baselines/accuracy_by_method.png)
 
@@ -74,9 +79,9 @@ pip install --no-deps -e .     # the `authorship` command
 ```
 
 `--no-deps` is needed: StyloMetrix 0.1.9.1 declares `spacy==3.7.2` and
-`morfeusz2` (Polish), and `uk_core_news_trf` declares `transformers` and
-`protobuf<3.21`; none of them is used (both models run on
-`spacy-curated-transformers`), so `pip check` lists these four as expected.
+`morfeusz2` (Polish), and `uk_core_news_trf` declares `protobuf<3.21`; none
+of them is needed (both models run on `spacy-curated-transformers`), so
+`pip check` lists these three as expected.
 
 `requirements.txt` lists the direct dependencies. After changing it, rebuild
 the lock from a working environment; remove from the freeze the packages that
@@ -141,7 +146,7 @@ architecture:
 | `paths`, `seed`, `logs` | folder locations, the random seed, the log format |
 | `corpus/` | the curated book list (`books.py`), the downloader, `corpus_manifest.json` |
 | `preprocessing/` | text normalization (`textnorm.py`), chunks of L words (`chunks.py`) |
-| `extractors/` | the `Extractor` interface (`base.py`); StyloMetrix (`stylometrix.py`) with parse-once (`book_parse.py`) |
+| `extractors/` | the `Extractor` interface (`base.py`); StyloMetrix (`stylometrix.py`) with parse-once (`book_parse.py`); neural embeddings (`neural.py`); the list of extractors (`registry.py`) |
 | `cache` | the vector store, and filling it from any extractor with worker processes |
 | `selection` | feature groups or codes chosen after the cache |
 | `splits` | the saved within_book and cross_book assignments |
@@ -156,10 +161,11 @@ architecture:
 | `cli/` | the `authorship` command: one module per command, parsing its options |
 
 Each module imports only from the rows above it, and none imports a script;
-`tests/test_architecture.py` checks both. A new extractor (e.g. a neural
-one) implements `Extractor` (a spec with id, version and schema; jobs for
-the missing chunks; a worker initializer) and gets the cache, the worker
-processes and resuming for free. A new classifier is one entry in
+`tests/test_architecture.py` checks both. A new extractor implements
+`Extractor` (a spec with id, version and schema; jobs for the missing chunks;
+a worker initializer) and is one entry in `extractors/registry.py`: it gets
+the cache, the worker processes, resuming, `--extractor` and every
+classifier that reads features. A new classifier is one entry in
 `models.METHODS`: the commands, configs, feature-set ablations, run records
 and MLflow pick it up from there. `runs/classification.py` is the one
 pipeline behind `authorship experiment` and `authorship baselines`.
@@ -605,6 +611,18 @@ regression (output in `results/feature_sets/<tag>/baselines/<method>/`):
 
 ```bash
 authorship baselines --only uk --mode cross_book --methods logreg --features Grammar --tag uk_only_Grammar
+```
+
+### Neural embeddings
+
+`--extractor neural` replaces the StyloMetrix features with the mean-pooled
+embeddings of [Modern-LiBERTa](https://huggingface.co/Goader/modern-liberta-large)
+(Ukrainian only, frozen, ADR 0025). The first command also fills their cache
+(1.64 GB model download, then about 1.5 hours on a 4-CPU cloud machine):
+
+```bash
+authorship experiment --config configs/experiment/neural.yaml   # Random Forest, results/neural/
+authorship baselines --config configs/baselines/neural.yaml     # logistic regression, results/neural/baselines/
 ```
 
 ### Fusion

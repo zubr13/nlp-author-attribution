@@ -1,0 +1,6 @@
+# results/neural/baselines/: logistic regression on the Modern-LiBERTa embeddings
+script: baselines.py
+extractor: neural
+only: uk
+mode: both
+methods: [logreg]

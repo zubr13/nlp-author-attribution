@@ -26,6 +26,8 @@ RECORDS = {
     "experiment/uk_no_pos.yaml": "feature_sets/uk_no_pos/run_cross_book.json",
     **{f"experiment/uk_only_{g}.yaml": f"feature_sets/uk_only_{g}/run_cross_book.json"
        for g in ("Lexical", "Grammar", "PartOfSpeech", "Syntactic", "READABILITY")},
+    "experiment/neural.yaml": "neural/run_cross_book.json",
+    "baselines/neural.yaml": "neural/baselines/logreg/run_cross_book.json",
     "baselines/raw.yaml": "baselines/char_svm/run_cross_book.json",
     "baselines/normalized.yaml": "normalized/baselines/char_svm/run_cross_book.json",
     "baselines/fusion.yaml": "baselines/fusion_mean/run_cross_book.json",
@@ -100,6 +102,8 @@ def test_defaults_without_a_config():
         ("script: experiment.py\nlengths: [5]\n", "lengths.0"),
         ("script: experiment.py\nmode: all\n", "mode"),
         ("script: experiment.py\nworkers: 100000\n", "workers"),
+        ("script: experiment.py\nextractor: bert\n", "unknown extractor 'bert'"),
+        ("script: experiment.py\nextractor: neural\n", "neural extractor has no en model"),
         ("- experiment.py\n", "a config is a mapping"),
         ("script: [unclosed\n", "not valid UTF-8 YAML"),
         ("script: !!python/object/apply:os.system [echo hi]\n", "not valid UTF-8 YAML"),
@@ -116,6 +120,7 @@ def test_invalid_configs(tmp_path, text, message):
         ("methods: [random_forest]\n", "unknown method 'random_forest'"),
         ("methods: [logreg]\nfeatures: [Lexical]\n", "need tag"),
         ("methods: [logreg, char_svm]\nfeatures: [Lexical]\ntag: x\n", "does not change char_svm"),
+        ("methods: [logreg, delta]\nextractor: neural\nonly: uk\n", "extractor does not change delta"),
     ],
 )
 def test_invalid_baselines_configs(tmp_path, text, message):

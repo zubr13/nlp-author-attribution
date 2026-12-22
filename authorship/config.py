@@ -34,6 +34,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationErr
 
 from authorship import paths
 from authorship.extractors.book_parse import PARSE_SEGMENT_WORDS
+from authorship.extractors.registry import DEFAULT_EXTRACTOR, EXTRACTORS
 from authorship.extractors.stylometrix import PARSE_UNITS
 from authorship.models import BASELINES, FUSIONS, METHODS
 
@@ -59,7 +60,14 @@ def _registered(name: str) -> str:
     return name
 
 
+def _extractor(name: str) -> str:
+    if name not in EXTRACTORS:
+        raise ValueError(f"unknown extractor {name!r}; choose from {', '.join(EXTRACTORS)}")
+    return name
+
+
 Method = Annotated[str, AfterValidator(_registered)]
+ExtractorName = Annotated[str, AfterValidator(_extractor)]
 Language = Literal["en", "uk"]
 Mode = Literal["within_book", "cross_book"]
 Length = Annotated[int, Field(ge=10, le=100_000)]
@@ -101,6 +109,7 @@ class ClassificationConfig(RunConfig):
     """Options of the classification pipeline (``runs/classification.py``)."""
 
     mode: Mode | Literal["both"]
+    extractor: ExtractorName = DEFAULT_EXTRACTOR
     features: list[FeatureName] = Field(default_factory=list, max_length=500)
     exclude_features: list[FeatureName] = Field(default_factory=list, max_length=500)
     tag: Tag | None = None
@@ -110,6 +119,13 @@ class ClassificationConfig(RunConfig):
     def _selection_needs_tag(self) -> ClassificationConfig:
         if (self.features or self.exclude_features) and not self.tag:
             raise ValueError("features / exclude_features need tag to name the feature set")
+        return self
+
+    @model_validator(mode="after")
+    def _extractor_has_languages(self) -> ClassificationConfig:
+        known = EXTRACTORS[self.extractor].languages
+        if unknown := [lang for lang in self.languages if lang not in known]:
+            raise ValueError(f"the {self.extractor} extractor has no {', '.join(unknown)} model; use only: {known[0]}")
         return self
 
 
@@ -135,10 +151,12 @@ class BaselinesConfig(ClassificationConfig):
     methods: list[Method] = Field(default_factory=lambda: list(BASELINES), min_length=1)
 
     @model_validator(mode="after")
-    def _selection_needs_features(self) -> BaselinesConfig:
+    def _features_need_a_reader(self) -> BaselinesConfig:
         text_only = [m for m in self.methods if METHODS[m].input == "text"]
         if (self.features or self.exclude_features) and text_only:
             raise ValueError(f"a feature selection does not change {', '.join(text_only)}; name the methods to run")
+        if self.extractor != DEFAULT_EXTRACTOR and text_only:
+            raise ValueError(f"the extractor does not change {', '.join(text_only)}; name the methods to run")
         return self
 
 
@@ -190,6 +208,15 @@ def add_parse_argument(p: argparse.ArgumentParser) -> None:
         help="book: parse each book once, in segments of about "
         f"{PARSE_SEGMENT_WORDS} words, and cut every chunk out of that parse (default); "
         "chunk: parse every chunk on its own (the extractor of the results before 2026-10-31)",
+    )
+
+
+def add_extractor_argument(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--extractor",
+        choices=list(EXTRACTORS),
+        help="the features: stylometrix (default), or neural, the mean-pooled embeddings of a pretrained encoder "
+        "(Ukrainian only), with results in results/neural/",
     )
 
 

@@ -21,6 +21,7 @@ from authorship import paths, tracking
 from authorship.corpus import CORPORA, Corpus
 from authorship.evaluation import evaluate, model_inputs, nan_report
 from authorship.extractors.base import ExtractorSpec
+from authorship.extractors.registry import DEFAULT_EXTRACTOR
 from authorship.models import METHODS, model_settings
 from authorship.runs import common
 from authorship.selection import select_features
@@ -48,6 +49,8 @@ def results_dir(args: argparse.Namespace) -> Path:
     """The Random Forest's folder for these options; the other methods write to ``baselines/`` in it."""
     if args.tag:
         return paths.FEATURE_SETS_DIR / args.tag
+    if args.extractor != DEFAULT_EXTRACTOR:
+        return paths.RESULTS_DIR / args.extractor / ("normalized" if args.normalize else "")
     return paths.NORMALIZED_DIR if args.normalize else paths.RESULTS_DIR
 
 

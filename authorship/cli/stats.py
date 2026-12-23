@@ -17,6 +17,13 @@ Reads the ``predictions[_cross_book].csv`` files written by ``experiment.py``
     Three or more prediction files: Friedman test over (language, length,
     fold/round) blocks, Nemenyi post-hoc test, critical difference and a
     critical-difference diagram (Demsar, 2006).
+``groups A B ... HYBRID``
+    The last file against each of the others, with the test chunks pooled
+    over four groups of lengths (100-450, 500-900, 1000-1250, 1500-3000
+    words): macro-F1, the paired bootstrap interval of the difference, and
+    the accuracy of an oracle that always picks a right stream. Says whether
+    the hybrid meets the dissertation's criterion: macro-F1 not below the
+    best stream in any group and higher in at least one.
 
 Bootstrap: whole books are resampled within each author by default
 (``--unit book``), because chunks of one book are not independent;
@@ -64,6 +71,11 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     f.add_argument("--metric", choices=["accuracy", "macro_f1"], default="accuracy")
     f.add_argument("--mode", choices=["cross_book", "within_book"], default="cross_book")
     f.add_argument("--only", choices=["en", "uk"], help="one language only")
+
+    g = sub.add_parser("groups", parents=[common], help="a hybrid against its streams, by group of lengths")
+    g.add_argument("files", type=Path, nargs="+", metavar="PREDICTIONS_CSV", help="the streams, then the hybrid")
+    g.add_argument("--labels", nargs="+", help="names of the settings (default: folder names)")
+    g.add_argument("--name", type=config.tag, default="hybrid", help="output name (default: hybrid)")
     return p
 
 

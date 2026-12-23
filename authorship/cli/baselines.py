@@ -27,6 +27,18 @@ On both (does StyloMetrix add anything beyond character n-grams?), only with
   (``authorship/fusion.py``); also plotted in
   ``results/baselines/accuracy_fusion.png`` against each model alone.
 
+With the neural embeddings as a third block (Ukrainian only; does the
+pretrained encoder add anything to both?), only with ``--methods`` or
+``--config configs/baselines/hybrid.yaml``:
+
+- ``hybrid_mean``, ``hybrid_weighted``, ``hybrid_stacking``: the two blocks
+  above and logistic regression on the embeddings.
+- ``hybrid_char_neural``, ``hybrid_style_neural``: weighted, without
+  StyloMetrix and without the char n-grams.
+
+They read the neural cache as well (``experiment.py --extractor neural --only
+uk`` fills it) and are plotted in ``results/baselines/accuracy_hybrid.png``.
+
 ``--features`` / ``--exclude-features`` with ``--tag`` run the methods that
 read StyloMetrix features on a subset of them, as in ``experiment.py``, into
 ``results/feature_sets/<tag>/baselines/``.
@@ -47,7 +59,7 @@ import argparse
 
 from authorship import config, logs, run_record
 from authorship.extractors.registry import EXTRACTORS
-from authorship.models import BASELINES, FUSIONS
+from authorship.models import BASELINES, FUSIONS, HYBRIDS
 from authorship.runs import baselines
 from authorship.selection import selection
 
@@ -58,8 +70,8 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     p.add_argument("--lengths", type=int, nargs="+", help="override the length grid")
     p.add_argument("--mode", choices=["within_book", "cross_book", "both"],
                    help="split(s) to evaluate on (default: both)")
-    p.add_argument("--methods", nargs="+", choices=[*BASELINES, *FUSIONS],
-                   help="methods to run (default: the four baselines, without fusion)")
+    p.add_argument("--methods", nargs="+", choices=[*BASELINES, *FUSIONS, *HYBRIDS],
+                   help="methods to run (default: the four baselines, without fusion and hybrid)")
     config.add_extractor_argument(p)
     config.add_selection_arguments(p, "results/feature_sets/<tag>/baselines/")
     p.add_argument("--normalize", action=argparse.BooleanOptionalAction,

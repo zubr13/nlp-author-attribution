@@ -1,0 +1,5 @@
+# results/baselines/hybrid_*: char SVM + StyloMetrix + Modern-LiBERTa, late fusion, and without one of the first two
+script: baselines.py
+only: uk
+mode: both
+methods: [hybrid_mean, hybrid_weighted, hybrid_stacking, hybrid_char_neural, hybrid_style_neural]

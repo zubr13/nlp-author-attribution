@@ -7,7 +7,7 @@ import pytest
 from sklearn.linear_model import LogisticRegression
 
 from authorship.fusion import STRATEGIES, Blocks, LateFusion, _simplex
-from authorship.models import FUSION_BLOCKS, METHODS, PlattSVM, model_settings
+from authorship.models import FUSION_BLOCKS, HYBRID_BLOCKS, HYBRIDS, METHODS, PlattSVM, model_settings
 
 AUTHORS = np.array(["a", "b", "c"])
 
@@ -98,6 +98,13 @@ def test_fusion_methods_use_the_char_svm_and_stylometrix_blocks():
     calibrated = settings["blocks"][0]["steps"][1]
     assert calibrated["class"] == "PlattSVM" and calibrated["estimator"]["class"] == "LinearSVC"
     assert "<function" not in json.dumps(settings, default=str)
+
+
+def test_hybrids_add_the_neural_block():
+    assert HYBRID_BLOCKS == (*FUSION_BLOCKS, HYBRID_BLOCKS[2]) and HYBRID_BLOCKS[2][:2] == ("neural_logreg", "neural")
+    read = {m: [key for _, key, _ in METHODS[m].make().blocks] for m in HYBRIDS}
+    assert read["hybrid_mean"] == read["hybrid_weighted"] == read["hybrid_stacking"] == ["text", "features", "neural"]
+    assert read["hybrid_char_neural"] == ["text", "neural"] and read["hybrid_style_neural"] == ["features", "neural"]
 
 
 @pytest.mark.parametrize("per_author", [1, 2, 5])

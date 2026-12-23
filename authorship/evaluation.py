@@ -48,19 +48,22 @@ def nan_report(df: pd.DataFrame) -> dict:
     }
 
 
-def model_inputs(kind: str, df: pd.DataFrame, texts: np.ndarray) -> np.ndarray | Blocks | None:
+def model_inputs(
+    kind: str, df: pd.DataFrame, texts: np.ndarray, extra: dict[str, np.ndarray] | None = None
+) -> np.ndarray | Blocks | None:
     """The ``inputs`` of :func:`evaluate` for a method's input ``kind`` (``Method.input``).
 
     ``blocks`` carries the book of each row, so fusion's inner folds keep
     books whole; within_book's outer folds don't, and its inner folds then
-    don't either (``evaluate`` drops the groups).
+    don't either (``evaluate`` drops the groups). ``extra`` adds inputs,
+    row-aligned with ``df``: the vectors of other extractors, by name.
     """
     if kind == "features":
         return None
     if kind == "text":
         return texts
     X, _, _ = feature_matrix(df)
-    return Blocks({"features": X, "text": texts}, df["book"].to_numpy())
+    return Blocks({"features": X, "text": texts} | (extra or {}), df["book"].to_numpy())
 
 
 def evaluate(

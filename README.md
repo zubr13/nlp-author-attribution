@@ -286,7 +286,9 @@ experiment:
 | `experiment/uk_no_pos.yaml`, `experiment/uk_only_<group>.yaml` | `results/feature_sets/<tag>/` |
 | `baselines/raw.yaml`, `baselines/normalized.yaml` | `results/baselines/`, `results/normalized/baselines/` |
 | `baselines/fusion.yaml` | `results/baselines/fusion_{mean,weighted,stacking}/` |
+| `baselines/hybrid.yaml` | `results/baselines/hybrid_*/` |
 | `feature_importance/cross_book.yaml` | `results/importance/cross_book/` |
+| `feature_importance/hybrid.yaml` | `results/importance/cross_book/hybrid_weighted/` |
 
 ```yaml
 # configs/experiment/uk_no_pos.yaml
@@ -646,8 +648,8 @@ only, built like the outer split: in cross_book each inner fold holds out
 whole books of every author (chunk folds if an author has one training book,
 with a warning), in within_book the folds are stratified by author. The
 strategy is a class in `fusion.STRATEGIES` and a block is a `(name, input,
-model)` entry in `models.FUSION_BLOCKS`, so a new block (e.g. neural
-embeddings) or strategy needs no change elsewhere.
+model)` entry in `models.FUSION_BLOCKS` or `models.HYBRID_BLOCKS`, so a new
+block or strategy needs no change elsewhere.
 `results/baselines/accuracy_fusion.png` plots each block alone next to the
 fusions; test them with `stats.py compare`:
 
@@ -655,6 +657,33 @@ fusions; test them with `stats.py compare`:
 authorship stats compare results/baselines/char_svm/predictions_cross_book.csv \
     results/baselines/fusion_weighted/predictions_cross_book.csv
 ```
+
+### Hybrid
+
+The hybrid methods add a third block to these two: logistic regression on the
+Modern-LiBERTa embeddings (Ukrainian only, ADR 0026). They read the
+StyloMetrix and the neural cache.
+
+| Method                | Blocks                                       | Strategy |
+| --------------------- | -------------------------------------------- | -------- |
+| `hybrid_weighted`     | char SVM, StyloMetrix, Modern-LiBERTa        | weighted |
+| `hybrid_mean`         | char SVM, StyloMetrix, Modern-LiBERTa        | mean     |
+| `hybrid_stacking`     | char SVM, StyloMetrix, Modern-LiBERTa        | stacking |
+| `hybrid_char_neural`  | char SVM, Modern-LiBERTa                     | weighted |
+| `hybrid_style_neural` | StyloMetrix, Modern-LiBERTa                  | weighted |
+
+```bash
+authorship baselines --config configs/baselines/hybrid.yaml            # HYBRIDMIN
+authorship importance --config configs/feature_importance/hybrid.yaml  # what the hybrid decides on, IMPMIN
+authorship stats groups results/baselines/{char_svm,logreg}/predictions_cross_book.csv \
+    results/neural/baselines/logreg/predictions_cross_book.csv \
+    results/baselines/hybrid_weighted/predictions_cross_book.csv \
+    --labels char_svm stylometrix neural hybrid_weighted --name hybrid_weighted
+```
+
+`stats groups` pools the test chunks over four groups of lengths and tells
+whether the hybrid meets the dissertation's criterion: macro-F1 not below its
+best single block in any group, and higher in at least one.
 
 ## Text normalization
 

@@ -18,6 +18,7 @@ from authorship.evaluation import evaluate
 from authorship.extractors import book_parse, neural, stylometrix
 from authorship.models import METHODS, random_forest
 from authorship.preprocessing.chunks import build_samples, text_key
+from authorship.runs import classification, common
 
 pytestmark = pytest.mark.slow
 
@@ -80,6 +81,22 @@ def test_cached_embeddings_reproduce_saved_results(mode, length):
     """The same for logistic regression on the neural embeddings."""
     saved = paths.RESULTS_DIR / "neural" / "baselines" / "logreg" / RESULTS[mode].name
     check_saved_results(neural.neural_spec("uk"), mode, length, saved, METHODS["logreg"].make)
+
+
+@pytest.mark.parametrize("mode", sorted(RESULTS))
+def test_both_caches_reproduce_the_saved_hybrid(mode, length=300):
+    """The hybrid reads StyloMetrix and neural vectors of the same chunks, and the chunk texts."""
+    spec, extra = stylometrix.stylometrix_spec("uk"), common.extra_specs(["hybrid_weighted"], "uk", "book", False)
+    for s in (spec, *extra.values()):
+        if not (s.cache_dir / "vectors.parquet").is_file():
+            pytest.skip(f"no feature cache {s.cache_dir.name}; run experiment.py first")
+    results, _ = classification.run_language(
+        mode, spec, CORPORA["uk"], [length], current_corpus_version(), ["hybrid_weighted"], extra=extra
+    )
+    saved = pd.read_csv(paths.RESULTS_DIR / "baselines" / "hybrid_weighted" / RESULTS[mode].name)
+    saved = saved[saved["length"] == length]
+    got = pd.DataFrame(results["hybrid_weighted"].scores)
+    np.testing.assert_allclose(got[["accuracy", "macro_f1"]], saved[["accuracy", "macro_f1"]], rtol=1e-12)
 
 
 def check_saved_results(spec, mode, length, path, make_model):

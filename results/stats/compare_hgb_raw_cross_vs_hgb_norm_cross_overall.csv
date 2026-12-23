@@ -1,5 +1,5 @@
 mode,language,metric,a,b,n_lengths,mean_diff_b_minus_a,n_b_higher,n_b_lower,wilcoxon_p
 cross_book,en,accuracy,hgb_raw_cross,hgb_norm_cross,19,0.004485645933014353,10,8,0.44560390935155925
 cross_book,en,macro_f1,hgb_raw_cross,hgb_norm_cross,19,0.005122928200667109,11,8,0.4180412292480469
-cross_book,uk,accuracy,hgb_raw_cross,hgb_norm_cross,19,-0.004882657844797528,7,9,0.6416601266046645
-cross_book,uk,macro_f1,hgb_raw_cross,hgb_norm_cross,19,-0.007220397009803142,7,12,0.24125289916992188
+cross_book,uk,accuracy,hgb_raw_cross,hgb_norm_cross,19,-0.02292745620724549,7,12,0.104156494140625
+cross_book,uk,macro_f1,hgb_raw_cross,hgb_norm_cross,19,-0.02303783543655415,7,12,0.14468765258789062

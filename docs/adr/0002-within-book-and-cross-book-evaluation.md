@@ -30,3 +30,7 @@ Every experiment runs in two modes on the same chunks:
 cross_book is consistently harder. Ukrainian mean accuracy over the 19
 lengths: char SVM 0.970 within vs. 0.856 cross; logistic regression on
 StyloMetrix 0.847 vs. 0.718 (§25).
+
+After the corpus correction of 2026-12-23 (NOTES §27): char SVM
+0.977 within vs. 0.877 cross; logistic regression on StyloMetrix
+0.885 vs. 0.724.

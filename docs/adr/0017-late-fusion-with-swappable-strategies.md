@@ -37,3 +37,9 @@ because logistic regression is right where the SVM is wrong on only 3.9% of
 chunks (oracle 0.893); stacking drops Ukrainka's recall to 0.14. English
 gains +0.029 (p 0.0002). The bar for the neural block: be right where the
 char SVM is wrong.
+
+**After the corpus correction of 2026-12-23** (NOTES §27): `fusion_weighted`
+0.863 vs. char SVM 0.877 in Ukrainian cross_book
+(−0.014, p = 0.08), so the loss is no longer significant. Stacking is
+level with the char SVM (0.880, p = 0.51): its collapse on Ukrainka is gone
+(recall 0.14, now 0.76).

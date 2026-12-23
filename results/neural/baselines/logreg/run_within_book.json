@@ -5,13 +5,32 @@
     "configs/baselines/neural.yaml",
     "--no-mlflow"
   ],
-  "started_at": "2026-12-22T18:04:41Z",
+  "started_at": "2026-12-23T13:12:06Z",
   "git": {
-    "commit": "28805e1fe6c34fba3bb48519c546607261edaa56",
-    "dirty": false
+    "commit": "3a4b566c69a81c076af8ceae3f106e5400ee1e34",
+    "dirty": true,
+    "changed_files": [
+      "results/all_results.csv",
+      "results/all_results_cross_book.csv",
+      "results/neural/all_results.csv",
+      "results/neural/all_results_cross_book.csv",
+      "results/neural/predictions.csv",
+      "results/neural/predictions_cross_book.csv",
+      "results/neural/run_cross_book.json",
+      "results/neural/run_within_book.json",
+      "results/neural/ukrainian.csv",
+      "results/neural/ukrainian_cross_book.csv",
+      "results/predictions.csv",
+      "results/predictions_cross_book.csv",
+      "results/run_cross_book.json",
+      "results/run_within_book.json",
+      "results/ukrainian.csv",
+      "results/ukrainian_cross_book.csv"
+    ],
+    "diff_sha256": "b60212673d2cf578c3ff159d22436a2b2c6d0379375cf5e5880130767eecb0fd"
   },
   "python": "3.11.18",
-  "platform": "Linux 6.18.44-fc-v4990 x86_64",
+  "platform": "Linux 6.18.44-fc-v5705 x86_64",
   "packages": {
     "aiohappyeyeballs": "2.7.1",
     "aiohttp": "3.14.5",
@@ -182,7 +201,7 @@
     "spacy-syllables": "3.0.2",
     "spacymoji": "3.1.0",
     "sqlalchemy": "2.1.6",
-    "sqlparse": "0.6.0",
+    "sqlparse": "0.6.1",
     "srsly": "2.5.3",
     "starlette": "1.10.0",
     "stylo_metrix": "0.1.9.1",
@@ -255,7 +274,7 @@
     }
   },
   "corpus": {
-    "corpus_version": "ce892d16d6669b10",
+    "corpus_version": "5d56e7ff3e7c055c",
     "manifest_matches": true
   },
   "extractors": {
@@ -355,131 +374,131 @@
       },
       {
         "length": 150,
-        "n_samples": 200,
+        "n_samples": 197,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 200,
-        "n_samples": 198,
-        "n_nan_dropped": 0,
-        "nan_features": {},
-        "nan_dropped_by_author": {}
-      },
-      {
-        "length": 250,
-        "n_samples": 196,
-        "n_nan_dropped": 0,
-        "nan_features": {},
-        "nan_dropped_by_author": {}
-      },
-      {
-        "length": 300,
         "n_samples": 194,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 350,
-        "n_samples": 193,
-        "n_nan_dropped": 0,
-        "nan_features": {},
-        "nan_dropped_by_author": {}
-      },
-      {
-        "length": 400,
+        "length": 250,
         "n_samples": 192,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 450,
-        "n_samples": 191,
+        "length": 300,
+        "n_samples": 190,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 500,
+        "length": 350,
         "n_samples": 189,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 600,
-        "n_samples": 183,
+        "length": 400,
+        "n_samples": 188,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 700,
+        "length": 450,
+        "n_samples": 188,
+        "n_nan_dropped": 0,
+        "nan_features": {},
+        "nan_dropped_by_author": {}
+      },
+      {
+        "length": 500,
+        "n_samples": 186,
+        "n_nan_dropped": 0,
+        "nan_features": {},
+        "nan_dropped_by_author": {}
+      },
+      {
+        "length": 600,
         "n_samples": 181,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
+        "length": 700,
+        "n_samples": 179,
+        "n_nan_dropped": 0,
+        "nan_features": {},
+        "nan_dropped_by_author": {}
+      },
+      {
         "length": 800,
-        "n_samples": 175,
+        "n_samples": 173,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 900,
-        "n_samples": 172,
+        "n_samples": 170,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 1000,
-        "n_samples": 167,
+        "n_samples": 165,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 1250,
-        "n_samples": 160,
+        "n_samples": 158,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 1500,
-        "n_samples": 154,
+        "n_samples": 152,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 2000,
-        "n_samples": 147,
+        "n_samples": 145,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 2500,
-        "n_samples": 140,
+        "n_samples": 139,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 3000,
-        "n_samples": 133,
+        "n_samples": 132,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       }
     ]
   },
-  "finished_at": "2026-12-22T18:04:51Z"
+  "finished_at": "2026-12-23T13:12:15Z"
 }

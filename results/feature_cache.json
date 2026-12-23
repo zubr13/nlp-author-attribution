@@ -1,6 +1,6 @@
 {
-  "release": "features-2026-12-22-neural",
-  "base_url": "https://github.com/zubr13/nlp-author-attribution/releases/download/features-2026-12-22-neural/",
+  "release": "features-2026-12-23",
+  "base_url": "https://github.com/zubr13/nlp-author-attribution/releases/download/features-2026-12-23/",
   "assets": [
     {
       "path": "results/features/en/stylometrix-6442857a2611",
@@ -17,20 +17,20 @@
     {
       "path": "results/features/uk/neural-631c2a0da059",
       "file": "features-uk-neural-631c2a0da059.tar.gz",
-      "bytes": 13562925,
-      "sha256": "19dcc14419c85dd703a52b32dcfaa93c94ce5c9b7e9cfe5f8001ee24d2b53a09"
+      "bytes": 14751202,
+      "sha256": "74ce59da3fb7e275c0240c3bde2377fec25ce941736ea4f437771b89ad26e9d8"
     },
     {
       "path": "results/features/uk/stylometrix-29deb4f1f356",
       "file": "features-uk-stylometrix-29deb4f1f356.tar.gz",
-      "bytes": 933687,
-      "sha256": "d57791a051243a10b2cb099183644efa1a7d3d8b1ea344c111e0705ba18f7a10"
+      "bytes": 987794,
+      "sha256": "1583cf66d55e158dddb8533968774618b060949c6f7c234b98a2815830086fd7"
     },
     {
       "path": "results/features/uk/stylometrix-33c0924473d6",
       "file": "features-uk-stylometrix-33c0924473d6.tar.gz",
-      "bytes": 769000,
-      "sha256": "b74e16283a75a57ec328dac17a4feff96a6ef2c19ffbb68df00e133b4621c5a6"
+      "bytes": 825240,
+      "sha256": "70b5cf2c457bb44ca64a395f8ef9e660eac93f93ffe21138e71ca35f5f3684ed"
     }
   ]
 }

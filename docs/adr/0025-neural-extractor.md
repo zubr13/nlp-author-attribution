@@ -88,3 +88,10 @@ StyloMetrix spec by name.
   perfect choice between char SVM and neural would reach 0.909, against 0.895
   with StyloMetrix and 0.922 with all three. These are upper bounds, not
   results.
+
+**After the corpus correction of 2026-12-23** (NOTES §27; the table above has
+the old labels): cross_book accuracy is 0.872 for neural with logistic
+regression and 0.877 for the char SVM, a difference that is no longer
+significant (−0.003, p = 0.76). Neural beats StyloMetrix by 0.149. It is right
+on 176 of the 326 chunks the char SVM gets wrong (StyloMetrix on 103), and at
+least one of the three is right on 95.7%.

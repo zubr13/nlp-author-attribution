@@ -2,7 +2,7 @@
  "lang": "en",
  "mode": "cross_book",
  "length": 150,
- "corpus_version": "ce892d16d6669b10",
+ "corpus_version": "5d56e7ff3e7c055c",
  "params": {
   "overlap_ngram": 8,
   "overlap_threshold": 0.1,

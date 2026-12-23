@@ -2,7 +2,7 @@
  "lang": "en",
  "mode": "within_book",
  "length": 800,
- "corpus_version": "ce892d16d6669b10",
+ "corpus_version": "5d56e7ff3e7c055c",
  "params": {
   "seed": 42,
   "max_folds": 5

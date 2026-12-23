@@ -19,6 +19,8 @@ result. ADR 0025.
 - Lock: 11 packages added (`transformers`, `sentencepiece`,
   `huggingface-hub` and what they need), click 8.3.3 → 8.4.2, idna 3.15 →
   3.18. `requirements.txt` now names the locked mlflow (3.18.0).
+- Security: sqlparse 0.6.0 → 0.6.1 (CVE-2026-112307, published after the
+  step; only MLflow uses it).
 - `tests/test_neural.py` (7 tests with a stand-in encoder), 1 test of the
   separate results folder, and a slow test that reproduces the committed
   neural results from the cache.

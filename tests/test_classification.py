@@ -40,7 +40,7 @@ def project(tmp_path, results_dirs, monkeypatch):
 
 def options(**values) -> argparse.Namespace:
     return argparse.Namespace(**{
-        "mode": "both", "lengths": [100], "normalize": False, "tag": None, "features": [], "exclude_features": [],
+        "mode": "both", "lengths": [100], "normalize": False, "tag": None, "extractor": "stylometrix", "features": [], "exclude_features": [],
         "mlflow": False, "workers": 1, "device": "cpu", "methods": ["logreg", "char_svm", "fusion_mean"],
     } | values)
 
@@ -110,3 +110,11 @@ def test_cross_book_without_books_fails_before_any_work(project, tmp_path, monke
     monkeypatch.setitem(classification.CORPORA, "en", Corpus("en", "english", tmp_path / "empty", frozenset({"ames"})))
     with pytest.raises(RuntimeError, match="at least one .txt per author"):
         experiment.run(options(), [SPEC], {"en": None}, {})
+
+
+def test_another_extractor_has_its_own_results(project):
+    experiment.run(options(extractor="neural"), [SPEC], {"en": None}, {})
+    baselines.run(options(extractor="neural", methods=["logreg"]), [SPEC], {"en": None}, {})
+    assert record(project / "neural")["method"] == "random_forest"
+    assert record(project / "neural" / "baselines" / "logreg")["method"] == "logreg"
+    assert not (project / "all_results.csv").exists() and not list(project.rglob("*.png"))

@@ -15,7 +15,8 @@ from authorship.cache import cached_features
 from authorship.corpus import CORPORA
 from authorship.corpus.manifest import current_corpus_version
 from authorship.evaluation import evaluate
-from authorship.extractors import book_parse, stylometrix
+from authorship.extractors import book_parse, neural, stylometrix
+from authorship.models import METHODS, random_forest
 from authorship.preprocessing.chunks import build_samples, text_key
 
 pytestmark = pytest.mark.slow
@@ -70,7 +71,19 @@ RESULTS = {"within_book": paths.RESULTS_DIR / "all_results.csv", "cross_book": p
 @pytest.mark.parametrize("lang", sorted(CORPORA))
 def test_cached_features_reproduce_saved_results(lang, mode, length):
     """The Random Forest on the cached vectors and saved splits gives the committed scores."""
-    spec = stylometrix.stylometrix_spec(lang)
+    check_saved_results(stylometrix.stylometrix_spec(lang), mode, length, RESULTS[mode], random_forest)
+
+
+@pytest.mark.parametrize("length", [100, 1000, 3000])
+@pytest.mark.parametrize("mode", sorted(RESULTS))
+def test_cached_embeddings_reproduce_saved_results(mode, length):
+    """The same for logistic regression on the neural embeddings."""
+    saved = paths.RESULTS_DIR / "neural" / "baselines" / "logreg" / RESULTS[mode].name
+    check_saved_results(neural.neural_spec("uk"), mode, length, saved, METHODS["logreg"].make)
+
+
+def check_saved_results(spec, mode, length, path, make_model):
+    lang = spec.lang
     if not (spec.cache_dir / "vectors.parquet").is_file():
         pytest.skip(f"no feature cache {spec.cache_dir.name}; run experiment.py first")
     corpus = CORPORA[lang]
@@ -79,8 +92,8 @@ def test_cached_features_reproduce_saved_results(lang, mode, length):
     assert split["corpus_version"] == current_corpus_version()
     assert [c["text_sha256"] for c in split["chunks"]] == [text_key(s.text) for s in samples]
 
-    scores, _ = evaluate(cached_features(spec, samples), split)
-    saved = pd.read_csv(RESULTS[mode])
+    scores, _ = evaluate(cached_features(spec, samples), split, make_model)
+    saved = pd.read_csv(path)
     saved = saved[(saved["language"] == lang) & (saved["length"] == length)]
     np.testing.assert_allclose([s["accuracy"] for s in scores], saved["accuracy"], rtol=1e-12)
     np.testing.assert_allclose([s["macro_f1"] for s in scores], saved["macro_f1"], rtol=1e-12)

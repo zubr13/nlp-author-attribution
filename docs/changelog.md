@@ -4,6 +4,48 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 5.
 
+## 8 Neural extractor (2026-12-22)
+
+**Targets:** modifiability (M1), performance efficiency; the first neural
+result. ADR 0025.
+
+- `authorship/extractors/neural.py`: mean-pooled chunk embeddings of the
+  frozen Modern-LiBERTa encoder (Ukrainian), from files pinned by commit and
+  SHA-256, without running the model repository's own code.
+- `authorship/extractors/registry.py` and `--extractor` for `experiment` and
+  `baselines`; results in `results/neural/`.
+- Configs `configs/experiment/neural.yaml` (Random Forest) and
+  `configs/baselines/neural.yaml` (logistic regression).
+- Lock: 11 packages added (`transformers`, `sentencepiece`,
+  `huggingface-hub` and what they need), click 8.3.3 → 8.4.2, idna 3.15 →
+  3.18. `requirements.txt` now names the locked mlflow (3.18.0).
+- Security: sqlparse 0.6.0 → 0.6.1 (CVE-2026-112307, published after the
+  step; only MLflow uses it).
+- `tests/test_neural.py` (7 tests with a stand-in encoder), 1 test of the
+  separate results folder, and a slow test that reproduces the committed
+  neural results from the cache.
+- Release `features-2026-12-22-neural`: the neural cache next to the four
+  unchanged StyloMetrix ones. `results/feature_cache.json` points to it, so CI
+  reproduces the neural results too (6 tests).
+
+**Footprint** (`se-quality d076057.. --module authorship/extractors/neural.py --module authorship/extractors/registry.py --module tests/test_neural.py`):
+
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| module (the extractor, the registry and their tests) | 3 | +358 | −0 |
+| code | 6 | +48 | −12 |
+| tests | 3 | +31 | −5 |
+| config (mostly lock hashes) | 5 | +199 | −10 |
+| **outside the new module** | **14** | **+278** | **−27** |
+
+| Metric | Before | After |
+|---|---:|---:|
+| Extractors | 1 | 2 |
+| Lines changed in `base.py`, `cache.py`, `splits.py`, `evaluation.py`, `stats.py` | | 0 |
+| Mean UK cross_book accuracy, logistic regression | 0.718 (StyloMetrix) | 0.826 (neural) |
+| Fast tests | 265 | 280 |
+| Layer violations | 0 | 0 |
+
 ## 2 One classification pipeline (2026-12-22)
 
 **Targets:** modifiability (M2), modularity, performance efficiency. ADR 0024.

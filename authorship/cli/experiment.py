@@ -43,7 +43,7 @@ from __future__ import annotations
 import argparse
 
 from authorship import config, logs, run_record
-from authorship.extractors.stylometrix import stylometrix_spec
+from authorship.extractors.registry import EXTRACTORS
 from authorship.runs import experiment
 from authorship.selection import feature_listing, selection
 
@@ -64,6 +64,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
         choices=["within_book", "cross_book", "both"],
         help="within: stratified 5-fold on chunks; cross: holdout book rounds; both: two passes (slow). Default: within_book",
     )
+    config.add_extractor_argument(p)
     config.add_selection_arguments(p, "results/feature_sets/<tag>/")
     p.add_argument(
         "--normalize",
@@ -100,7 +101,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     args, config_record = config.parse_args(p, config.ExperimentConfig, argv)
     langs = ["en", "uk"] if args.only is None else [args.only]
 
-    specs = [stylometrix_spec(lang, args.parse, args.normalize) for lang in langs]
+    specs = [EXTRACTORS[args.extractor].spec(lang, args.parse, args.normalize) for lang in langs]
     if args.list_features:
         print(feature_listing(specs))
         return 0

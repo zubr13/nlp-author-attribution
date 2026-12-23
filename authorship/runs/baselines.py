@@ -10,7 +10,8 @@ import logging
 
 from authorship import paths
 from authorship.corpus.manifest import corpus_state
-from authorship.extractors.stylometrix import StyloMetrixSpec
+from authorship.extractors.base import ExtractorSpec
+from authorship.extractors.registry import DEFAULT_EXTRACTOR
 from authorship.models import FUSION_BLOCKS, FUSIONS
 from authorship.plotting import plot_methods
 from authorship.runs import classification, common
@@ -20,7 +21,7 @@ log = logging.getLogger(__name__)
 
 
 def run(
-    args: argparse.Namespace, specs: list[StyloMetrixSpec], selected: classification.Selection, record: dict
+    args: argparse.Namespace, specs: list[ExtractorSpec], selected: classification.Selection, record: dict
 ) -> int:
     """Every method and mode, in ``baselines/<method>/`` of the Random Forest's folder, and the figures."""
     rf_dir = classification.results_dir(args)
@@ -35,6 +36,8 @@ def run(
     }
     classification.run(args, args.methods, specs, selected, record, lambda method: out_root / method)
 
+    if args.extractor != DEFAULT_EXTRACTOR:  # the figures' labels name StyloMetrix
+        return 0
     plot_methods(rf_dir, out_root, out_root / "accuracy_by_method.png")
     if any((out_root / m).is_dir() for m in FUSIONS):
         blocks = tuple(name for name, _, _ in FUSION_BLOCKS)

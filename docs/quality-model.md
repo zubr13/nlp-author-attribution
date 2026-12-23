@@ -41,6 +41,10 @@ Baseline:
 
 - M1: not yet exercised by a second extractor. The `Extractor` protocol
   (`authorship/extractors/base.py`) is the design claim to validate in step 8.
+  After step 8 (ADR 0025): the neural extractor changed nothing in the
+  protocol, cache, splits, evaluation or statistics. The commands named
+  StyloMetrix directly, which cost +48 / −12 lines in 6 files, once; the next
+  extractor is a module and one entry in `extractors/registry.py`.
 - M2: late fusion (NOTES §25) added a 180-line module, and outside it changed
   10 files (+172 / −38 lines). A plain new classifier is one
   `models.METHODS` entry, but the Random Forest runs through a separate
@@ -64,7 +68,8 @@ Baseline: 0 layer violations, 32 modules in `authorship/` (not counting
 the package's `__init__.py`), 3,801 non-blank lines, 93 internal import edges, plus 8 entry scripts (462 lines) that
 each build their own argument parser. There are 2 parallel classification
 pipelines. After step 2 (ADR 0024): 1 pipeline, 0 layer violations, 44
-modules, 4,503 non-blank lines, 135 import edges.
+modules, 4,503 non-blank lines, 135 import edges. After step 8: 46 modules,
+4,723 lines, 145 edges, still 0 layer violations.
 
 ### 3. Maintainability: testability
 
@@ -82,7 +87,7 @@ and a slow test reproduces the committed results at lengths 100, 1000 and
 First CI measurement (step 0.4, same code as the baseline): 200 fast tests
 pass in 21 s; line coverage of `authorship/` is **58.1%**. After step 1: 236
 fast tests, 60.9%. After step 2: 265 fast tests, 67.5% (measured in the
-step's own environment, not in CI).
+step's own environment, not in CI). After step 8: 280 fast and 23 slow tests.
 
 ### 4. Reproducibility
 
@@ -122,6 +127,10 @@ about 3 GB of memory.
 After step 2 (ADR 0024): each worker is limited to its share of the CPUs.
 With 4 workers on a 4-CPU cloud machine, 20 Ukrainian 500-word chunks went
 from 575 s to 30 s (one run each), with identical vectors.
+
+After step 8 (ADR 0025), on the same kind of machine with 2 workers: the
+neural extractor takes 1 h 36 min for the 3,365 Ukrainian chunks
+(0.6 chunks/s, 2.6 GB per worker while running).
 
 ### 6. Security
 

@@ -1,0 +1,5 @@
+# results/neural/: Random Forest on the Modern-LiBERTa embeddings; also fills their cache
+script: experiment.py
+extractor: neural
+only: uk
+mode: both

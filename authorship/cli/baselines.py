@@ -46,7 +46,7 @@ from __future__ import annotations
 import argparse
 
 from authorship import config, logs, run_record
-from authorship.extractors.stylometrix import stylometrix_spec
+from authorship.extractors.registry import EXTRACTORS
 from authorship.models import BASELINES, FUSIONS
 from authorship.runs import baselines
 from authorship.selection import selection
@@ -60,6 +60,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
                    help="split(s) to evaluate on (default: both)")
     p.add_argument("--methods", nargs="+", choices=[*BASELINES, *FUSIONS],
                    help="methods to run (default: the four baselines, without fusion)")
+    config.add_extractor_argument(p)
     config.add_selection_arguments(p, "results/feature_sets/<tag>/baselines/")
     p.add_argument("--normalize", action=argparse.BooleanOptionalAction,
                    help="normalized chunk texts and features (run experiment.py --normalize first); "
@@ -74,7 +75,7 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     p = build_parser(prog)
     args, config_record = config.parse_args(p, config.BaselinesConfig, argv)
     langs = ["en", "uk"] if args.only is None else [args.only]
-    specs = [stylometrix_spec(lang, args.parse, args.normalize) for lang in langs]
+    specs = [EXTRACTORS[args.extractor].spec(lang, args.parse, args.normalize) for lang in langs]
     try:
         selected = selection(specs, args.features, args.exclude_features)
     except ValueError as exc:

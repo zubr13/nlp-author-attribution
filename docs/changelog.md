@@ -2,9 +2,9 @@
 
 One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
-moves here in step 5.
+moves here in step 11.
 
-## 8 Neural extractor (2026-12-22)
+## 3 Neural extractor (2026-12-22)
 
 **Targets:** modifiability (M1), performance efficiency; the first neural
 result. ADR 0025.
@@ -207,7 +207,7 @@ CI run `50801447743`: all checks and the audit pass; 5 slow tests pass.
   tracing) 3.18.0, new python-multipart 0.0.37. `requirements-dev.lock`:
   filelock 4.3.0. Every other package keeps its version and hashes.
 - Python ≥ 3.11.5 (soupsieve 4).
-- The new setuptools advisory is accepted until the torch upgrade (step 6).
+- The new setuptools advisory is accepted until the torch upgrade (step 7).
 - CI also runs the slow tests now.
 
 | Metric | Before | After |

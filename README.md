@@ -230,7 +230,7 @@ Accepted vulnerabilities are listed, each with its reason, in
 may change the results), setuptools 81 (torch 2.11 needs < 82), torch 2.11
 (low) and pillow 13.0.0 (a crash in `ImageMath`, which this project does not
 use; no fixed release yet). Pass them to `pip-audit` with `--ignore-vuln`, as CI does.
-The setuptools entries go once torch is upgraded (plan step 6).
+The setuptools entries go once torch is upgraded (plan step 7).
 
 ### Continuous integration
 

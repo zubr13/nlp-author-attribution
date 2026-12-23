@@ -37,7 +37,7 @@ corpus run through the same pipeline.
 | [0022](0022-docker-reference-environment.md) | The committed results are computed in the Docker environment (linux/amd64) | 2026-12-22 | plan 1a |
 | [0023](0023-feature-cache-as-release-assets.md) | The feature cache is published as release assets, not committed | 2026-12-22 | plan 1b |
 | [0024](0024-one-classification-pipeline.md) | One classification pipeline, and a thread limit per worker | 2026-12-22 | plan 2 |
-| [0025](0025-neural-extractor.md) | A neural extractor: frozen Modern-LiBERTa embeddings behind the Extractor protocol | 2026-12-22 | plan 8 |
+| [0025](0025-neural-extractor.md) | A neural extractor: frozen Modern-LiBERTa embeddings behind the Extractor protocol | 2026-12-22 | plan 3 |
 
 ## Decisions and quality attributes
 

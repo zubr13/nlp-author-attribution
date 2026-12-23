@@ -12,7 +12,7 @@ features, only its pipeline skipped a length without samples or checked the
 books of cross_book, and its records did not name the method. A new method
 also had to be listed in four places: `METHODS` and `BASELINES` in
 `models.py`, and `Method` and `BASELINE_METHODS` in `config.py`. The neural
-block (plan steps 8 and 9) would have paid that cost next.
+block (plan steps 3 and 4) would have paid that cost next.
 
 Separately, every extraction worker started one thread per CPU, so four
 workers on a 4-CPU machine ran 16 threads. The README asked the user to set

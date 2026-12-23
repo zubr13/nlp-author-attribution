@@ -11,6 +11,11 @@ that does not exist yet and neither step needs steps 3–7. The remaining order
 is 3, 4, 5, 11, 12, then 6, 7, 10. Step numbers are kept, so ADRs and records
 stay valid. Steps 8 and 9 are rerun when the corpus grows (step 7).
 
+**Goal sharpened 2026-12-23:** the focus is the Ukrainian language. The aim
+is to improve authorship attribution for Ukrainian, and to find and use what
+is specific to the language (see Context). Step 13 is new and proposed to
+follow step 9.
+
 ## Progress
 
 | Step | Status |
@@ -25,6 +30,7 @@ stay valid. Steps 8 and 9 are rerun when the corpus grows (step 7).
 | 2 One classification pipeline | done |
 | 8 Neural extractor (Modern-LiBERTa) | todo |
 | 9 Hybrid fusion | todo |
+| 13 Ukrainian-specific features (proposed) | todo |
 | 3 Language registry (Ukrainian primary) | todo |
 | 4 Presentation separated from models | todo |
 | 5 Docs split | todo |
@@ -38,10 +44,13 @@ stay valid. Steps 8 and 9 are rerun when the corpus grows (step 7).
 
 This repo is the system part of a dissertation on an authorship-attribution system **for Ukrainian texts** with a **hybrid method**: stylometry (StyloMetrix) combined with neural networks. **English is a comparison corpus only:** the same pipeline runs on it to show how the Ukrainian results relate to a well-studied language. Research focus, defaults and the end-user tool are Ukrainian-first.
 
-The specialization is **F2 Software Engineering**, so the contribution has two sides, and both need evidence:
+**Aim:** improve authorship attribution for Ukrainian. Improvement is measured on unseen Ukrainian books (`cross_book`), against the strongest single method so far, the char n-gram SVM (mean accuracy 0.856 over the 19 lengths). Every method step states which properties of Ukrainian it relies on or has to handle.
+
+The specialization is **F2 Software Engineering**, so the contribution has two sides, and all three questions need evidence:
 
 1. **Method:** does the hybrid (stylometry + char n-grams + neural embeddings, late fusion) beat its parts on Ukrainian, within and across books? English runs the same pipeline as a reference point.
 2. **Software:** which architecture and engineering decisions make such a system reproducible, extensible and usable, and how is that measured?
+3. **Language (part of the method side):** which properties of Ukrainian carry an author's style, and does using them improve attribution? The two languages have different feature sets, so a higher or lower accuracy than in English is not evidence of a language property (NOTES §3.1).
 
 The original Cursor plan was never committed. NOTES.md refers to its open items by ID (`neural-embeddings`/`neural-fusion`, Modern-LiBERTa, `model-registry`, the attribution tool, `se-quality`), and this plan rebuilds it from them plus a fresh code review. Order: engineering first, except that steps 8 and 9 follow step 2 (see Progress). The tool is a CLI for now; an API and UI are future work and appear in the plan only as an architectural extension point.
 
@@ -115,6 +124,17 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - Interpretability: which StyloMetrix UK groups (Grammar, Lexical, READABILITY) still explain the decisions (`interpretation.py`).
 - Run once on English for comparison.
 - **SE evidence:** cost of adding the block (it should not touch `fusion.py`), extraction time and memory per extractor, and the accuracy vs. cost trade-off.
+
+### 13. Ukrainian-specific features (proposed, after step 9)
+- **What is covered:** StyloMetrix already counts the seven cases, vocative included, verb aspect, future forms, and diminutives. First measure which of these carry the attribution, per author and length (`interpretation.py`).
+- **Candidates it does not count,** where Ukrainian gives a writer a choice of form:
+  - euphonic variants: у/в, і/й, з/із/зі, and the particles би/б, же/ж;
+  - endings: dative -ові/-еві or -у/-ю, infinitive -ти or -ть, reflexive -ся or -сь;
+  - word order, which is freer than in English: the order of subject, verb and object;
+  - spelling and dialect: ґ/г, and Franko's Galician forms (ADR 0010 keeps them).
+- **Risks:** character n-grams already see many of these forms, so the gain over the char SVM may be small. And an editor or a later orthography may have set these forms, not the author. Compare editions of one work where they exist, and report each group with and without the affected features.
+- Built as a new extractor behind the `Extractor` protocol, so it can join the fusion as its own block.
+- **Evidence:** `cross_book` accuracy and macro-F1 by length against the char SVM and the hybrid of step 9, with the tests of ADR 0009; an ablation per group.
 
 ### 10. Research robustness (NOTES §8, Ukrainian-first)
 - Several classifier seeds and resampled chunk subsets reported as variance.

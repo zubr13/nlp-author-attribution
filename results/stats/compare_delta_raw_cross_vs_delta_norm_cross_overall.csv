@@ -1,5 +1,5 @@
 mode,language,metric,a,b,n_lengths,mean_diff_b_minus_a,n_b_higher,n_b_lower,wilcoxon_p
 cross_book,en,accuracy,delta_raw_cross,delta_norm_cross,19,0.0023923444976076415,9,4,0.32250104812456726
 cross_book,en,macro_f1,delta_raw_cross,delta_norm_cross,19,0.0022504453173310783,9,9,0.5277266198659963
-cross_book,uk,accuracy,delta_raw_cross,delta_norm_cross,19,0.0007240690537030738,4,6,0.6832863296571666
-cross_book,uk,macro_f1,delta_raw_cross,delta_norm_cross,19,0.0013418358006101355,5,7,0.9374729223624751
+cross_book,uk,accuracy,delta_raw_cross,delta_norm_cross,19,-0.0006714625722554066,7,5,0.7536837177261574
+cross_book,uk,macro_f1,delta_raw_cross,delta_norm_cross,19,7.905489656902462e-05,8,8,0.7173808884143212

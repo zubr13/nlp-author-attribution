@@ -3,17 +3,96 @@
   "argv": [
     "--config",
     "configs/experiment/neural.yaml",
-    "--device",
-    "cpu",
-    "--no-mlflow"
+    "--no-mlflow",
+    "--workers",
+    "1"
   ],
-  "started_at": "2026-12-22T18:04:41Z",
+  "started_at": "2026-12-23T12:59:51Z",
   "git": {
-    "commit": "28805e1fe6c34fba3bb48519c546607261edaa56",
-    "dirty": false
+    "commit": "38637a47c734f74b3f7418c53f2539e810e996de",
+    "dirty": true,
+    "changed_files": [
+      "results/splits/en/cross_book_100.json",
+      "results/splits/en/cross_book_1000.json",
+      "results/splits/en/cross_book_1250.json",
+      "results/splits/en/cross_book_150.json",
+      "results/splits/en/cross_book_1500.json",
+      "results/splits/en/cross_book_200.json",
+      "results/splits/en/cross_book_2000.json",
+      "results/splits/en/cross_book_250.json",
+      "results/splits/en/cross_book_2500.json",
+      "results/splits/en/cross_book_300.json",
+      "results/splits/en/cross_book_3000.json",
+      "results/splits/en/cross_book_350.json",
+      "results/splits/en/cross_book_400.json",
+      "results/splits/en/cross_book_450.json",
+      "results/splits/en/cross_book_500.json",
+      "results/splits/en/cross_book_600.json",
+      "results/splits/en/cross_book_700.json",
+      "results/splits/en/cross_book_800.json",
+      "results/splits/en/cross_book_900.json",
+      "results/splits/en/within_book_100.json",
+      "results/splits/en/within_book_1000.json",
+      "results/splits/en/within_book_1250.json",
+      "results/splits/en/within_book_150.json",
+      "results/splits/en/within_book_1500.json",
+      "results/splits/en/within_book_200.json",
+      "results/splits/en/within_book_2000.json",
+      "results/splits/en/within_book_250.json",
+      "results/splits/en/within_book_2500.json",
+      "results/splits/en/within_book_300.json",
+      "results/splits/en/within_book_3000.json",
+      "results/splits/en/within_book_350.json",
+      "results/splits/en/within_book_400.json",
+      "results/splits/en/within_book_450.json",
+      "results/splits/en/within_book_500.json",
+      "results/splits/en/within_book_600.json",
+      "results/splits/en/within_book_700.json",
+      "results/splits/en/within_book_800.json",
+      "results/splits/en/within_book_900.json",
+      "results/splits/uk/cross_book_100.json",
+      "results/splits/uk/cross_book_1000.json",
+      "results/splits/uk/cross_book_1250.json",
+      "results/splits/uk/cross_book_150.json",
+      "results/splits/uk/cross_book_1500.json",
+      "results/splits/uk/cross_book_200.json",
+      "results/splits/uk/cross_book_2000.json",
+      "results/splits/uk/cross_book_250.json",
+      "results/splits/uk/cross_book_2500.json",
+      "results/splits/uk/cross_book_300.json",
+      "results/splits/uk/cross_book_3000.json",
+      "results/splits/uk/cross_book_350.json",
+      "results/splits/uk/cross_book_400.json",
+      "results/splits/uk/cross_book_450.json",
+      "results/splits/uk/cross_book_500.json",
+      "results/splits/uk/cross_book_600.json",
+      "results/splits/uk/cross_book_700.json",
+      "results/splits/uk/cross_book_800.json",
+      "results/splits/uk/cross_book_900.json",
+      "results/splits/uk/within_book_100.json",
+      "results/splits/uk/within_book_1000.json",
+      "results/splits/uk/within_book_1250.json",
+      "results/splits/uk/within_book_150.json",
+      "results/splits/uk/within_book_1500.json",
+      "results/splits/uk/within_book_200.json",
+      "results/splits/uk/within_book_2000.json",
+      "results/splits/uk/within_book_250.json",
+      "results/splits/uk/within_book_2500.json",
+      "results/splits/uk/within_book_300.json",
+      "results/splits/uk/within_book_3000.json",
+      "results/splits/uk/within_book_350.json",
+      "results/splits/uk/within_book_400.json",
+      "results/splits/uk/within_book_450.json",
+      "results/splits/uk/within_book_500.json",
+      "results/splits/uk/within_book_600.json",
+      "results/splits/uk/within_book_700.json",
+      "results/splits/uk/within_book_800.json",
+      "results/splits/uk/within_book_900.json"
+    ],
+    "diff_sha256": "93c47326c0ae524c27af81cc2a3e2d728079de917de585fea560181573f768cc"
   },
   "python": "3.11.18",
-  "platform": "Linux 6.18.44-fc-v4990 x86_64",
+  "platform": "Linux 6.18.44-fc-v5705 x86_64",
   "packages": {
     "aiohappyeyeballs": "2.7.1",
     "aiohttp": "3.14.5",
@@ -184,7 +263,7 @@
     "spacy-syllables": "3.0.2",
     "spacymoji": "3.1.0",
     "sqlalchemy": "2.1.6",
-    "sqlparse": "0.6.0",
+    "sqlparse": "0.6.1",
     "srsly": "2.5.3",
     "starlette": "1.10.0",
     "stylo_metrix": "0.1.9.1",
@@ -251,12 +330,12 @@
       "exclude_features": [],
       "tag": null,
       "normalize": false,
-      "workers": 2,
-      "device": "cpu"
+      "workers": 1,
+      "device": "auto"
     }
   },
   "corpus": {
-    "corpus_version": "ce892d16d6669b10",
+    "corpus_version": "5d56e7ff3e7c055c",
     "manifest_matches": true
   },
   "extractors": {
@@ -356,14 +435,9 @@
     }
   },
   "extraction": {
-    "workers": 2,
-    "device": "cpu",
-    "worker_threads": {
-      "OMP_NUM_THREADS": "2",
-      "OPENBLAS_NUM_THREADS": "2",
-      "MKL_NUM_THREADS": "2",
-      "VECLIB_MAXIMUM_THREADS": "2"
-    }
+    "workers": 1,
+    "device": "auto",
+    "worker_threads": {}
   },
   "method": "random_forest",
   "mode": "cross_book",
@@ -388,131 +462,131 @@
       },
       {
         "length": 150,
-        "n_samples": 200,
+        "n_samples": 197,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 200,
-        "n_samples": 198,
-        "n_nan_dropped": 0,
-        "nan_features": {},
-        "nan_dropped_by_author": {}
-      },
-      {
-        "length": 250,
-        "n_samples": 196,
-        "n_nan_dropped": 0,
-        "nan_features": {},
-        "nan_dropped_by_author": {}
-      },
-      {
-        "length": 300,
         "n_samples": 194,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 350,
-        "n_samples": 193,
-        "n_nan_dropped": 0,
-        "nan_features": {},
-        "nan_dropped_by_author": {}
-      },
-      {
-        "length": 400,
+        "length": 250,
         "n_samples": 192,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 450,
-        "n_samples": 191,
+        "length": 300,
+        "n_samples": 190,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 500,
+        "length": 350,
         "n_samples": 189,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 600,
-        "n_samples": 183,
+        "length": 400,
+        "n_samples": 188,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
-        "length": 700,
+        "length": 450,
+        "n_samples": 188,
+        "n_nan_dropped": 0,
+        "nan_features": {},
+        "nan_dropped_by_author": {}
+      },
+      {
+        "length": 500,
+        "n_samples": 186,
+        "n_nan_dropped": 0,
+        "nan_features": {},
+        "nan_dropped_by_author": {}
+      },
+      {
+        "length": 600,
         "n_samples": 181,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
+        "length": 700,
+        "n_samples": 179,
+        "n_nan_dropped": 0,
+        "nan_features": {},
+        "nan_dropped_by_author": {}
+      },
+      {
         "length": 800,
-        "n_samples": 175,
+        "n_samples": 173,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 900,
-        "n_samples": 172,
+        "n_samples": 170,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 1000,
-        "n_samples": 167,
+        "n_samples": 165,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 1250,
-        "n_samples": 160,
+        "n_samples": 158,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 1500,
-        "n_samples": 154,
+        "n_samples": 152,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 2000,
-        "n_samples": 147,
+        "n_samples": 145,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 2500,
-        "n_samples": 140,
+        "n_samples": 139,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       },
       {
         "length": 3000,
-        "n_samples": 133,
+        "n_samples": 132,
         "n_nan_dropped": 0,
         "nan_features": {},
         "nan_dropped_by_author": {}
       }
     ]
   },
-  "finished_at": "2026-12-22T18:06:34Z"
+  "finished_at": "2026-12-23T13:11:48Z"
 }

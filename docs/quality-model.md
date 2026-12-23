@@ -53,6 +53,9 @@ Baseline:
   Forest only. After step 2 (ADR 0024): one pipeline
   (`runs/classification.py`); a new classifier is one edit instead of four,
   and ablations work for every method that reads features (6 of 8).
+  A third fusion block from a second extractor (ADR 0026) left the fusion
+  strategies, splits and existing statistics as they were, but the pipeline
+  had to learn to load more than one extractor's vectors.
 - M3: the language codes `"en"`/`"uk"` appear as string literals 49 times
   in 13 files, and the corpora are hard-coded in `authorship/corpus/__init__.py`
   and `corpus/books.py`.

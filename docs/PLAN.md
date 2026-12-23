@@ -37,7 +37,7 @@ neural model has not seen) and 6 (Ukrainian-specific features, proposed).
 | 1b Feature cache as release assets | done |
 | 2 One classification pipeline | done |
 | 3 Neural extractor (Modern-LiBERTa) | done |
-| 4 Hybrid fusion | todo |
+| 4 Hybrid fusion | done; the success criterion is not met yet |
 | 5 Check on texts the neural model has not seen | todo |
 | 6 Ukrainian-specific features (proposed) | todo |
 | 7 Dependency refresh | todo |
@@ -112,7 +112,8 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - The neural block becomes a third entry in `models.FUSION_BLOCKS`; add a `neural_logreg` entry to `METHODS`.
 - Evaluation on Ukrainian: accuracy and macro-F1 by length, `stats.py compare`/`friedman` against char SVM, StyloMetrix and the 2-block fusion, plus the oracle gap (NOTES §25: StyloMetrix gave no gain over the char SVM in Ukrainian, with about 4 points of oracle room). The stacking collapse on Ukrainka (§25) is a known risk to report.
 - Interpretability: which StyloMetrix UK groups (Grammar, Lexical, READABILITY) still explain the decisions (`interpretation.py`).
-- Run once on English for comparison.
+- Run once on English for comparison: not possible, because the encoder is Ukrainian only.
+- **Result (ADR 0026):** 0.897 on unseen books against 0.877 for the char SVM (p = 0.012). StyloMetrix adds no accuracy. Macro-F1 is below the best single block at 500–900 and 1500–3000 words, so the success criterion is not met.
 - **SE evidence:** cost of adding the block (it should not touch `fusion.py`), extraction time and memory per extractor, and the accuracy vs. cost trade-off.
 
 ### 5. Check on texts the neural model has not seen

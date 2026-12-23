@@ -29,7 +29,8 @@ Mean accuracy over the 19 lengths, 5 authors per language:
 
 | Method | UK within_book | UK cross_book | EN cross_book (comparison) |
 | ------ | -------------: | ------------: | -------------------------: |
-| Char 2–4-grams + linear SVM | 0.977 | **0.877** | 0.839 |
+| Hybrid, weighted (char SVM + StyloMetrix + Modern-LiBERTa) | 0.977 | **0.897** | |
+| Char 2–4-grams + linear SVM | 0.977 | 0.877 | 0.839 |
 | Logistic regression on Modern-LiBERTa embeddings | 0.967 | 0.872 | |
 | Late fusion, weighted (char SVM + StyloMetrix) | **0.984** | 0.863 | **0.868** |
 | Burrows' Delta | 0.856 | 0.757 | 0.689 |
@@ -40,12 +41,13 @@ On unseen Ukrainian books, character n-grams and the neural embeddings are
 level (−0.003 for neural, Wilcoxon p = 0.76), and they fail on different
 texts: the neural model is right on 176 of the 326 chunks the n-grams get
 wrong. StyloMetrix is far behind both and adds a consistent gain to the
-n-grams only in English (+0.029, p = 0.0002). Fusing all three is the next
-step. The Ukrainian numbers were recomputed on 2026-12-23, after one text
+n-grams only in English (+0.029, p = 0.0002). The hybrid of all three beats the
+n-grams alone (+0.021, p = 0.012), but StyloMetrix is not the reason: without
+it the accuracy is the same. The Ukrainian numbers were recomputed on 2026-12-23, after one text
 turned out to be filed under the wrong author ([NOTES.md](NOTES.md) §27).
-Details and tests: NOTES.md §16–§27 and
-[ADR 0025](docs/adr/0025-neural-extractor.md), which also explains that the
-encoder may have seen these public-domain books.
+Details and tests: NOTES.md §16–§27, [ADR 0026](docs/adr/0026-three-block-hybrid.md)
+for the hybrid, and [ADR 0025](docs/adr/0025-neural-extractor.md), which also
+explains that the encoder may have seen these public-domain books.
 
 ![Accuracy by text length, per method](results/baselines/accuracy_by_method.png)
 
@@ -676,8 +678,8 @@ StyloMetrix and the neural cache.
 | `hybrid_style_neural` | StyloMetrix, Modern-LiBERTa                  | weighted |
 
 ```bash
-authorship baselines --config configs/baselines/hybrid.yaml            # HYBRIDMIN
-authorship importance --config configs/feature_importance/hybrid.yaml  # what the hybrid decides on, IMPMIN
+authorship baselines --config configs/baselines/hybrid.yaml            # about 1 hour on 4 CPUs
+authorship importance --config configs/feature_importance/hybrid.yaml  # what the hybrid decides on, about 4 min
 authorship stats groups results/baselines/{char_svm,logreg}/predictions_cross_book.csv \
     results/neural/baselines/logreg/predictions_cross_book.csv \
     results/baselines/hybrid_weighted/predictions_cross_book.csv \
@@ -687,6 +689,13 @@ authorship stats groups results/baselines/{char_svm,logreg}/predictions_cross_bo
 `stats groups` pools the test chunks over four groups of lengths and tells
 whether the hybrid meets the dissertation's criterion: macro-F1 not below its
 best single block in any group, and higher in at least one.
+
+**Result** (unseen Ukrainian books, mean over 19 lengths): `hybrid_weighted`
+reaches 0.897, the char SVM 0.877 (+0.021, Wilcoxon p = 0.012); macro-F1 0.854
+against 0.821. The gain comes from short texts and from the neural block:
+without StyloMetrix the accuracy is the same. The criterion is not met yet, because the
+hybrid is slightly below the best block at 500–900 and 1500–3000 words.
+`results/baselines/accuracy_hybrid.png` plots the variants.
 
 ## Text normalization
 

@@ -1,0 +1,3 @@
+mode,language,metric,a,b,n_lengths,mean_diff_b_minus_a,n_b_higher,n_b_lower,wilcoxon_p
+cross_book,uk,accuracy,neural_logreg,hybrid_weighted,19,0.024825331262202006,13,3,0.0019187660162923678
+cross_book,uk,macro_f1,neural_logreg,hybrid_weighted,19,0.026795708034657566,13,3,0.0027077077180259045

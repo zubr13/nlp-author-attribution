@@ -98,9 +98,10 @@ See [NOTES.md](NOTES.md) for the numpy / spaCy version story on recent macOS.
 
 ### Feature cache
 
-StyloMetrix extraction takes about five hours, and its cache
-(`results/features/`) is not in git. The cache behind the committed results
-is published as release assets; download, verify and unpack it with:
+StyloMetrix extraction takes about five hours and the neural one over an
+hour and a half, and their cache (`results/features/`) is not in git. The
+cache behind the committed results is published as release assets; download,
+verify and unpack it with:
 
 ```bash
 authorship cache fetch

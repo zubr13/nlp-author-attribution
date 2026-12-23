@@ -1,6 +1,6 @@
 {
-  "release": "features-2026-12-22",
-  "base_url": "https://github.com/zubr13/nlp-author-attribution/releases/download/features-2026-12-22/",
+  "release": "features-2026-12-22-neural",
+  "base_url": "https://github.com/zubr13/nlp-author-attribution/releases/download/features-2026-12-22-neural/",
   "assets": [
     {
       "path": "results/features/en/stylometrix-6442857a2611",
@@ -13,6 +13,12 @@
       "file": "features-en-stylometrix-cfcb6fcd383b.tar.gz",
       "bytes": 1282269,
       "sha256": "6a53968e6496eb0a31f361889908f27a443cf95105c027d0da045278b6da0234"
+    },
+    {
+      "path": "results/features/uk/neural-631c2a0da059",
+      "file": "features-uk-neural-631c2a0da059.tar.gz",
+      "bytes": 13562925,
+      "sha256": "19dcc14419c85dd703a52b32dcfaa93c94ce5c9b7e9cfe5f8001ee24d2b53a09"
     },
     {
       "path": "results/features/uk/stylometrix-29deb4f1f356",

@@ -22,6 +22,9 @@ result. ADR 0025.
 - `tests/test_neural.py` (7 tests with a stand-in encoder), 1 test of the
   separate results folder, and a slow test that reproduces the committed
   neural results from the cache.
+- Release `features-2026-12-22-neural`: the neural cache next to the four
+  unchanged StyloMetrix ones. `results/feature_cache.json` points to it, so CI
+  reproduces the neural results too (6 tests).
 
 **Footprint** (`se-quality d076057.. --module authorship/extractors/neural.py --module authorship/extractors/registry.py --module tests/test_neural.py`):
 

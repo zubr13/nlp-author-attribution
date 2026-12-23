@@ -14,8 +14,8 @@ stay valid. Steps 8 and 9 are rerun when the corpus grows (step 7).
 **Goal sharpened 2026-12-23:** the focus is the Ukrainian language. The aim
 is to improve authorship attribution for Ukrainian, and to find and use what
 is specific to the language (see Context). The task is attribution across
-different books, not within one book. Step 13 is new and proposed to
-follow step 9.
+different books, not within one book. Two steps are new and follow step 9:
+14 (check on texts the neural model has not seen), then 13 (proposed).
 
 ## Progress
 
@@ -31,6 +31,7 @@ follow step 9.
 | 2 One classification pipeline | done |
 | 8 Neural extractor (Modern-LiBERTa) | todo |
 | 9 Hybrid fusion | todo |
+| 14 Check on texts the neural model has not seen | todo |
 | 13 Ukrainian-specific features (proposed) | todo |
 | 3 Language registry (Ukrainian primary) | todo |
 | 4 Presentation separated from models | todo |
@@ -126,7 +127,16 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - Run once on English for comparison.
 - **SE evidence:** cost of adding the block (it should not touch `fusion.py`), extraction time and memory per extractor, and the accuracy vs. cost trade-off.
 
-### 13. Ukrainian-specific features (proposed, after step 9)
+### 14. Check on texts the neural model has not seen (after step 9)
+- **Why:** Modern-LiBERTa was pre-trained on web crawls and a corpus with fiction, so it has probably read some of the public-domain books used here, test books included (ADR 0025). Its accuracy on them may be too high.
+- **Texts:** Ukrainian, not necessarily books: columns, blogs, essays, stories. The test texts are first published after 2025-05-30, when the model's weights were uploaded, so it cannot have read them. Several authors, several texts each, one author per text.
+- **Split by whole text:** no text gives chunks to both training and test, as in `cross_book`. The lengths are those the texts allow.
+- **Control:** texts by the same authors from before the model's data was collected, with the same method. If the neural model's lead over StyloMetrix, or its gap to the char SVM, is the same on old and new texts, prior reading does not explain it. The char SVM has no pre-training at all, and StyloMetrix takes only grammatical tags from its pre-trained parser.
+- **Direct check:** the model's training corpus (Kobza) is public; look up passages of the books in it, to say which ones it contains.
+- **To watch:** authors with a fixed topic (the split should mix topics), texts written or edited with AI, and republished older texts. Copyrighted texts are not committed; the manifest keeps the link, date and checksum.
+- **Evidence:** accuracy and macro-F1 of the char SVM, StyloMetrix, neural and hybrid on old and new texts, with the tests of ADR 0009, and an ADR that updates the threat to validity in ADR 0025.
+
+### 13. Ukrainian-specific features (proposed, after step 14)
 - **What is covered:** StyloMetrix already counts the seven cases, vocative included, verb aspect, future forms, and diminutives. First measure which of these carry the attribution, per author and length (`interpretation.py`).
 - **Candidates it does not count,** where Ukrainian gives a writer a choice of form:
   - euphonic variants: у/в, і/й, з/із/зі, and the particles би/б, же/ж;

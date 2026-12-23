@@ -195,16 +195,18 @@ comparison uses saved splits with McNemar, Wilcoxon and Friedman tests
 | 0.4 CI | testability, reproducibility, security |
 | 1 Installable package, one CLI | installability, usability (U2) |
 | 2 One classification pipeline | modifiability (M2), modularity |
-| 3 Language registry | modifiability (M3) |
-| 4 Presentation separated from models | modularity |
-| 5 Docs split | analysability |
-| 6 Dependency refresh | security vs. reproducibility |
-| 7 Ukrainian corpus growth | (method) and performance at scale |
-| 8 Neural extractor | modifiability (M1), performance |
-| 9 Hybrid fusion | modifiability (M2), performance vs. accuracy |
-| 10 Research robustness | (method) |
-| 11 Model registry | reproducibility, traceability of deployed models |
-| 12 Attribution CLI | usability (U1), transparency |
+| 3 Neural extractor | modifiability (M1), performance |
+| 4 Hybrid fusion | modifiability (M2), performance vs. accuracy |
+| 5 Check on texts the neural model has not seen | (method) |
+| 6 Ukrainian-specific features | modifiability (M1), (method) |
+| 7 Dependency refresh | security vs. reproducibility |
+| 8 Ukrainian corpus growth | (method) and performance at scale |
+| 9 Language registry | modifiability (M3) |
+| 10 Presentation separated from models | modularity |
+| 11 Docs split | analysability |
+| 12 Model registry | reproducibility, traceability of deployed models |
+| 13 Attribution CLI | usability (U1), transparency |
+| 14 Research robustness | (method) |
 
 ## How a step is reported
 

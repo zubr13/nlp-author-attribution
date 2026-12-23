@@ -32,9 +32,9 @@ StyloMetrix extraction loop.
 
 ## Consequences
 - A new extractor needs a spec and jobs; a new classifier is one registry
-  entry. This claim is validated by plan step 8 (neural extractor).
+  entry. This claim is validated by plan step 3 (neural extractor).
 - Known leftovers: Random Forest and the other methods still have separate
-  runners, and plot labels live in the model registry (plan steps 2 and 4).
+  runners, and plot labels live in the model registry (plan steps 2 and 10).
 
 ## Measured effect
 Old and new code ran the same 15 commands: all 275 output files

@@ -11,8 +11,8 @@ from the corpus and the locked environment. Rebuilding it costs about five
 hours of CPU, though, so a fresh environment (a CI runner, a cloud
 workspace, a new machine) could not run the exact reproduction tests, which
 skipped in CI. The StyloMetrix cache is 5.3 MB in four folders (two
-languages, raw and normalized texts). The neural extractor of plan step 8
-will add about 75 MB per model, and every corpus version (step 7) or
+languages, raw and normalized texts). The neural extractor of plan step 3
+will add about 75 MB per model, and every corpus version (step 8) or
 extractor change adds new folders.
 
 ## Decision
@@ -32,7 +32,7 @@ extractor change adds new folders.
 ## Alternatives considered
 - Commit the cache: simplest, and versioned with the code. But it is binary
   derived data that git cannot diff, every new extractor version would stay
-  in history for good, and the neural caches of step 8 would make it a
+  in history for good, and the neural caches of step 3 would make it a
   repository of model outputs. One rule for all extractor caches is easier to
   defend than an exception for the small one.
 - Git LFS: keeps the files with the commits, but needs LFS on every clone and

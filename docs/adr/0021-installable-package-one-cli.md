@@ -9,7 +9,7 @@ The system was eight scripts in the project folder, each with its own
 argument parser, found by the tests through `pythonpath = ["."]`.
 `pyproject.toml` had no build system and no dependencies, so the project
 could not be installed, and there was no single entry point for the
-attribution tool of plan step 12 to join. Run records, YAML configs
+attribution tool of plan step 13 to join. Run records, YAML configs
 (`script: experiment.py`) and MLflow experiment names identify a run by its
 script, and the committed records hold those commands.
 
@@ -37,7 +37,7 @@ script, and the committed records hold those commands.
 
 ## Consequences
 - One documented entry point; a new command is a module and one
-  `COMMANDS` entry. The attribution tool (step 12) becomes
+  `COMMANDS` entry. The attribution tool (step 13) becomes
   `authorship attribute`.
 - Tests and the layer check cover the CLI: every script and command share
   one `main`, every command's `--help` works, and records keep the script

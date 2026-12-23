@@ -1365,8 +1365,9 @@ numbers;** from here on the reference is this environment (ADR 0022).
   - *Two-block fusion* (§25): `fusion_weighted` is no longer significantly
     behind char_svm: −0.021 (p = 0.01) → −0.014 (p = 0.08). Averaging still
     is (−0.027, p = 0.006).
-  - *The stacking collapse* (§25) is gone: `fusion_stacking` recognizes 76% of the Ukrainka chunks (was 14%) and is level with char_svm
-    (+0.003, p = 0.51; was −0.062, p < 0.0001). So StyloMetrix still adds no
+  - *The stacking collapse* (§25) is gone: `fusion_stacking` recognizes 76% of
+    the Ukrainka chunks (was 14%) and is level with char_svm (+0.003,
+    p = 0.51; was −0.062, p < 0.0001). So StyloMetrix still adds no
     significant gain on unseen Ukrainian books, whatever the strategy.
 - **Conclusions that stay:** char_svm is the best single method by rank;
   dropping PartOfSpeech costs nothing (+0.010 without it, p = 0.08); the

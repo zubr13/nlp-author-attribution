@@ -40,8 +40,8 @@ the response is judged by a measure.
 Baseline:
 
 - M1: not yet exercised by a second extractor. The `Extractor` protocol
-  (`authorship/extractors/base.py`) is the design claim to validate in step 8.
-  After step 8 (ADR 0025): the neural extractor changed nothing in the
+  (`authorship/extractors/base.py`) is the design claim to validate in step 3.
+  After step 3 (ADR 0025): the neural extractor changed nothing in the
   protocol, cache, splits, evaluation or statistics. The commands named
   StyloMetrix directly, which cost +48 / −12 lines in 6 files, once; the next
   extractor is a module and one entry in `extractors/registry.py`.
@@ -68,7 +68,7 @@ Baseline: 0 layer violations, 32 modules in `authorship/` (not counting
 the package's `__init__.py`), 3,801 non-blank lines, 93 internal import edges, plus 8 entry scripts (462 lines) that
 each build their own argument parser. There are 2 parallel classification
 pipelines. After step 2 (ADR 0024): 1 pipeline, 0 layer violations, 44
-modules, 4,503 non-blank lines, 135 import edges. After step 8: 46 modules,
+modules, 4,503 non-blank lines, 135 import edges. After step 3: 46 modules,
 4,723 lines, 145 edges, still 0 layer violations.
 
 ### 3. Maintainability: testability
@@ -87,7 +87,7 @@ and a slow test reproduces the committed results at lengths 100, 1000 and
 First CI measurement (step 0.4, same code as the baseline): 200 fast tests
 pass in 21 s; line coverage of `authorship/` is **58.1%**. After step 1: 236
 fast tests, 60.9%. After step 2: 265 fast tests, 67.5% (measured in the
-step's own environment, not in CI). After step 8: 280 fast and 23 slow tests.
+step's own environment, not in CI). After step 3: 280 fast and 23 slow tests.
 
 ### 4. Reproducibility
 
@@ -116,8 +116,8 @@ push, closing the gap above.
 
 | | |
 |---|---|
-| **Scenario** | The Ukrainian corpus grows (step 7), or a new extractor is added (step 8). Full feature extraction must stay practical on one laptop. |
-| **Metric** | Extraction wall time per language; throughput (chunks/s); peak memory per worker; and, from step 8, time and memory per extractor against the accuracy it adds. |
+| **Scenario** | The Ukrainian corpus grows (step 8), or a new extractor is added (step 3). Full feature extraction must stay practical on one laptop. |
+| **Metric** | Extraction wall time per language; throughput (chunks/s); peak memory per worker; and, from step 3, time and memory per extractor against the accuracy it adds. |
 
 Baseline (NOTES §19–20, Apple Silicon): Ukrainian full extraction takes about
 5 min raw / 4.5 min normalized (English: 17 min). Parsing each book once gives
@@ -128,7 +128,7 @@ After step 2 (ADR 0024): each worker is limited to its share of the CPUs.
 With 4 workers on a 4-CPU cloud machine, 20 Ukrainian 500-word chunks went
 from 575 s to 30 s (one run each), with identical vectors.
 
-After step 8 (ADR 0025), on the same kind of machine with 2 workers: the
+After step 3 (ADR 0025), on the same kind of machine with 2 workers: the
 neural extractor takes 1 h 36 min for the 3,365 Ukrainian chunks
 (0.6 chunks/s, 2.6 GB per worker while running).
 
@@ -195,16 +195,18 @@ comparison uses saved splits with McNemar, Wilcoxon and Friedman tests
 | 0.4 CI | testability, reproducibility, security |
 | 1 Installable package, one CLI | installability, usability (U2) |
 | 2 One classification pipeline | modifiability (M2), modularity |
-| 3 Language registry | modifiability (M3) |
-| 4 Presentation separated from models | modularity |
-| 5 Docs split | analysability |
-| 6 Dependency refresh | security vs. reproducibility |
-| 7 Ukrainian corpus growth | (method) and performance at scale |
-| 8 Neural extractor | modifiability (M1), performance |
-| 9 Hybrid fusion | modifiability (M2), performance vs. accuracy |
-| 10 Research robustness | (method) |
-| 11 Model registry | reproducibility, traceability of deployed models |
-| 12 Attribution CLI | usability (U1), transparency |
+| 3 Neural extractor | modifiability (M1), performance |
+| 4 Hybrid fusion | modifiability (M2), performance vs. accuracy |
+| 5 Check on texts the neural model has not seen | (method) |
+| 6 Ukrainian-specific features | modifiability (M1), (method) |
+| 7 Dependency refresh | security vs. reproducibility |
+| 8 Ukrainian corpus growth | (method) and performance at scale |
+| 9 Language registry | modifiability (M3) |
+| 10 Presentation separated from models | modularity |
+| 11 Docs split | analysability |
+| 12 Model registry | reproducibility, traceability of deployed models |
+| 13 Attribution CLI | usability (U1), transparency |
+| 14 Research robustness | (method) |
 
 ## How a step is reported
 

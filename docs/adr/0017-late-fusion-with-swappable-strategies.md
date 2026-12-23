@@ -7,7 +7,7 @@
 ## Context
 The hybrid method combines stylometric features with other representations.
 First question: does StyloMetrix add anything beyond character n-grams? The
-architecture must let the neural block (plan step 9) join without changes to
+architecture must let the neural block (plan step 4) join without changes to
 the fusion code.
 
 ## Decision

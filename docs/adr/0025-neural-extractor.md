@@ -1,7 +1,7 @@
 # 0025. A neural extractor: frozen Modern-LiBERTa embeddings behind the Extractor protocol
 
 - **Status:** Accepted (2026-12-22)
-- **Source:** plan step 8; `authorship/extractors/neural.py`, `authorship/extractors/registry.py`, `authorship/config.py`, `requirements.lock`
+- **Source:** plan step 3; `authorship/extractors/neural.py`, `authorship/extractors/registry.py`, `authorship/config.py`, `requirements.lock`
 - **Quality attributes:** modifiability (scenario M1), reproducibility, security, performance efficiency
 
 ## Context
@@ -83,7 +83,7 @@ StyloMetrix spec by name.
   0.109 (18 of 19 lengths, Wilcoxon p < 0.0001; 9 lengths significant on
   their own, McNemar with Holm). It is 0.029 behind the char SVM (lower at 16
   of 19 lengths, p = 0.003), with no single length significant.
-- **Room for the hybrid (step 9):** the neural model is right on 139 of the
+- **Room for the hybrid (step 4):** the neural model is right on 139 of the
   375 cross_book test chunks the char SVM gets wrong; StyloMetrix on 101. A
   perfect choice between char SVM and neural would reach 0.909, against 0.895
   with StyloMetrix and 0.922 with all three. These are upper bounds, not

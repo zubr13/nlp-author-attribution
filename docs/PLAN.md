@@ -13,7 +13,8 @@ stay valid. Steps 8 and 9 are rerun when the corpus grows (step 7).
 
 **Goal sharpened 2026-12-23:** the focus is the Ukrainian language. The aim
 is to improve authorship attribution for Ukrainian, and to find and use what
-is specific to the language (see Context). Step 13 is new and proposed to
+is specific to the language (see Context). The task is attribution across
+different books, not within one book. Step 13 is new and proposed to
 follow step 9.
 
 ## Progress
@@ -44,11 +45,11 @@ follow step 9.
 
 This repo is the system part of a dissertation on an authorship-attribution system **for Ukrainian texts** with a **hybrid method**: stylometry (StyloMetrix) combined with neural networks. **English is a comparison corpus only:** the same pipeline runs on it to show how the Ukrainian results relate to a well-studied language. Research focus, defaults and the end-user tool are Ukrainian-first.
 
-**Aim:** improve authorship attribution for Ukrainian. Improvement is measured on unseen Ukrainian books (`cross_book`), against the strongest single method so far, the char n-gram SVM (mean accuracy 0.856 over the 19 lengths). Every method step states which properties of Ukrainian it relies on or has to handle.
+**Aim:** improve authorship attribution for Ukrainian. Improvement is measured on unseen Ukrainian books (`cross_book`), against the strongest single method so far, the char n-gram SVM (mean accuracy 0.856 over the 19 lengths). The focus is on different books: an author has to be recognized in a book the system has not seen. `within_book` stays as a reference, to show how much a test inside one book overstates accuracy; decisions and claims rest on `cross_book`. Every method step states which properties of Ukrainian it relies on or has to handle.
 
 The specialization is **F2 Software Engineering**, so the contribution has two sides, and all three questions need evidence:
 
-1. **Method:** does the hybrid (stylometry + char n-grams + neural embeddings, late fusion) beat its parts on Ukrainian, within and across books? English runs the same pipeline as a reference point.
+1. **Method:** does the hybrid (stylometry + char n-grams + neural embeddings, late fusion) beat its parts on Ukrainian, on books unseen in training? English runs the same pipeline as a reference point.
 2. **Software:** which architecture and engineering decisions make such a system reproducible, extensible and usable, and how is that measured?
 3. **Language (part of the method side):** which properties of Ukrainian carry an author's style, and does using them improve attribution? The two languages have different feature sets, so a higher or lower accuracy than in English is not evidence of a language property (NOTES §3.1).
 

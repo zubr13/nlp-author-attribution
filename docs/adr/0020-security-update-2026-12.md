@@ -21,11 +21,11 @@ changed:
   `>=3.11.5,<3.12`.
 - The new setuptools advisory (fixed in 84.1.0) cannot be fixed while torch
   2.11 requires setuptools < 82. It is accepted with that reason until the
-  torch upgrade in plan step 6.
+  torch upgrade in plan step 7.
 
 ## Alternatives considered
 - Upgrade everything to the latest versions: would also move spaCy, torch,
-  scikit-learn and numpy, and so the results. That is plan step 6, with its
+  scikit-learn and numpy, and so the results. That is plan step 7, with its
   own reproduction check.
 - Accept all 36: filelock and soupsieve have fixes that cost nothing.
 

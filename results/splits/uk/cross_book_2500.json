@@ -2,7 +2,7 @@
  "lang": "uk",
  "mode": "cross_book",
  "length": 2500,
- "corpus_version": "ce892d16d6669b10",
+ "corpus_version": "5d56e7ff3e7c055c",
  "params": {
   "overlap_ngram": 8,
   "overlap_threshold": 0.1,
@@ -25,7 +25,7 @@
     "franko": "perekhresni_stezhky",
     "kotsyubynsky": "fata_morgana",
     "nechui": "khmary",
-    "ukrainka": "koni_ne_vynni",
+    "ukrainka": "lisova_pisnya",
     "vynnychenko": "tvory_1930_1"
    }
   },
@@ -35,7 +35,7 @@
     "franko": "zakhar_berkut",
     "kotsyubynsky": "intermezzo",
     "nechui": "mykola_dzherya",
-    "ukrainka": "lisova_pisnya",
+    "ukrainka": "v_katakombakh",
     "vynnychenko": "vybrani_tvory_1927"
    }
   }
@@ -458,19 +458,27 @@
    "excluded": false
   },
   {
-   "text_sha256": "d912fdefa7017c40aaf385370671489b1ffea9f246efdb2f66575e67943e1ceb",
-   "author": "kotsyubynsky",
-   "book": "fata_morgana",
-   "test_round": 1,
-   "overlap": 0.0,
-   "excluded": false
-  },
-  {
    "text_sha256": "b8aa7d62b811088bb430b5fbd67e5572b267380bc5b5fae4f0c21a982e805de7",
    "author": "kotsyubynsky",
    "book": "intermezzo",
    "test_round": 2,
    "overlap": 0.0,
+   "excluded": false
+  },
+  {
+   "text_sha256": "fc6770541c43726d43f98a56ef7081c9bc15125e9653b9ca0289990039628b8d",
+   "author": "kotsyubynsky",
+   "book": "koni_ne_vynni",
+   "test_round": null,
+   "overlap": null,
+   "excluded": false
+  },
+  {
+   "text_sha256": "45ac66d9126ebcf3c713e65fafc62a707c9f63d2ab2f42b468c66ca8465405d6",
+   "author": "kotsyubynsky",
+   "book": "koni_ne_vynni",
+   "test_round": null,
+   "overlap": null,
    "excluded": false
   },
   {
@@ -482,7 +490,7 @@
    "excluded": false
   },
   {
-   "text_sha256": "bd912bc7ab7e2437317a055156454ad0410e3280038d8add4e5bd11d44da27cc",
+   "text_sha256": "510b38b7ab461fb756124ae35579ed974e1ed2251e3d8d410528e6cbfb430cbe",
    "author": "kotsyubynsky",
    "book": "tini_zabutykh_predkiv",
    "test_round": null,
@@ -498,15 +506,7 @@
    "excluded": false
   },
   {
-   "text_sha256": "497b3f537a22c39c2400eb7209ac2efee9e380fe20577418eb8b1b3fd52f861a",
-   "author": "kotsyubynsky",
-   "book": "tini_zabutykh_predkiv",
-   "test_round": null,
-   "overlap": null,
-   "excluded": false
-  },
-  {
-   "text_sha256": "510b38b7ab461fb756124ae35579ed974e1ed2251e3d8d410528e6cbfb430cbe",
+   "text_sha256": "16446391d5b81eb5543618dae8ae623779e781ff9338015d03234d2acec81071",
    "author": "kotsyubynsky",
    "book": "tini_zabutykh_predkiv",
    "test_round": null,
@@ -522,7 +522,15 @@
    "excluded": false
   },
   {
-   "text_sha256": "16446391d5b81eb5543618dae8ae623779e781ff9338015d03234d2acec81071",
+   "text_sha256": "bd912bc7ab7e2437317a055156454ad0410e3280038d8add4e5bd11d44da27cc",
+   "author": "kotsyubynsky",
+   "book": "tini_zabutykh_predkiv",
+   "test_round": null,
+   "overlap": null,
+   "excluded": false
+  },
+  {
+   "text_sha256": "497b3f537a22c39c2400eb7209ac2efee9e380fe20577418eb8b1b3fd52f861a",
    "author": "kotsyubynsky",
    "book": "tini_zabutykh_predkiv",
    "test_round": null,
@@ -770,50 +778,10 @@
    "excluded": false
   },
   {
-   "text_sha256": "fc6770541c43726d43f98a56ef7081c9bc15125e9653b9ca0289990039628b8d",
-   "author": "ukrainka",
-   "book": "koni_ne_vynni",
-   "test_round": 1,
-   "overlap": 0.0,
-   "excluded": false
-  },
-  {
-   "text_sha256": "45ac66d9126ebcf3c713e65fafc62a707c9f63d2ab2f42b468c66ca8465405d6",
-   "author": "ukrainka",
-   "book": "koni_ne_vynni",
-   "test_round": 1,
-   "overlap": 0.0,
-   "excluded": false
-  },
-  {
    "text_sha256": "b987826ea82ad061c82081bf55632baa1a770626ce24a1ed7c913a399b181624",
    "author": "ukrainka",
    "book": "lisova_pisnya",
-   "test_round": 2,
-   "overlap": 0.0,
-   "excluded": false
-  },
-  {
-   "text_sha256": "e2f77d87ab3a8488a214b2815b072b29074c4b7e9fd1832471750c342449e6d1",
-   "author": "ukrainka",
-   "book": "lisova_pisnya",
-   "test_round": 2,
-   "overlap": 0.0,
-   "excluded": false
-  },
-  {
-   "text_sha256": "8981efa5d29d2b51703898d65a9dd1ff4347acbabe57f16e8fd94ec73c960a9c",
-   "author": "ukrainka",
-   "book": "lisova_pisnya",
-   "test_round": 2,
-   "overlap": 0.0,
-   "excluded": false
-  },
-  {
-   "text_sha256": "dfb3a25d53200665de85bd7c7425d7b5351a12b8592a5f17a012fb4432001c8c",
-   "author": "ukrainka",
-   "book": "lisova_pisnya",
-   "test_round": 2,
+   "test_round": 1,
    "overlap": 0.0,
    "excluded": false
   },
@@ -821,7 +789,31 @@
    "text_sha256": "90c541e37afca7ec3f2da7bd1bfc5f4b9a328f7fa18384edfc5d321b84ab59b3",
    "author": "ukrainka",
    "book": "lisova_pisnya",
-   "test_round": 2,
+   "test_round": 1,
+   "overlap": 0.0,
+   "excluded": false
+  },
+  {
+   "text_sha256": "8981efa5d29d2b51703898d65a9dd1ff4347acbabe57f16e8fd94ec73c960a9c",
+   "author": "ukrainka",
+   "book": "lisova_pisnya",
+   "test_round": 1,
+   "overlap": 0.0,
+   "excluded": false
+  },
+  {
+   "text_sha256": "e2f77d87ab3a8488a214b2815b072b29074c4b7e9fd1832471750c342449e6d1",
+   "author": "ukrainka",
+   "book": "lisova_pisnya",
+   "test_round": 1,
+   "overlap": 0.0,
+   "excluded": false
+  },
+  {
+   "text_sha256": "dfb3a25d53200665de85bd7c7425d7b5351a12b8592a5f17a012fb4432001c8c",
+   "author": "ukrainka",
+   "book": "lisova_pisnya",
+   "test_round": 1,
    "overlap": 0.0,
    "excluded": false
   },
@@ -829,7 +821,7 @@
    "text_sha256": "ed94f3163d6a7028cf1b9feb5ef041bdaabc32666a82c4b69af575ae2e1b7311",
    "author": "ukrainka",
    "book": "lisova_pisnya",
-   "test_round": 2,
+   "test_round": 1,
    "overlap": 0.0,
    "excluded": false
   },
@@ -837,8 +829,8 @@
    "text_sha256": "130de8a773e375888a1bc7abcec98e689fc670dcff80f627b91bceced14c677a",
    "author": "ukrainka",
    "book": "v_katakombakh",
-   "test_round": null,
-   "overlap": null,
+   "test_round": 2,
+   "overlap": 0.0,
    "excluded": false
   },
   {

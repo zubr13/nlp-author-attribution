@@ -33,3 +33,9 @@ Vasylchenko, not Lesia Ukrainka.
 The misattributed text was removed (`corpus_version` 73fc221d27c8c09a →
 ce892d16d6669b10). This changed UK within_book accuracy by up to 0.095 at
 L=100 (§12), the largest single change to the Ukrainian results so far.
+
+**Second correction (2026-12-23):** `koni_ne_vynni` was by Kotsiubynskyi, not
+Lesia Ukrainka (ce892d16d6669b10 → 5d56e7ff3e7c055c, NOTES §27). All
+Ukrainian results were recomputed. The manifest detected the changed corpus,
+but it cannot tell a wrong author: both errors came from a source title that
+names none. New texts need their author checked against the source page.

@@ -53,7 +53,7 @@ neural model has not seen) and 6 (Ukrainian-specific features, proposed).
 
 This repo is the system part of a dissertation on an authorship-attribution system **for Ukrainian texts** with a **hybrid method**: stylometry (StyloMetrix) combined with neural networks. **English is a comparison corpus only:** the same pipeline runs on it to show how the Ukrainian results relate to a well-studied language. Research focus, defaults and the end-user tool are Ukrainian-first.
 
-**Aim:** improve authorship attribution for Ukrainian. Improvement is measured on unseen Ukrainian books (`cross_book`), against the strongest single method so far, the char n-gram SVM (mean accuracy 0.856 over the 19 lengths). The focus is on different books: an author has to be recognized in a book the system has not seen. `within_book` stays as a reference, to show how much a test inside one book overstates accuracy; decisions and claims rest on `cross_book`. Every method step states which properties of Ukrainian it relies on or has to handle.
+**Aim:** improve authorship attribution for Ukrainian. Improvement is measured on unseen Ukrainian books (`cross_book`), against the strongest single method so far, the char n-gram SVM (mean accuracy 0.877 over the 19 lengths). The focus is on different books: an author has to be recognized in a book the system has not seen. `within_book` stays as a reference, to show how much a test inside one book overstates accuracy; decisions and claims rest on `cross_book`. Every method step states which properties of Ukrainian it relies on or has to handle.
 
 The specialization is **F2 Software Engineering**, so the contribution has two sides, and all three questions need evidence:
 

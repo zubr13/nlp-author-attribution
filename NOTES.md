@@ -1307,3 +1307,76 @@ numbers;** from here on the reference is this environment (ADR 0022).
   only on the same CPU architecture. `pytest -m slow` passes on linux/amd64
   (Docker, CI runners); on Apple Silicon it fails for the Random Forest by
   design. No conclusion of §1–§25 changes.
+
+---
+
+## 27. Update 2026-12-23 — «Коні не винні» is by Kotsiubynskyi; Ukrainian results recomputed
+
+- **The error.** `koni_ne_vynni` (5,131 words) was filed under Lesia Ukrainka.
+  Mykhailo Kotsiubynskyi wrote it
+  ([osvita.ua](https://osvita.ua/school/literature/k/70343/)). As
+  with `talant` (§11), the Wikisource title, `Коні не винні (19??)`, names
+  no author, which is probably how it was missed.
+- **How it was found.** While checking the first hybrid results by book: when
+  the text was held out, char_svm gave 87 of its 105 chunks to Kotsiubynskyi,
+  the neural model 77 and StyloMetrix with logistic regression 89. §16
+  had seen the low recall and explained it by genre.
+- **The other texts.** The openings, titles and held-out predictions of the
+  other 21 Ukrainian texts show no second case. This cannot be automated on
+  the models' word alone: trained on every other text at 300 words, char_svm
+  also gives 8 of 10 chunks of *David Copperfield* to Austen, and only 1 of 5
+  of `koni_ne_vynni` to Kotsiubynskyi. The author has to come from a source.
+- **The correction.** The file moved to `kotsyubynsky/`; `corpus_version`
+  `ce892d16d6669b10` → `5d56e7ff3e7c055c`. Kotsiubynskyi has 7 texts and
+  75,659 words, Lesia Ukrainka 5 texts and 28,872 words, of which 93% are
+  verse drama. All splits were rebuilt: `lisova_pisnya` now takes the third
+  cross_book round for Ukrainka, and the per-text cap of both authors
+  changed, so 280 of the 3,318 Ukrainian chunks are new. All English CSVs are
+  byte-identical.
+- **Ukrainian results**, mean over the 19 lengths. The changes come from the
+  label and from the new test text and chunks together:
+
+| Method | within before | within now | cross before | cross now | cross macro-F1 before | cross macro-F1 now |
+|---|---:|---:|---:|---:|---:|---:|
+| Char 2–4-grams + SVM | 0.970 | 0.977 | 0.856 | 0.877 | 0.779 | 0.821 |
+| Fusion, weighted (char SVM + StyloMetrix) | 0.977 | 0.984 | 0.835 | 0.863 | 0.777 | 0.822 |
+| Fusion, mean | 0.950 | 0.958 | 0.823 | 0.850 | 0.770 | 0.816 |
+| Fusion, stacking | 0.975 | 0.981 | 0.796 | 0.880 | 0.702 | 0.827 |
+| Neural + logistic regression | 0.961 | 0.967 | 0.826 | 0.872 | 0.757 | 0.824 |
+| Neural + Random Forest | 0.915 | 0.934 | 0.767 | 0.780 | 0.676 | 0.695 |
+| StyloMetrix + logistic regression | 0.847 | 0.885 | 0.718 | 0.724 | 0.658 | 0.669 |
+| Burrows' Delta | 0.835 | 0.856 | 0.742 | 0.757 | 0.660 | 0.698 |
+| StyloMetrix + gradient boosting | 0.804 | 0.837 | 0.635 | 0.696 | 0.573 | 0.682 |
+| StyloMetrix + Random Forest | 0.813 | 0.837 | 0.640 | 0.664 | 0.583 | 0.636 |
+
+- **Conclusions that change:**
+  - *Neural vs. char n-grams* (ADR 0025): the neural model is no longer behind
+    on unseen books. −0.029 (p = 0.003) → −0.003 (p = 0.76), macro-F1 +0.009.
+    Its lead over StyloMetrix with the same classifier grows from 0.109 to
+    0.149 (higher at all 19 lengths, 14 significant on their own).
+  - *Room for a hybrid:* the neural model is right on 176 of the 326
+    cross_book chunks char_svm gets wrong (was 139 of 375), StyloMetrix on
+    103. At least one of the three is right on 95.7% (was 92.2%).
+  - *English vs. Ukrainian* (§16): the English lead on unseen books shrinks from
+    0.059 to 0.037 (p = 0.004), macro-F1 from 0.094 to 0.044 (p = 0.04). In
+    within_book Ukrainian is ahead by 0.049 (was 0.025).
+  - *Normalization* (§17): on unseen books logreg now loses 0.014 with it
+    (p = 0.02; was 0.009, p = 0.07). For char_svm it still changes nothing.
+  - *Two-block fusion* (§25): `fusion_weighted` is no longer significantly
+    behind char_svm: −0.021 (p = 0.01) → −0.014 (p = 0.08). Averaging still
+    is (−0.027, p = 0.006).
+  - *The stacking collapse* (§25) is gone: `fusion_stacking` recognizes 76% of
+    the Ukrainka chunks (was 14%) and is level with char_svm (+0.003,
+    p = 0.51; was −0.062, p < 0.0001). So StyloMetrix still adds no
+    significant gain on unseen Ukrainian books, whatever the strategy.
+- **Conclusions that stay:** char_svm is the best single method by rank;
+  dropping PartOfSpeech costs nothing (+0.010 without it, p = 0.08); the
+  order of the two strongest StyloMetrix groups (Grammar, Lexical) and the
+  plateau lengths. Syntactic now ranks above PartOfSpeech.
+- **Lesia Ukrainka** is still the weakest author, now for reasons in the corpus
+  and not a wrong label: cross recall 0.67 (char_svm), 0.69 (neural), 0.33
+  (StyloMetrix); before 0.46, 0.47 and 0.43, partly on other texts. Her class is almost only
+  verse drama, so attribution of her prose (`chashka`, 0.15–0.49) stays
+  unreliable. More of her prose is a goal of the corpus growth step.
+- **Earlier sections** keep the numbers of their time. The Ukrainian numbers of
+  §12–§26, and of anything published from them, include the wrong label.

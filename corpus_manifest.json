@@ -1,5 +1,5 @@
 {
-  "corpus_version": "ce892d16d6669b10",
+  "corpus_version": "5d56e7ff3e7c055c",
   "books": [
     {
       "path": "english_dataset/austen/emma.txt",
@@ -437,6 +437,22 @@
       "provenance": null
     },
     {
+      "path": "ukrainian_dataset/kotsyubynsky/koni_ne_vynni.txt",
+      "lang": "uk",
+      "author": "kotsyubynsky",
+      "book": "koni_ne_vynni",
+      "work": "Коні не винні",
+      "genre": "short_prose",
+      "source": "wikisource_uk",
+      "edition": "Коні не винні (19??)",
+      "source_url": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%BD%D1%96_%D0%BD%D0%B5_%D0%B2%D0%B8%D0%BD%D0%BD%D1%96_%2819%3F%3F%29",
+      "words": 5131,
+      "sha256": "da3441490d70a820886814134eb289ed3675d473f72a7459c57ca6576614a3f6",
+      "downloaded_at": "2026-04-24T19:08:22Z",
+      "provenance": null,
+      "notes": "Filed under Lesia Ukrainka until 2026-12-23 (corpus_version ce892d16d6669b10)."
+    },
+    {
       "path": "ukrainian_dataset/kotsyubynsky/smikh.txt",
       "lang": "uk",
       "author": "kotsyubynsky",
@@ -581,21 +597,6 @@
         ]
       },
       "notes": "About 1k words."
-    },
-    {
-      "path": "ukrainian_dataset/ukrainka/koni_ne_vynni.txt",
-      "lang": "uk",
-      "author": "ukrainka",
-      "book": "koni_ne_vynni",
-      "work": "Коні не винні",
-      "genre": "short_prose",
-      "source": "wikisource_uk",
-      "edition": "Коні не винні (19??)",
-      "source_url": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%BD%D1%96_%D0%BD%D0%B5_%D0%B2%D0%B8%D0%BD%D0%BD%D1%96_%2819%3F%3F%29",
-      "words": 5131,
-      "sha256": "da3441490d70a820886814134eb289ed3675d473f72a7459c57ca6576614a3f6",
-      "downloaded_at": "2026-04-24T19:08:22Z",
-      "provenance": null
     },
     {
       "path": "ukrainian_dataset/ukrainka/lisova_pisnya.txt",

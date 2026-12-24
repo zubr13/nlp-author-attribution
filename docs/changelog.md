@@ -4,6 +4,26 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 11.
 
+## Corpus correction: «Коні не винні» (2026-12-23)
+
+**Targets:** validity of the Ukrainian results. NOTES §27, ADR 0004.
+
+- `koni_ne_vynni` moved from Lesia Ukrainka to Kotsiubynskyi, who wrote it;
+  `corpus_version` ce892d16d6669b10 → 5d56e7ff3e7c055c.
+- StyloMetrix and neural vectors for the 280 new Ukrainian chunks; all splits,
+  results, figures and statistics recomputed.
+- A new feature-cache release for the new chunks.
+
+| Mean UK accuracy | within before | within now | cross before | cross now |
+|---|---:|---:|---:|---:|
+| Char SVM | 0.970 | 0.977 | 0.856 | 0.877 |
+| Neural, logistic regression | 0.961 | 0.967 | 0.826 | 0.872 |
+| StyloMetrix, logistic regression | 0.847 | 0.885 | 0.718 | 0.724 |
+| Weighted fusion of the first and last | 0.977 | 0.984 | 0.835 | 0.863 |
+
+The char SVM no longer beats the neural model on unseen books (difference
+−0.003, p = 0.76; was −0.029, p = 0.003). English results are byte-identical.
+
 ## 3 Neural extractor (2026-12-22)
 
 **Targets:** modifiability (M1), performance efficiency; the first neural

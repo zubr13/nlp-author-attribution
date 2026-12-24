@@ -29,20 +29,23 @@ Mean accuracy over the 19 lengths, 5 authors per language:
 
 | Method | UK within_book | UK cross_book | EN cross_book (comparison) |
 | ------ | -------------: | ------------: | -------------------------: |
-| Char 2–4-grams + linear SVM | 0.970 | **0.856** | 0.839 |
-| Late fusion, weighted (char SVM + StyloMetrix) | **0.977** | 0.835 | **0.868** |
-| Logistic regression on Modern-LiBERTa embeddings | 0.961 | 0.826 | |
-| Logistic regression on StyloMetrix | 0.847 | 0.718 | 0.727 |
-| Burrows' Delta | | 0.742 | 0.689 |
-| Random Forest on StyloMetrix | | 0.640 | 0.699 |
+| Char 2–4-grams + linear SVM | 0.977 | **0.877** | 0.839 |
+| Logistic regression on Modern-LiBERTa embeddings | 0.967 | 0.872 | |
+| Late fusion, weighted (char SVM + StyloMetrix) | **0.984** | 0.863 | **0.868** |
+| Burrows' Delta | 0.856 | 0.757 | 0.689 |
+| Logistic regression on StyloMetrix | 0.885 | 0.724 | 0.727 |
+| Random Forest on StyloMetrix | 0.837 | 0.664 | 0.699 |
 
-On unseen Ukrainian books, character n-grams alone are still the strongest;
-StyloMetrix adds a consistent gain only in English (+0.029, Wilcoxon
-p = 0.0002). Neural embeddings are far ahead of StyloMetrix with the same
-classifier (+0.109, p < 0.0001) but 0.029 behind character n-grams
-(p = 0.003); fusing all three is the next step. Details and tests:
-[NOTES.md](NOTES.md) §16–§25 and [ADR 0025](docs/adr/0025-neural-extractor.md),
-which also explains that the encoder may have seen these public-domain books.
+On unseen Ukrainian books, character n-grams and the neural embeddings are
+level (−0.003 for neural, Wilcoxon p = 0.76), and they fail on different
+texts: the neural model is right on 176 of the 326 chunks the n-grams get
+wrong. StyloMetrix is far behind both and adds a consistent gain to the
+n-grams only in English (+0.029, p = 0.0002). Fusing all three is the next
+step. The Ukrainian numbers were recomputed on 2026-12-23, after one text
+turned out to be filed under the wrong author ([NOTES.md](NOTES.md) §27).
+Details and tests: NOTES.md §16–§27 and
+[ADR 0025](docs/adr/0025-neural-extractor.md), which also explains that the
+encoder may have seen these public-domain books.
 
 ![Accuracy by text length, per method](results/baselines/accuracy_by_method.png)
 

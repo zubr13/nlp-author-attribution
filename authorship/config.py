@@ -37,7 +37,7 @@ from authorship import paths
 from authorship.extractors.book_parse import PARSE_SEGMENT_WORDS
 from authorship.extractors.registry import DEFAULT_EXTRACTOR, EXTRACTORS
 from authorship.extractors.stylometrix import PARSE_UNITS
-from authorship.models import BASELINES, FUSIONS, HYBRIDS, METHODS, reads_features
+from authorship.models import BASELINES, FUSIONS, HYBRIDS, METHODS, READABLES, reads_features
 
 # Application Security Requirement: config files are parsed with
 # yaml.safe_load, capped in size, and validated against strict schemas
@@ -56,8 +56,9 @@ DEFAULT_LENGTHS: tuple[int, ...] = _default_lengths()
 
 
 def _registered(name: str) -> str:
-    if name not in BASELINES + FUSIONS + HYBRIDS:
-        raise ValueError(f"unknown method {name!r}; choose from {', '.join(BASELINES + FUSIONS + HYBRIDS)}")
+    known = BASELINES + FUSIONS + HYBRIDS + READABLES
+    if name not in known:
+        raise ValueError(f"unknown method {name!r}; choose from {', '.join(known)}")
     return name
 
 
@@ -177,7 +178,7 @@ class ImportanceConfig(RunConfig):
     @model_validator(mode="after")
     def _explainable(self) -> ImportanceConfig:
         method = METHODS[self.method]
-        if self.method != "random_forest" and not (method.input == "blocks" and reads_features(method)):
+        if self.method != "random_forest" and not (method.group in ("fusion", "hybrid") and reads_features(method)):
             raise ValueError(f"{self.method} is neither the Random Forest nor a fusion that reads StyloMetrix")
         _check_extra_extractors([self.method], self.languages)
         return self

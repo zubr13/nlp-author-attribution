@@ -13,7 +13,7 @@ from authorship import paths
 from authorship.corpus.manifest import corpus_state
 from authorship.extractors.base import ExtractorSpec
 from authorship.extractors.registry import DEFAULT_EXTRACTOR
-from authorship.models import BASELINES, FUSION_BLOCKS, FUSIONS, HYBRIDS, METHODS
+from authorship.models import BASELINES, FUSION_BLOCKS, FUSIONS, HYBRIDS, METHODS, READABLES
 from authorship.plotting import plot_methods
 from authorship.runs import classification, common
 from authorship.seed import seed_everything
@@ -49,5 +49,7 @@ def run(
     if any((out_root / m).is_dir() for m in HYBRIDS):
         neural = {"Логістична регресія (Modern-LiBERTa)": paths.RESULTS_DIR / "neural" / "baselines" / "logreg"}
         plot_methods(blocks | neural | folders(HYBRIDS), out_root / "accuracy_hybrid.png", "uk")
+    if any((out_root / m).is_dir() for m in READABLES):
+        plot_methods(blocks | folders(("hybrid_weighted", *READABLES)), out_root / "accuracy_readable.png", "uk")
     log.info("wrote %s", paths.shown(out_root))
     return 0

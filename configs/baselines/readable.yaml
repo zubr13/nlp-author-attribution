@@ -1,0 +1,5 @@
+# results/baselines/readable*: char SVM + StyloMetrix as a readable base, alone and corrected by Modern-LiBERTa
+script: baselines.py
+only: uk
+mode: both
+methods: [readable, readable_neural, readable_gated]

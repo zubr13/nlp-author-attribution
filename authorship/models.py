@@ -9,8 +9,11 @@ training chunks). On both: ``fusion_mean``, ``fusion_weighted`` and
 ``fusion_stacking``, the late fusion (:mod:`authorship.fusion`) of the char
 SVM (with Platt-scaled probabilities) and the StyloMetrix logistic
 regression. The ``hybrid_*`` methods fuse these with a third block, logistic
-regression on the neural embeddings (Ukrainian only). Hyperparameters are fixed, common defaults; nothing is tuned on
-test data.
+regression on the neural embeddings (Ukrainian only). The ``readable*``
+methods use the same three blocks, but the n-grams and StyloMetrix decide and
+the neural block only corrects them, and every decision is a sum over the
+features (:mod:`authorship.additive`). Hyperparameters are fixed, common
+defaults; nothing is tuned on test data.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import LinearSVC
 
+from authorship.additive import THRESHOLDS, AdditiveFusion
 from authorship.fusion import WEIGHT_STEP, Block, LateFusion
 from authorship.seed import RANDOM_SEED
 
@@ -145,6 +149,8 @@ FUSION_BLOCKS: tuple[Block, ...] = (("char_svm", "text", _char_svm_proba), ("log
 # The hybrid: what the pretrained encoder adds to them. The input of this block is named after its extractor.
 NEURAL_BLOCK: Block = ("neural_logreg", "neural", _logreg)
 HYBRID_BLOCKS: tuple[Block, ...] = (*FUSION_BLOCKS, NEURAL_BLOCK)
+# What a person can read, for the additive fusion: the same two models, with their scores instead of probabilities.
+READABLE_BLOCKS: tuple[Block, ...] = (("char_svm", "text", _char_svm), ("logreg", "features", _logreg))
 
 
 @dataclass(frozen=True)
@@ -154,13 +160,18 @@ class Method:
     input: Literal["features", "text", "blocks"]
     label: str  # in plots
     # which command runs it: experiment.py, baselines.py by default, or baselines.py when asked for
-    group: Literal["main", "baseline", "fusion", "hybrid"] = "baseline"
+    group: Literal["main", "baseline", "fusion", "hybrid", "readable"] = "baseline"
     # extractors it reads besides the one of the run; each is an input of the same name in Blocks
     extractors: tuple[str, ...] = ()
 
 
 def _hybrid(strategy: str, label: str, blocks: tuple[Block, ...] = HYBRID_BLOCKS) -> Method:
     return Method(partial(LateFusion, blocks, strategy), "blocks", label, "hybrid", ("neural",))
+
+
+def _readable(label: str, gated: bool) -> Method:
+    make = partial(AdditiveFusion, READABLE_BLOCKS, NEURAL_BLOCK, gated)
+    return Method(make, "blocks", label, "readable", ("neural",))
 
 
 METHODS: dict[str, Method] = {
@@ -178,12 +189,17 @@ METHODS: dict[str, Method] = {
     # two blocks each: what the third adds to them
     "hybrid_char_neural": _hybrid("weighted", "Гібрид без StyloMetrix", (FUSION_BLOCKS[0], NEURAL_BLOCK)),
     "hybrid_style_neural": _hybrid("weighted", "Гібрид без n-грам", (FUSION_BLOCKS[1], NEURAL_BLOCK)),
+    "readable": Method(partial(AdditiveFusion, READABLE_BLOCKS), "blocks", "Пояснювана основа", "readable"),
+    # the neural model corrects every decision of the base, or only the unsure ones
+    "readable_neural": _readable("Основа + нейронна поправка", gated=False),
+    "readable_gated": _readable("Основа + поправка за потреби", gated=True),
 }
 # Run by baselines.py, next to the Random Forest of experiment.py; the
-# fusion and hybrid methods only when asked for (--methods, configs/baselines/fusion.yaml and hybrid.yaml).
+# other groups only when asked for (--methods, or fusion.yaml, hybrid.yaml and readable.yaml in configs/baselines/).
 BASELINES = tuple(name for name, m in METHODS.items() if m.group == "baseline")
 FUSIONS = tuple(name for name, m in METHODS.items() if m.group == "fusion")
 HYBRIDS = tuple(name for name, m in METHODS.items() if m.group == "hybrid")
+READABLES = tuple(name for name, m in METHODS.items() if m.group == "readable")
 
 
 def reads_features(method: Method) -> bool:
@@ -208,6 +224,18 @@ def model_settings(model) -> dict:
             "inner_folds": model.inner_folds,
             "weight_step": WEIGHT_STEP,
             "blocks": [{"name": name, "input": key} | model_settings(make()) for name, key, make in model.blocks],
+        }
+    if isinstance(model, AdditiveFusion):
+        return {
+            "class": "AdditiveFusion",
+            "inner_folds": model.folds,
+            "gated": model.gated,
+            "thresholds": list(THRESHOLDS),
+            "blocks": [
+                {"name": name, "input": key, "role": "base" if i < len(model.base) else "correction"}
+                | model_settings(make())
+                for i, (name, key, make) in enumerate(model.blocks)
+            ],
         }
     steps = model.steps if isinstance(model, Pipeline) else [(None, model)]
     return {"steps": [{"class": type(m).__name__} | _params(m) for _, m in steps]}

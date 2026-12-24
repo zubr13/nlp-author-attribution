@@ -26,7 +26,7 @@ telemetry is turned off before MLflow is imported, and the UI binds to
 
 ## Consequences
 - The tracker can be replaced without touching results; the model registry
-  (plan step 12) goes through the same adapter.
+  (plan step 15) goes through the same adapter.
 
 ## Measured effect
 `sync` logged the 50 existing records in about 7 s; deleting the database and

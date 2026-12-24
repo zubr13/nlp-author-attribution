@@ -23,7 +23,7 @@ is used. `pip-audit` found High and Critical advisories in ten packages.
 ## Alternatives considered
 - Ranges in `requirements.txt` only: results drift with new releases.
 - Upgrading scikit-learn to fix its advisory: could change the Random Forest
-  results (revisited in plan step 7).
+  results (revisited in plan step 9).
 
 ## Consequences
 - `--no-deps` is required, and `pip check` lists four expected conflicts.

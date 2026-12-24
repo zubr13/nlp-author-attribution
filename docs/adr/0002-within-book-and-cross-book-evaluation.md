@@ -24,7 +24,7 @@ Every experiment runs in two modes on the same chunks:
 - The cross_book estimate has few rounds, so its spread is wide; statistical
   tests (ADR 0009) are needed to read differences.
 - The corpus needs several books per author; for Ukrainian this drives the
-  corpus work (plan step 8).
+  corpus work (plan step 10).
 
 ## Measured effect
 cross_book is consistently harder. Ukrainian mean accuracy over the 19

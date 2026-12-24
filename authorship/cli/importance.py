@@ -13,6 +13,13 @@ want. For every fold or round (``authorship/interpretation.py``):
   (computed on the training rows only), then a model on the top-k features
   for growing k.
 
+``--method`` explains a late fusion of ``baselines.py`` instead (for example
+``hybrid_weighted``, Ukrainian only): the learned weight of every block, and
+the accuracy drop and the share of changed decisions when a whole block, or
+one StyloMetrix group inside its block, is shuffled. Output in
+``results/importance/<mode>/<method>/``: ``block_importance_<lang>.csv``, a
+plot and a record.
+
 Output in ``results/importance/<mode>/``, one set per language:
 ``group_importance_<lang>.csv``, ``feature_importance_<lang>.csv``,
 ``add_features_curve_<lang>.csv``, two plots and a ``run_<lang>.json`` record.
@@ -23,6 +30,7 @@ from __future__ import annotations
 import argparse
 
 from authorship import config, logs, run_record
+from authorship.models import FUSIONS, HYBRIDS
 from authorship.runs import importance
 
 
@@ -35,6 +43,8 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
         choices=["cross_book", "within_book"],
         help="split to evaluate on (default: cross_book, books unseen in training)",
     )
+    p.add_argument("--method", choices=["random_forest", *FUSIONS, *HYBRIDS],
+                   help="the model to explain (default: random_forest)")
     config.add_parse_argument(p)
     config.add_mlflow_argument(p)
     return p

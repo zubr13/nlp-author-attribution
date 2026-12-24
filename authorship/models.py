@@ -8,7 +8,8 @@ linear SVM) and ``delta`` (Burrows' Delta on the most frequent words of the
 training chunks). On both: ``fusion_mean``, ``fusion_weighted`` and
 ``fusion_stacking``, the late fusion (:mod:`authorship.fusion`) of the char
 SVM (with Platt-scaled probabilities) and the StyloMetrix logistic
-regression. Hyperparameters are fixed, common defaults; nothing is tuned on
+regression. The ``hybrid_*`` methods fuse these with a third block, logistic
+regression on the neural embeddings (Ukrainian only). Hyperparameters are fixed, common defaults; nothing is tuned on
 test data.
 """
 
@@ -141,6 +142,9 @@ def _char_svm_proba():
 
 # The two blocks of the fusion methods: does StyloMetrix add anything beyond character n-grams?
 FUSION_BLOCKS: tuple[Block, ...] = (("char_svm", "text", _char_svm_proba), ("logreg", "features", _logreg))
+# The hybrid: what the pretrained encoder adds to them. The input of this block is named after its extractor.
+NEURAL_BLOCK: Block = ("neural_logreg", "neural", _logreg)
+HYBRID_BLOCKS: tuple[Block, ...] = (*FUSION_BLOCKS, NEURAL_BLOCK)
 
 
 @dataclass(frozen=True)
@@ -150,7 +154,13 @@ class Method:
     input: Literal["features", "text", "blocks"]
     label: str  # in plots
     # which command runs it: experiment.py, baselines.py by default, or baselines.py when asked for
-    group: Literal["main", "baseline", "fusion"] = "baseline"
+    group: Literal["main", "baseline", "fusion", "hybrid"] = "baseline"
+    # extractors it reads besides the one of the run; each is an input of the same name in Blocks
+    extractors: tuple[str, ...] = ()
+
+
+def _hybrid(strategy: str, label: str, blocks: tuple[Block, ...] = HYBRID_BLOCKS) -> Method:
+    return Method(partial(LateFusion, blocks, strategy), "blocks", label, "hybrid", ("neural",))
 
 
 METHODS: dict[str, Method] = {
@@ -162,11 +172,25 @@ METHODS: dict[str, Method] = {
     "fusion_mean": Method(partial(LateFusion, FUSION_BLOCKS, "mean"), "blocks", "Злиття: середнє", "fusion"),
     "fusion_weighted": Method(partial(LateFusion, FUSION_BLOCKS, "weighted"), "blocks", "Злиття: зважене середнє", "fusion"),
     "fusion_stacking": Method(partial(LateFusion, FUSION_BLOCKS, "stacking"), "blocks", "Злиття: стекінг", "fusion"),
+    "hybrid_mean": _hybrid("mean", "Гібрид: середнє"),
+    "hybrid_weighted": _hybrid("weighted", "Гібрид: зважене середнє"),
+    "hybrid_stacking": _hybrid("stacking", "Гібрид: стекінг"),
+    # two blocks each: what the third adds to them
+    "hybrid_char_neural": _hybrid("weighted", "Гібрид без StyloMetrix", (FUSION_BLOCKS[0], NEURAL_BLOCK)),
+    "hybrid_style_neural": _hybrid("weighted", "Гібрид без n-грам", (FUSION_BLOCKS[1], NEURAL_BLOCK)),
 }
 # Run by baselines.py, next to the Random Forest of experiment.py; the
-# fusion methods only when asked for (--methods, configs/baselines/fusion.yaml).
+# fusion and hybrid methods only when asked for (--methods, configs/baselines/fusion.yaml and hybrid.yaml).
 BASELINES = tuple(name for name, m in METHODS.items() if m.group == "baseline")
 FUSIONS = tuple(name for name, m in METHODS.items() if m.group == "fusion")
+HYBRIDS = tuple(name for name, m in METHODS.items() if m.group == "hybrid")
+
+
+def reads_features(method: Method) -> bool:
+    """Whether the vectors of the run's extractor (``--extractor``) reach the method's model."""
+    if method.input == "blocks":
+        return any(key == "features" for _, key, _ in method.make().blocks)
+    return method.input == "features"
 
 
 def classifier_settings() -> dict:

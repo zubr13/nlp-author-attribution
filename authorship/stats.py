@@ -6,6 +6,8 @@
   McNemar tests (Holm-corrected over lengths), Wilcoxon over lengths.
 - Three or more settings: Friedman test over (language, length, fold/round)
   blocks, Nemenyi post-hoc test and critical difference (Demsar, 2006).
+- A hybrid against the methods it combines, pooled over groups of lengths:
+  the dissertation's success criterion, and the oracle of those methods.
 
 Bootstrap: whole books are resampled within each author (``unit="book"``),
 because chunks of one book are not independent; ``unit="chunk"`` resamples
@@ -25,6 +27,8 @@ from authorship.seed import stable_seed
 GROUP = ["mode", "language", "length"]
 KEYS = [*GROUP, "split", "text_sha256", "book", "author"]
 REQUIRED = {"mode", "language", "length", "fold", "round", "text_sha256", "book", "author", "predicted"}
+# (first, last) length of the groups in the dissertation's success criterion
+LENGTH_GROUPS = ((100, 450), (500, 900), (1000, 1250), (1500, 3000))
 N_BOOT = 2000
 ALPHA = 0.05
 
@@ -353,3 +357,48 @@ def friedman_nemenyi(scores: np.ndarray, labels: list[str]) -> tuple[dict, pd.Da
                 "significant": bool(diff > q_alpha * se),
             })
     return test, pd.DataFrame(pairs)
+
+
+# ---------------------------------------------------------------------------
+# groups
+# ---------------------------------------------------------------------------
+
+
+def length_groups(joined: pd.DataFrame, streams: list[str], hybrid: str, unit: str, n_boot: int) -> pd.DataFrame:
+    """The ``hybrid`` against each of ``streams`` in every group of :data:`LENGTH_GROUPS`.
+
+    One row per mode, language, group and stream: both macro-F1 scores over
+    the pooled test chunks of the group, their difference with a paired
+    bootstrap interval, and ``oracle_accuracy``, the share of chunks that at
+    least one stream gets right (the most any choice between them can reach).
+    """
+    rows = []
+    for (mode, lang), part in joined.groupby(["mode", "language"], sort=True):
+        for first, last in LENGTH_GROUPS:
+            g = part[part["length"].between(first, last)]
+            if g.empty:
+                continue
+            name = f"{first}-{last}"
+            boot = bootstrap_group(g, [f"pred_{s}" for s in (*streams, hybrid)], unit, n_boot, (mode, lang, name))
+            right = np.column_stack([g[f"pred_{s}"] == g["author"] for s in streams])
+            h = boot[f"pred_{hybrid}"]
+            for s in streams:
+                b = boot[f"pred_{s}"]
+                lo, hi = _ci(h[3] - b[3])
+                rows.append({
+                    "mode": mode, "language": lang, "lengths": name, "n_test": len(g),
+                    "stream": s, "hybrid": hybrid,
+                    "accuracy_stream": b[0], "accuracy_hybrid": h[0], "oracle_accuracy": float(right.any(axis=1).mean()),
+                    "macro_f1_stream": b[1], "macro_f1_hybrid": h[1],
+                    "macro_f1_diff": h[1] - b[1], "macro_f1_diff_lo": lo, "macro_f1_diff_hi": hi,
+                })
+    return pd.DataFrame(rows)
+
+
+def success(groups: pd.DataFrame) -> dict[str, bool]:
+    """The criterion per ``mode/language``: macro-F1 at least the best stream's in every group, higher in one."""
+    out = {}
+    for (mode, lang), g in groups.groupby(["mode", "language"]):
+        margin = g.groupby("lengths")["macro_f1_diff"].min()
+        out[f"{mode}/{lang}"] = bool((margin >= 0).all() and (margin > 0).any())
+    return out

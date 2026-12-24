@@ -36,7 +36,7 @@ from authorship import paths
 from authorship.extractors.book_parse import PARSE_SEGMENT_WORDS
 from authorship.extractors.registry import DEFAULT_EXTRACTOR, EXTRACTORS
 from authorship.extractors.stylometrix import PARSE_UNITS
-from authorship.models import BASELINES, FUSIONS, METHODS
+from authorship.models import BASELINES, FUSIONS, HYBRIDS, METHODS, reads_features
 
 # Application Security Requirement: config files are parsed with
 # yaml.safe_load, capped in size, and validated against strict schemas
@@ -55,8 +55,8 @@ DEFAULT_LENGTHS: tuple[int, ...] = _default_lengths()
 
 
 def _registered(name: str) -> str:
-    if name not in BASELINES + FUSIONS:
-        raise ValueError(f"unknown method {name!r}; choose from {', '.join(BASELINES + FUSIONS)}")
+    if name not in BASELINES + FUSIONS + HYBRIDS:
+        raise ValueError(f"unknown method {name!r}; choose from {', '.join(BASELINES + FUSIONS + HYBRIDS)}")
     return name
 
 
@@ -152,11 +152,18 @@ class BaselinesConfig(ClassificationConfig):
 
     @model_validator(mode="after")
     def _features_need_a_reader(self) -> BaselinesConfig:
-        text_only = [m for m in self.methods if METHODS[m].input == "text"]
-        if (self.features or self.exclude_features) and text_only:
-            raise ValueError(f"a feature selection does not change {', '.join(text_only)}; name the methods to run")
-        if self.extractor != DEFAULT_EXTRACTOR and text_only:
-            raise ValueError(f"the extractor does not change {', '.join(text_only)}; name the methods to run")
+        unread = [m for m in self.methods if not reads_features(METHODS[m])]
+        if (self.features or self.exclude_features) and unread:
+            raise ValueError(f"a feature selection does not change {', '.join(unread)}; name the methods to run")
+        if self.extractor != DEFAULT_EXTRACTOR and unread:
+            raise ValueError(f"the extractor does not change {', '.join(unread)}; name the methods to run")
+        return self
+
+    @model_validator(mode="after")
+    def _extra_extractors(self) -> BaselinesConfig:
+        if repeated := [m for m in self.methods if self.extractor in METHODS[m].extractors]:
+            raise ValueError(f"{', '.join(repeated)} already reads the {self.extractor} vectors; leave extractor out")
+        _check_extra_extractors(self.methods, self.languages)
         return self
 
 
@@ -164,6 +171,22 @@ class ImportanceConfig(RunConfig):
     script_name = "feature_importance.py"
 
     mode: Mode = "cross_book"
+    method: Literal["random_forest"] | Method = "random_forest"
+
+    @model_validator(mode="after")
+    def _explainable(self) -> ImportanceConfig:
+        method = METHODS[self.method]
+        if self.method != "random_forest" and not (method.input == "blocks" and reads_features(method)):
+            raise ValueError(f"{self.method} is neither the Random Forest nor a fusion that reads StyloMetrix")
+        _check_extra_extractors([self.method], self.languages)
+        return self
+
+
+def _check_extra_extractors(methods: list[str], languages: list[str]) -> None:
+    for method, name in ((m, e) for m in methods for e in METHODS[m].extractors):
+        known = EXTRACTORS[name].languages
+        if any(lang not in known for lang in languages):
+            raise ValueError(f"{method} reads the {name} vectors; use only: {known[0]}")
 
 
 def _errors(exc: ValidationError) -> str:

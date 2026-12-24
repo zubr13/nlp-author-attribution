@@ -86,3 +86,28 @@ def test_join_predictions_requires_the_same_test_chunks():
     assert joined[["pred_a", "pred_b"]].values.tolist() == [["x", "x"], ["x", "y"]]
     with pytest.raises(SystemExit, match="test chunks differ"):
         stats.join_predictions({"a": base, "b": base.assign(text_sha256=["h1", "h3"])})
+
+
+def test_length_groups_and_the_success_criterion():
+    """The hybrid is stream b, better than a on the short lengths and equal to it on the long ones."""
+    g = pd.concat([_predictions(seed=length).assign(mode="cross_book", language="uk", length=length)
+                   for length in (100, 450, 1500)], ignore_index=True)
+    long = g["length"] == 1500
+    g["pred_h"] = g["pred_b"].where(~long, g["pred_a"])
+    g["pred_b"] = g["pred_h"]
+    g.loc[~long, "pred_a"] = "x"
+    groups = stats.length_groups(g, ["a", "b"], "h", "book", 100).set_index(["lengths", "stream"])
+    assert groups.index.tolist() == [("100-450", "a"), ("100-450", "b"), ("1500-3000", "a"), ("1500-3000", "b")]
+    short = g[~long]
+    row = groups.loc[("100-450", "a")]
+    assert row["n_test"] == len(short)
+    assert row["macro_f1_hybrid"] == pytest.approx(
+        f1_score(short["author"], short["pred_h"], labels=["x", "y", "z"], average="macro"))
+    either = (short["pred_a"] == short["author"]) | (short["pred_b"] == short["author"])
+    assert row["oracle_accuracy"] == pytest.approx(either.mean())
+    assert row["macro_f1_diff_lo"] <= row["macro_f1_diff"] <= row["macro_f1_diff_hi"]
+
+    groups = groups.reset_index()
+    assert stats.success(groups) == {"cross_book/uk": False}  # never above stream b
+    assert stats.success(groups[groups["stream"] == "a"]) == {"cross_book/uk": True}
+    assert stats.success(groups[groups["stream"] == "a"].assign(macro_f1_diff=[0.1, -0.01])) == {"cross_book/uk": False}

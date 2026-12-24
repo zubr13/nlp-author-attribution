@@ -1,0 +1,5 @@
+# results/importance/cross_book/hybrid_weighted/: what the three-block hybrid decides on, on unseen books
+script: feature_importance.py
+only: uk
+mode: cross_book
+method: hybrid_weighted

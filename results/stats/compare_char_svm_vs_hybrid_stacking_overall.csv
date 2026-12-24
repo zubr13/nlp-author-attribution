@@ -1,0 +1,3 @@
+mode,language,metric,a,b,n_lengths,mean_diff_b_minus_a,n_b_higher,n_b_lower,wilcoxon_p
+cross_book,uk,accuracy,char_svm,hybrid_stacking,19,0.027311247389029243,15,2,0.0007752697776041399
+cross_book,uk,macro_f1,char_svm,hybrid_stacking,19,0.030163669128777198,15,4,0.002838134765625

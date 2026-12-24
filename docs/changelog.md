@@ -4,6 +4,47 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 11.
 
+## 4 Hybrid fusion (2026-12-23)
+
+**Targets:** modifiability (M2), performance vs. accuracy, transparency.
+ADR 0026.
+
+- Five methods with the neural block: three strategies over all three blocks,
+  and two that leave StyloMetrix or the n-grams out
+  (`configs/baselines/hybrid.yaml`, `results/baselines/hybrid_*`).
+- A method can read the vectors of more than one extractor
+  (`Method.extractors`); the run record lists them.
+- `authorship importance --method hybrid_weighted`: the weight of each block
+  and the decisions that change without it.
+- `authorship stats groups`: the dissertation's success criterion, per group
+  of lengths.
+- 7 new tests; one is slow and reproduces the committed hybrid results from
+  the two caches.
+
+| Unseen Ukrainian books, mean over 19 lengths | Accuracy | Macro-F1 |
+|---|---:|---:|
+| Char SVM (best before) | 0.877 | 0.821 |
+| Neural, logistic regression | 0.872 | 0.824 |
+| Hybrid, weighted | 0.897 | 0.854 |
+| Hybrid without StyloMetrix | 0.897 | 0.851 |
+
+The hybrid beats the char SVM (+0.021, p = 0.012). Not reached: the
+success criterion (macro-F1 below the best block by 0.014 at 500–900 words
+and by 0.004 at 1500–3000), and any gain from StyloMetrix.
+
+**Footprint** (`se-quality 6335494..`):
+
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| code | 15 | +390 | −43 |
+| tests | 6 | +140 | −11 |
+| config | 2 | +10 | −0 |
+
+46 modules before and after, 0 layer violations, 132 test functions (was 125).
+
+**M2** (a new fusion block): no change in the fusion strategies, splits or
+statistics. A block from a second extractor did need a pipeline change, once.
+
 ## Corpus correction: «Коні не винні» (2026-12-23)
 
 **Targets:** validity of the Ukrainian results. NOTES §27, ADR 0004.

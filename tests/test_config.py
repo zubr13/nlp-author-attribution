@@ -11,7 +11,7 @@ from authorship.cli import baselines, experiment
 from authorship.cli import importance as feature_importance
 from authorship import config, paths
 from authorship.extractors.stylometrix import PARSE_UNITS
-from authorship.models import BASELINES, FUSIONS
+from authorship.models import BASELINES, FUSIONS, HYBRIDS
 
 SCRIPTS: dict[str, tuple[type[config.RunConfig], Callable[[], argparse.ArgumentParser]]] = {
     "experiment.py": (config.ExperimentConfig, experiment.build_parser),
@@ -31,6 +31,8 @@ RECORDS = {
     "baselines/raw.yaml": "baselines/char_svm/run_cross_book.json",
     "baselines/normalized.yaml": "normalized/baselines/char_svm/run_cross_book.json",
     "baselines/fusion.yaml": "baselines/fusion_mean/run_cross_book.json",
+    "baselines/hybrid.yaml": "baselines/hybrid_weighted/run_cross_book.json",
+    "feature_importance/hybrid.yaml": "importance/cross_book/hybrid_weighted/run_uk.json",
     "feature_importance/cross_book.yaml": "importance/cross_book/run_uk.json",
 }
 
@@ -121,11 +123,27 @@ def test_invalid_configs(tmp_path, text, message):
         ("methods: [logreg]\nfeatures: [Lexical]\n", "need tag"),
         ("methods: [logreg, char_svm]\nfeatures: [Lexical]\ntag: x\n", "does not change char_svm"),
         ("methods: [logreg, delta]\nextractor: neural\nonly: uk\n", "extractor does not change delta"),
+        ("methods: [hybrid_mean]\n", "hybrid_mean reads the neural vectors; use only: uk"),
+        ("methods: [hybrid_mean]\nextractor: neural\nonly: uk\n", "hybrid_mean already reads the neural vectors"),
+        ("methods: [hybrid_char_neural]\nonly: uk\nfeatures: [Lexical]\ntag: x\n", "does not change hybrid_char_neural"),
     ],
 )
 def test_invalid_baselines_configs(tmp_path, text, message):
     with pytest.raises(ValueError, match=message):
         config.load_config(write(tmp_path, "script: baselines.py\n" + text), config.BaselinesConfig)
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("method: char_svm\n", "char_svm is neither the Random Forest nor a fusion"),
+        ("method: hybrid_char_neural\nonly: uk\n", "nor a fusion that reads StyloMetrix"),
+        ("method: hybrid_weighted\n", "use only: uk"),
+    ],
+)
+def test_invalid_importance_configs(tmp_path, text, message):
+    with pytest.raises(ValueError, match=message):
+        config.load_config(write(tmp_path, "script: feature_importance.py\n" + text), config.ImportanceConfig)
 
 
 def test_config_size_limit(tmp_path):
@@ -151,7 +169,7 @@ def test_bad_config_path_is_a_usage_error(tmp_path, capsys):
 
 
 def test_schema_choices_match_the_code():
-    values, _ = parse("baselines.py", ["--methods", *BASELINES, *FUSIONS])
-    assert values["methods"] == [*BASELINES, *FUSIONS]
+    values, _ = parse("baselines.py", ["--methods", *BASELINES, *FUSIONS, *HYBRIDS, "--only", "uk"])
+    assert values["methods"] == [*BASELINES, *FUSIONS, *HYBRIDS]
     parse_field = config.RunConfig.model_fields["parse"].annotation
     assert typing.get_args(parse_field) == PARSE_UNITS

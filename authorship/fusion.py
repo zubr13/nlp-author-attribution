@@ -172,9 +172,12 @@ class LateFusion(ClassifierMixin, BaseEstimator):
         self.models_ = self._fit_blocks(X, y)
         return self
 
+    def block_proba(self, i: int, x: np.ndarray) -> np.ndarray:
+        """Probabilities of block ``i``'s model for its input ``x``, in the columns of ``classes_``."""
+        return self._proba(self.models_[i], x)
+
     def predict_proba(self, X: Blocks) -> np.ndarray:
-        probas = [self._proba(m, X.inputs[name]) for m, (_, name, _) in zip(self.models_, self.blocks, strict=True)]
-        return self.strategy_.combine(probas)
+        return self.strategy_.combine([self.block_proba(i, X.inputs[key]) for i, (_, key, _) in enumerate(self.blocks)])
 
     def predict(self, X: Blocks) -> np.ndarray:
         return self.classes_[self.predict_proba(X).argmax(axis=1)]

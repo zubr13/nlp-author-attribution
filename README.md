@@ -29,7 +29,8 @@ Mean accuracy over the 19 lengths, 5 authors per language:
 
 | Method | UK within_book | UK cross_book | EN cross_book (comparison) |
 | ------ | -------------: | ------------: | -------------------------: |
-| Char 2–4-grams + linear SVM | 0.977 | **0.877** | 0.839 |
+| Hybrid, weighted (char SVM + StyloMetrix + Modern-LiBERTa) | 0.977 | **0.897** | |
+| Char 2–4-grams + linear SVM | 0.977 | 0.877 | 0.839 |
 | Logistic regression on Modern-LiBERTa embeddings | 0.967 | 0.872 | |
 | Late fusion, weighted (char SVM + StyloMetrix) | **0.984** | 0.863 | **0.868** |
 | Burrows' Delta | 0.856 | 0.757 | 0.689 |
@@ -40,12 +41,13 @@ On unseen Ukrainian books, character n-grams and the neural embeddings are
 level (−0.003 for neural, Wilcoxon p = 0.76), and they fail on different
 texts: the neural model is right on 176 of the 326 chunks the n-grams get
 wrong. StyloMetrix is far behind both and adds a consistent gain to the
-n-grams only in English (+0.029, p = 0.0002). Fusing all three is the next
-step. The Ukrainian numbers were recomputed on 2026-12-23, after one text
+n-grams only in English (+0.029, p = 0.0002). The hybrid of all three beats the
+n-grams alone (+0.021, p = 0.012), but StyloMetrix is not the reason: without
+it the accuracy is the same. The Ukrainian numbers were recomputed on 2026-12-23, after one text
 turned out to be filed under the wrong author ([NOTES.md](NOTES.md) §27).
-Details and tests: NOTES.md §16–§27 and
-[ADR 0025](docs/adr/0025-neural-extractor.md), which also explains that the
-encoder may have seen these public-domain books.
+Details and tests: NOTES.md §16–§27, [ADR 0026](docs/adr/0026-three-block-hybrid.md)
+for the hybrid, and [ADR 0025](docs/adr/0025-neural-extractor.md), which also
+explains that the encoder may have seen these public-domain books.
 
 ![Accuracy by text length, per method](results/baselines/accuracy_by_method.png)
 
@@ -289,7 +291,9 @@ experiment:
 | `experiment/uk_no_pos.yaml`, `experiment/uk_only_<group>.yaml` | `results/feature_sets/<tag>/` |
 | `baselines/raw.yaml`, `baselines/normalized.yaml` | `results/baselines/`, `results/normalized/baselines/` |
 | `baselines/fusion.yaml` | `results/baselines/fusion_{mean,weighted,stacking}/` |
+| `baselines/hybrid.yaml` | `results/baselines/hybrid_*/` |
 | `feature_importance/cross_book.yaml` | `results/importance/cross_book/` |
+| `feature_importance/hybrid.yaml` | `results/importance/cross_book/hybrid_weighted/` |
 
 ```yaml
 # configs/experiment/uk_no_pos.yaml
@@ -649,8 +653,8 @@ only, built like the outer split: in cross_book each inner fold holds out
 whole books of every author (chunk folds if an author has one training book,
 with a warning), in within_book the folds are stratified by author. The
 strategy is a class in `fusion.STRATEGIES` and a block is a `(name, input,
-model)` entry in `models.FUSION_BLOCKS`, so a new block (e.g. neural
-embeddings) or strategy needs no change elsewhere.
+model)` entry in `models.FUSION_BLOCKS` or `models.HYBRID_BLOCKS`, so a new
+block or strategy needs no change elsewhere.
 `results/baselines/accuracy_fusion.png` plots each block alone next to the
 fusions; test them with `stats.py compare`:
 
@@ -658,6 +662,40 @@ fusions; test them with `stats.py compare`:
 authorship stats compare results/baselines/char_svm/predictions_cross_book.csv \
     results/baselines/fusion_weighted/predictions_cross_book.csv
 ```
+
+### Hybrid
+
+The hybrid methods add a third block to these two: logistic regression on the
+Modern-LiBERTa embeddings (Ukrainian only, ADR 0026). They read the
+StyloMetrix and the neural cache.
+
+| Method                | Blocks                                       | Strategy |
+| --------------------- | -------------------------------------------- | -------- |
+| `hybrid_weighted`     | char SVM, StyloMetrix, Modern-LiBERTa        | weighted |
+| `hybrid_mean`         | char SVM, StyloMetrix, Modern-LiBERTa        | mean     |
+| `hybrid_stacking`     | char SVM, StyloMetrix, Modern-LiBERTa        | stacking |
+| `hybrid_char_neural`  | char SVM, Modern-LiBERTa                     | weighted |
+| `hybrid_style_neural` | StyloMetrix, Modern-LiBERTa                  | weighted |
+
+```bash
+authorship baselines --config configs/baselines/hybrid.yaml            # about 1 hour on 4 CPUs
+authorship importance --config configs/feature_importance/hybrid.yaml  # what the hybrid decides on, about 4 min
+authorship stats groups results/baselines/{char_svm,logreg}/predictions_cross_book.csv \
+    results/neural/baselines/logreg/predictions_cross_book.csv \
+    results/baselines/hybrid_weighted/predictions_cross_book.csv \
+    --labels char_svm stylometrix neural hybrid_weighted --name hybrid_weighted
+```
+
+`stats groups` pools the test chunks over four groups of lengths and tells
+whether the hybrid meets the dissertation's criterion: macro-F1 not below its
+best single block in any group, and higher in at least one.
+
+**Result** (unseen Ukrainian books, mean over 19 lengths): `hybrid_weighted`
+reaches 0.897, the char SVM 0.877 (+0.021, Wilcoxon p = 0.012); macro-F1 0.854
+against 0.821. The gain comes from short texts and from the neural block:
+without StyloMetrix the accuracy is the same. The criterion is not met yet, because the
+hybrid is slightly below the best block at 500–900 and 1500–3000 words.
+`results/baselines/accuracy_hybrid.png` plots the variants.
 
 ## Text normalization
 

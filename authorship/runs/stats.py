@@ -1,4 +1,4 @@
-"""The ``summary``, ``compare`` and ``friedman`` commands of ``stats.py``, writing to ``results/stats/``."""
+"""The ``summary``, ``compare``, ``friedman`` and ``groups`` commands of ``stats.py``, writing to ``results/stats/``."""
 
 from __future__ import annotations
 
@@ -20,8 +20,10 @@ from authorship.stats import (
     compare_languages,
     friedman_nemenyi,
     join_predictions,
+    length_groups,
     load_predictions,
     plateau_length,
+    success,
     summarize,
 )
 
@@ -140,7 +142,23 @@ def cmd_friedman(args: argparse.Namespace, record: dict) -> None:
                   [f"{stem}_blocks.csv", f"{stem}_nemenyi.csv", f"{stem}_cd.png"], args, {"test": test})
 
 
-COMMANDS = {"summary": cmd_summary, "compare": cmd_compare, "friedman": cmd_friedman}
+def cmd_groups(args: argparse.Namespace, record: dict) -> None:
+    if len(args.files) < 2:
+        raise SystemExit("groups needs at least one stream and the hybrid")
+    labels = resolve_labels(args.files, args.labels)
+    *streams, hybrid = labels
+    joined = join_predictions({lab: load_predictions(p) for lab, p in zip(labels, args.files, strict=True)})
+    groups = length_groups(joined, streams, hybrid, args.unit, args.n_boot)
+    met = success(groups)
+    stem = f"groups_{args.name}"
+    groups.to_csv(paths.STATS_DIR / f"{stem}.csv", index=False)
+    log.info("%s against each stream, by group of lengths:\n%s", hybrid,
+             groups.drop(columns=["hybrid"]).round(3).to_string(index=False))
+    log.info("macro-F1 not below the best stream in any group, higher in at least one: %s", met)
+    _write_record(record, stem, args.files, labels, [f"{stem}.csv"], args, {"success": met})
+
+
+COMMANDS = {"summary": cmd_summary, "compare": cmd_compare, "friedman": cmd_friedman, "groups": cmd_groups}
 
 
 def run(args: argparse.Namespace, record: dict) -> int:

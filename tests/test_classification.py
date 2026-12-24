@@ -11,9 +11,11 @@ from synthetic import MARKERS, TINY_CORPUS, fake_spec, marker_features, write_co
 
 from authorship import cache, paths
 from authorship.corpus import Corpus
+from authorship.extractors import registry
+from authorship.extractors.neural import NeuralExtractor
 from authorship.models import METHODS, Method
 from authorship.preprocessing.chunks import build_samples, text_key
-from authorship.runs import baselines, classification, common, experiment
+from authorship.runs import baselines, classification, common, experiment, importance
 
 CODES = [f"F_{m}" for m in MARKERS]
 SPEC = fake_spec("en", {code: "GROUP_A" if i < 4 else "GROUP_B" for i, code in enumerate(CODES)})
@@ -41,7 +43,7 @@ def project(tmp_path, results_dirs, monkeypatch):
 def options(**values) -> argparse.Namespace:
     return argparse.Namespace(**{
         "mode": "both", "lengths": [100], "normalize": False, "tag": None, "extractor": "stylometrix", "features": [], "exclude_features": [],
-        "mlflow": False, "workers": 1, "device": "cpu", "methods": ["logreg", "char_svm", "fusion_mean"],
+        "mlflow": False, "workers": 1, "parse": "book", "device": "cpu", "methods": ["logreg", "char_svm", "fusion_mean"],
     } | values)
 
 
@@ -96,6 +98,64 @@ def test_a_new_method_is_one_registry_entry(project, monkeypatch):
     monkeypatch.setitem(METHODS, "nearest", Method(METHODS["logreg"].make, "features", "Nearest"))
     baselines.run(options(methods=["nearest"]), [SPEC], {"en": None}, {})
     assert record(project / "baselines" / "nearest")["method"] == "nearest"
+
+
+@pytest.fixture
+def neural(project, monkeypatch):
+    """A second extractor's cache of the same chunks, its rows in another order: each vector names its chunk."""
+    spec = fake_spec("en", {"N0": "neural", "N1": "neural"}, {"unit": "none"})
+    monkeypatch.setitem(registry.EXTRACTORS, "neural", registry.Entry(lambda *a: spec, NeuralExtractor, ("en",)))
+    samples = build_samples(paths.ROOT / "corpus", set(TINY_CORPUS), 100)[::-1]
+    vectors = pd.DataFrame({"N0": [float(int(text_key(s.text)[:6], 16)) for s in samples], "N1": 0.0})
+    vectors.index = pd.Index([text_key(s.text) for s in samples], name="text_sha256")
+    cache.save_vector_store(spec, vectors)
+    return spec
+
+
+def test_a_hybrid_reads_the_vectors_of_both_extractors(project, neural, monkeypatch):
+    evaluate = classification.evaluate
+
+    def spy(df, split, make_model, inputs):
+        hashes = [int(c["text_sha256"][:6], 16) for c in split["chunks"]]
+        assert inputs.inputs["features"].shape[1] == len(CODES) and inputs.inputs["neural"][:, 0].tolist() == hashes
+        return evaluate(df, split, make_model, inputs)
+
+    monkeypatch.setattr(classification, "evaluate", spy)
+    baselines.run(options(mode="cross_book", methods=["hybrid_mean"]), [SPEC], {"en": None}, {})
+    written = record(project / "baselines" / "hybrid_mean")
+    assert written["extractors"]["en"]["version_id"] == SPEC.version_id
+    assert written["extra_extractors"]["neural"]["en"]["version_id"] == neural.version_id
+    assert [b["input"] for b in written["settings"]["model"]["blocks"]] == ["text", "features", "neural"]
+
+
+def test_nan_vectors_of_a_second_extractor_are_an_error(project, neural):
+    store = cache.load_vector_store(neural)
+    store.iloc[0, 1] = float("nan")
+    cache.save_vector_store(neural, store)
+    with pytest.raises(ValueError, match="NaN vectors"):
+        baselines.run(options(mode="cross_book", methods=["hybrid_mean"]), [SPEC], {"en": None}, {})
+
+
+def test_importance_of_a_hybrid_covers_every_block_and_group(project, neural, monkeypatch):
+    monkeypatch.setattr(paths, "IMPORTANCE_DIR", project / "importance")
+    monkeypatch.setattr(importance, "corpus_state", lambda: {"corpus_version": "v-test"})
+    monkeypatch.setattr(importance, "stylometrix_spec", lambda *a: SPEC)
+    monkeypatch.setitem(importance.CORPORA, "en", classification.CORPORA["en"])
+    args = options(mode="cross_book", only="en", method="hybrid_weighted")
+    assert importance.run(args, {}) == 0
+    folder = project / "importance" / "cross_book" / "hybrid_weighted"
+    table = pd.read_csv(folder / "block_importance_en.csv")
+    first = table[table["round"] == table["round"].min()]
+    assert first["block"].tolist() == ["char_svm", "logreg", "logreg", "logreg", "neural_logreg"]
+    assert first["group"].fillna("").tolist() == ["", "", "GROUP_A", "GROUP_B", ""]
+    assert first["weight"].sum() == pytest.approx(1.0)
+    ignored = table[table["weight"] == 0]
+    assert (ignored["changed"] == 0).all() and table["changed"].between(0, 1).all()
+
+    baselines.run(options(mode="cross_book", methods=["hybrid_weighted"]), [SPEC], {"en": None}, {})
+    scores = pd.read_csv(project / "baselines" / "hybrid_weighted" / "all_results_cross_book.csv")
+    assert table.groupby("round")["full_accuracy"].first().tolist() == scores["accuracy"].tolist()
+    assert json.loads((folder / "run_en.json").read_text())["extra_extractors"]["neural"]["en"]["version_id"] == neural.version_id
 
 
 def test_a_length_without_samples_is_skipped(project, monkeypatch):

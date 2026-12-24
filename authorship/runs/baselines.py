@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import argparse
 import logging
+from pathlib import Path
 
 from authorship import paths
 from authorship.corpus.manifest import corpus_state
 from authorship.extractors.base import ExtractorSpec
 from authorship.extractors.registry import DEFAULT_EXTRACTOR
-from authorship.models import FUSION_BLOCKS, FUSIONS
+from authorship.models import BASELINES, FUSION_BLOCKS, FUSIONS, HYBRIDS, METHODS
 from authorship.plotting import plot_methods
 from authorship.runs import classification, common
 from authorship.seed import seed_everything
@@ -38,9 +39,15 @@ def run(
 
     if args.extractor != DEFAULT_EXTRACTOR:  # the figures' labels name StyloMetrix
         return 0
-    plot_methods(rf_dir, out_root, out_root / "accuracy_by_method.png")
+    def folders(methods: tuple[str, ...]) -> dict[str, Path]:
+        return {METHODS[m].label: out_root / m for m in methods}
+
+    blocks = folders(tuple(name for name, _, _ in FUSION_BLOCKS))
+    plot_methods({METHODS["random_forest"].label: rf_dir} | folders(BASELINES), out_root / "accuracy_by_method.png")
     if any((out_root / m).is_dir() for m in FUSIONS):
-        blocks = tuple(name for name, _, _ in FUSION_BLOCKS)
-        plot_methods(None, out_root, out_root / "accuracy_fusion.png", blocks + FUSIONS)
+        plot_methods(blocks | folders(FUSIONS), out_root / "accuracy_fusion.png")
+    if any((out_root / m).is_dir() for m in HYBRIDS):
+        neural = {"Логістична регресія (Modern-LiBERTa)": paths.RESULTS_DIR / "neural" / "baselines" / "logreg"}
+        plot_methods(blocks | neural | folders(HYBRIDS), out_root / "accuracy_hybrid.png", "uk")
     log.info("wrote %s", paths.shown(out_root))
     return 0

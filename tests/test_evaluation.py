@@ -12,7 +12,7 @@ from authorship import splits
 from sklearn.linear_model import LogisticRegression
 
 from authorship.evaluation import evaluate, model_inputs, nan_report
-from authorship.models import BASELINES, FUSIONS, METHODS, BurrowsDelta
+from authorship.models import BASELINES, FUSIONS, HYBRIDS, METHODS, BurrowsDelta
 from authorship.preprocessing.chunks import build_samples, text_key
 from authorship.splits import load_or_build_split
 
@@ -131,14 +131,16 @@ def test_every_method_runs_on_a_saved_split(samples, name):
     split = load_or_build_split("cross_book", "en", 100, samples, corpus, CORPUS_VERSION)
     texts = np.array([s.text for s in samples], dtype=object)
     df = _separable(samples)
-    scores, preds = evaluate(df, split, method.make, model_inputs(method.input, df, texts))
+    extra = {name: df[["F0"]].to_numpy() for name in method.extractors}
+    scores, preds = evaluate(df, split, method.make, model_inputs(method.input, df, texts, extra))
     assert len(preds) == sum(s["n_test"] for s in scores) == sum(c["test_round"] is not None for c in split["chunks"])
     assert all(s["accuracy"] > 0.5 for s in scores)
 
 
-def test_baselines_and_fusions_are_the_registry_without_the_random_forest():
-    assert set(BASELINES) | set(FUSIONS) == set(METHODS) - {"random_forest"}
-    assert {METHODS[m].input for m in FUSIONS} == {"blocks"}
+def test_the_method_groups_are_the_registry_without_the_random_forest():
+    assert {*BASELINES, *FUSIONS, *HYBRIDS} == set(METHODS) - {"random_forest"}
+    assert {METHODS[m].input for m in FUSIONS + HYBRIDS} == {"blocks"}
+    assert [m for m in METHODS if METHODS[m].extractors] == list(HYBRIDS)
 
 
 @pytest.mark.parametrize("mode", ["within_book", "cross_book"])

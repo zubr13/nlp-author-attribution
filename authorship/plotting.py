@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from authorship.models import BASELINES, METHODS  # noqa: E402
+from authorship.models import METHODS  # noqa: E402
 
 LANG_LABEL = {"en": "Англійська", "uk": "Українська"}
 LANG_COLOR = {"en": "#1f77b4", "uk": "#d62728"}
@@ -32,6 +32,9 @@ LINE_STYLE: dict[tuple[str, str], str | tuple] = {
     ("uk", "cross_book"): (0, (2, 2, 1, 2)),
 }
 METRIC_LABEL = {"accuracy": "точність", "macro_f1": "macro-F1"}
+BLOCK_LABEL = {
+    "char_svm": "Символьні n-грами", "logreg": "StyloMetrix", "neural_logreg": "Modern-LiBERTa",
+}
 CURVE_PLOT_LENGTHS = (100, 250, 500, 1000, 2000, 3000)
 
 
@@ -136,28 +139,29 @@ def accuracy_vs_length(agg: pd.DataFrame, path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def plot_methods(rf_dir: Path | None, out_dir: Path, path: Path, methods: tuple[str, ...] = BASELINES) -> None:
-    """Mean accuracy over folds or rounds per length, one line per method (and the Random Forest of ``rf_dir``)."""
+def plot_methods(folders: dict[str, Path], path: Path, lang: str | None = None) -> None:
+    """Mean accuracy over folds or rounds per length, one line per result folder (by label), one panel per
+    mode and language (only ``lang`` if given). The Random Forest's line is drawn wider."""
     rf_label = METHODS["random_forest"].label
     curves: dict[tuple[str, str], dict[str, pd.Series]] = {}
     for mode in ("within_book", "cross_book"):
         suffix = "" if mode == "within_book" else "_cross_book"
-        files = {rf_label: rf_dir / f"all_results{suffix}.csv"} if rf_dir is not None else {}
-        files |= {METHODS[m].label: out_dir / m / f"all_results{suffix}.csv" for m in methods}
-        for label, f in files.items():
+        for label, folder in folders.items():
+            f = folder / f"all_results{suffix}.csv"
             if f.is_file():
                 df = pd.read_csv(f)
-                for lang, part in df.groupby("language"):
-                    curves.setdefault((mode, lang), {})[label] = part.groupby("length")["accuracy"].mean()
+                for language, part in df.groupby("language"):
+                    if lang in (None, language):
+                        curves.setdefault((mode, language), {})[label] = part.groupby("length")["accuracy"].mean()
     if not curves:
         return
     panels = sorted(curves, key=lambda k: (k[0] != "within_book", k[1]))
     fig, axes = plt.subplots(1, len(panels), figsize=(5 * len(panels), 4.5), sharey=True, squeeze=False)
-    for ax, (mode, lang) in zip(axes[0], panels, strict=True):
-        for label, s in curves[(mode, lang)].items():
+    for ax, (mode, language) in zip(axes[0], panels, strict=True):
+        for label, s in curves[(mode, language)].items():
             ax.plot(s.index, s.values, marker="o", markersize=3, linewidth=2 if label == rf_label else 1.3,
                     label=label)
-        ax.set_title(f"{LANG_LABEL[lang]}, {MODE_LABEL[mode]}")
+        ax.set_title(f"{LANG_LABEL[language]}, {MODE_LABEL[mode]}")
         ax.set_xlabel("Кількість слів")
         ax.set_ylim(0.0, 1.02)
         ax.grid(True, alpha=0.3)
@@ -188,6 +192,26 @@ def plot_groups(groups: pd.DataFrame, lang: str, mode: str, path: Path) -> None:
         ax.grid(alpha=0.3)
     right.legend(fontsize=8)
     fig.suptitle(f"{LANG_LABEL[lang]}: внесок груп ознак ({MODE_LABEL[mode]})")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_block_importance(table: pd.DataFrame, lang: str, mode: str, path: Path) -> None:
+    """Share of decisions that change when a block (left) or a StyloMetrix group in it (right) is shuffled."""
+    whole = table["group"].isna()
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5), sharex=True)
+    parts = ((whole, "block", "Блок"), (~whole, "group", "Група ознак StyloMetrix"))
+    for ax, (rows, by, title) in zip(axes, parts, strict=True):
+        for label, s in table[rows].groupby(by, sort=False):
+            mean = s.groupby("length")["changed"].mean()
+            ax.plot(mean.index, mean.values, marker="o", label=BLOCK_LABEL.get(str(label), label))
+        ax.set(title=title, xlabel="Кількість слів")
+        ax.set_ylim(bottom=0)
+        ax.grid(alpha=0.3)
+        ax.legend(fontsize=8)
+    axes[0].set_ylabel("Частка змінених рішень")
+    fig.suptitle(f"{LANG_LABEL[lang]}: на чому тримається злиття ({MODE_LABEL[mode]})")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)

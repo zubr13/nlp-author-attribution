@@ -101,6 +101,7 @@ def run_language(
     methods: Sequence[str],
     feature_codes: list[str] | None = None,
     normalize: bool = False,
+    extra: dict[str, ExtractorSpec] | None = None,
 ) -> tuple[dict[str, Results], list[dict]]:
     """Results of every method, and a :func:`nan_report` per length.
 
@@ -108,7 +109,8 @@ def run_language(
     None). With ``normalize`` features and texts come from the normalized
     chunks (``spec`` must be built with the same flag), while splits and
     predictions still identify each chunk by the hash of its raw text, so raw
-    and normalized runs pair up.
+    and normalized runs pair up. ``extra`` holds the specs of the other
+    extractors the methods read (:func:`authorship.runs.common.extra_specs`).
     """
     results = {name: Results() for name in methods}
     quality: list[dict] = []
@@ -120,13 +122,15 @@ def run_language(
         data = common.length_data(corpus, mode, length, spec, corpus_version, samples=samples)
         features = data.features if feature_codes is None else select_features(data.features, feature_codes)
         texts = np.array([s.text for s in data.inputs], dtype=object)
+        vectors = common.extra_inputs(extra or {}, data.inputs)
         quality.append({"length": length} | nan_report(features))
         base = {"mode": mode, "language": spec.lang, "length": length}
         for name in methods:
             method = METHODS[name]
             log.info("=== %s  mode=%s  length=%d  %s ===", spec.lang.upper(), mode, length, name)
             scores, predictions = evaluate(
-                features, data.split, method.make, model_inputs(method.input, features, texts)
+                features, data.split, method.make,
+                model_inputs(method.input, features, texts, {e: vectors[e] for e in method.extractors}),
             )
             results[name].scores += [base | s for s in scores]
             results[name].predictions += [base | p for p in predictions]
@@ -149,6 +153,7 @@ def run(
     its ``settings`` are extended with the method's. ``per_language`` also
     writes the scores of each language to a file of its own.
     """
+    extra = {spec.lang: common.extra_specs(methods, spec.lang, args.parse, args.normalize) for spec in specs}
     for mode in modes(args):
         suffix = "" if mode == "within_book" else f"_{mode}"
         results = {name: Results() for name in methods}
@@ -156,7 +161,7 @@ def run(
         for spec in specs:
             by_method, quality[spec.lang] = run_language(
                 mode, spec, CORPORA[spec.lang], args.lengths, record["corpus"]["corpus_version"], methods,
-                selected[spec.lang], args.normalize,
+                selected[spec.lang], args.normalize, extra[spec.lang],
             )
             for name, r in by_method.items():
                 results[name].scores += r.scores
@@ -178,6 +183,9 @@ def run(
             for file_name, table in tables.items():
                 table.to_csv(folder / file_name, index=False)
             method = METHODS[name]
+            read = {
+                e: {lang: by_name[e].record() for lang, by_name in extra.items()} for e in method.extractors
+            }
             tracking.save_record(
                 folder / f"run_{mode}.json",
                 record
@@ -188,7 +196,8 @@ def run(
                     "split_params": split_params(mode),
                     "outputs": list(tables),
                     "data_quality": quality,
-                },
+                }
+                | ({"extra_extractors": read} if read else {}),
                 args.mlflow,
             )
             means = scores.groupby("language")["accuracy"].mean().round(3).to_dict()

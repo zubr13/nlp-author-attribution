@@ -12,7 +12,7 @@ hours of CPU, though, so a fresh environment (a CI runner, a cloud
 workspace, a new machine) could not run the exact reproduction tests, which
 skipped in CI. The StyloMetrix cache is 5.3 MB in four folders (two
 languages, raw and normalized texts). The neural extractor of plan step 3
-will add about 75 MB per model, and every corpus version (step 8) or
+will add about 75 MB per model, and every corpus version (step 10) or
 extractor change adds new folders.
 
 ## Decision

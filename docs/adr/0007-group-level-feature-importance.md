@@ -22,7 +22,7 @@ rankings are used only to order an add-features curve, not as a result.
 ## Consequences
 - Statements are about groups (Lexical, Grammar…), matching how StyloMetrix
   documents its features and how the tool will explain a decision (plan
-  step 13).
+  step 16).
 
 ## Measured effect
 Ukrainian: Lexical (drop 0.143) and Grammar (0.121) carry the model; Grammar

@@ -1,10 +1,10 @@
 # Known vulnerabilities accepted on purpose; CI passes each ID to pip-audit
 # with --ignore-vuln. Every entry needs a reason and is revisited in plan
-# step 7 (dependency refresh). See docs/adr/0013-hash-pinned-lockfile.md.
+# step 9 (dependency refresh). See docs/adr/0013-hash-pinned-lockfile.md.
 #
 # ID                 package       reason
-PYSEC-2024-110     # scikit-learn 1.4.2: the fix (1.5.0) may change the Random Forest results; step 7 checks it
+PYSEC-2024-110     # scikit-learn 1.4.2: the fix (1.5.0) may change the Random Forest results; step 9 checks it
 PYSEC-2026-3447    # setuptools 81: torch 2.11 requires setuptools < 82
-GHSA-xmj3-9gf7-h52w # setuptools 81: fixed in 84.1.0, but torch 2.11 requires setuptools < 82; step 7
-PYSEC-2025-194     # torch 2.11 (low): the fix (2.13) changes the spaCy transformer stack; step 7
+GHSA-xmj3-9gf7-h52w # setuptools 81: fixed in 84.1.0, but torch 2.11 requires setuptools < 82; step 9
+PYSEC-2025-194     # torch 2.11 (low): the fix (2.13) changes the spaCy transformer stack; step 9
 CVE-2026-137940    # pillow 13.0.0: a crash in ImageMath, which nothing here calls (only matplotlib uses pillow); no fixed release yet, upgrade when there is one

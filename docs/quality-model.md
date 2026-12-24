@@ -127,7 +127,7 @@ repeated by collecting the texts again.
 
 | | |
 |---|---|
-| **Scenario** | The Ukrainian corpus grows (step 8), or a new extractor is added (step 3). Full feature extraction must stay practical on one laptop. |
+| **Scenario** | The Ukrainian corpus grows (step 10), or a new extractor is added (step 3). Full feature extraction must stay practical on one laptop. |
 | **Metric** | Extraction wall time per language; throughput (chunks/s); peak memory per worker; and, from step 3, time and memory per extractor against the accuracy it adds. |
 
 Baseline (NOTES §19–20, Apple Silicon): Ukrainian full extraction takes about
@@ -179,7 +179,7 @@ still work.
 | | |
 |---|---|
 | **Scenario** | The tool attributes a text; the user asks why. |
-| **Metric** | The tool's output names the stylometric feature groups that drove the decision, in Ukrainian group names. |
+| **Metric** | The tool's output names the features that drove the decision (n-grams and stylometric features, in Ukrainian), and the share of the neural model in it. From step 6: the share of decisions that rest on readable features, and how much more a decision weakens when the named features are removed than when random ones are. |
 
 Baseline: group importance exists for research runs
 (`authorship/interpretation.py`, `feature_importance.py`) but is not
@@ -209,15 +209,18 @@ comparison uses saved splits with McNemar, Wilcoxon and Friedman tests
 | 3 Neural extractor | modifiability (M1), performance |
 | 4 Hybrid fusion | modifiability (M2), performance vs. accuracy |
 | 5 Check on texts the neural model has not seen | (method) |
-| 6 Ukrainian-specific features | modifiability (M1), (method) |
-| 7 Dependency refresh | security vs. reproducibility |
-| 8 Ukrainian corpus growth | (method) and performance at scale |
-| 9 Language registry | modifiability (M3) |
-| 10 Presentation separated from models | modularity |
-| 11 Docs split | analysability |
-| 12 Model registry | reproducibility, traceability of deployed models |
-| 13 Attribution CLI | usability (U1), transparency |
-| 14 Research robustness | (method) |
+| 6 Explainable decisions | transparency, validity |
+| 7 Topic change | validity |
+| 8 Ukrainian-specific features | modifiability (M1), (method) |
+| 9 Dependency refresh | security vs. reproducibility |
+| 10 Ukrainian corpus growth | (method) and performance at scale |
+| 11 Strength of evidence for investigations | validity, transparency |
+| 12 Language registry | modifiability (M3) |
+| 13 Presentation separated from models | modularity |
+| 14 Docs split | analysability |
+| 15 Model registry | reproducibility, traceability of deployed models |
+| 16 Attribution CLI | usability (U1), transparency |
+| 17 Research robustness | (method) |
 
 ## How a step is reported
 

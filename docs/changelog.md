@@ -4,6 +4,51 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 14.
 
+## 6 Explainable decisions (2026-12-24)
+
+**Targets:** transparency, validity. ADR 0028.
+
+- `authorship/additive.py`: a fusion whose decision is a sum, so every n-gram,
+  StyloMetrix feature and part of the text has an exact share in it. Three
+  methods (`configs/baselines/readable.yaml`): `readable` (n-grams and
+  StyloMetrix), `readable_gated` (the neural model corrects unsure decisions)
+  and `readable_neural` (it corrects all of them).
+- `authorship explain run`: what every decision rests on, with n-grams sorted
+  into punctuation, function words, endings, stems and names; calibration;
+  seven decisions written for a reader (`results/explain/examples.md`).
+- `authorship explain removal`: whether the named words and sentences matter
+  more than random ones.
+- The comparisons and tests were written down and committed before the first run.
+- The explanations found traces of editors in the corpus, to be removed in step 10.
+- 18 new test functions; one is slow and ties the explanations to the committed
+  predictions. The slow check of the hybrid now also reproduces `readable_gated`.
+
+| Unseen books, mean over 19 lengths | Accuracy | Macro-F1 | Decisions without the neural model |
+|---|---:|---:|---:|
+| Hybrid, weighted | 0.897 | 0.854 | 0% |
+| `readable_neural` | 0.888 | 0.838 | 0% |
+| `readable_gated` | 0.883 | 0.824 | 70% |
+| Char SVM | 0.877 | 0.821 | 100% |
+| `readable` | 0.858 | 0.800 | 100% |
+
+The price of the explanation is 0.016, more than the 0.01 accepted in advance.
+Without the 10% of words that an explanation names, the answer changes in 31% of
+the texts of 500 words; without random words of the same lengths, in 14%.
+
+**Footprint** (`se-quality 5260d47..`):
+
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| code (6 new modules, 10 changed files) | 16 | +1181 | −30 |
+| tests | 6 | +282 | −19 |
+| config | 1 | +5 | −0 |
+
+| Metric | Before | After |
+|---|---:|---:|
+| Modules in `authorship/` | 50 | 56 |
+| Fast tests | 326 | 369 |
+| Layer violations | 0 | 0 |
+
 ## 5 Texts the neural model has not seen (2026-12-24)
 
 **Targets:** validity of the evaluation. ADR 0027.

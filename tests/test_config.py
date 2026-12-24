@@ -11,7 +11,7 @@ from authorship.cli import baselines, experiment
 from authorship.cli import importance as feature_importance
 from authorship import config, paths
 from authorship.extractors.stylometrix import PARSE_UNITS
-from authorship.models import BASELINES, FUSIONS, HYBRIDS
+from authorship.models import BASELINES, FUSIONS, HYBRIDS, READABLES
 
 SCRIPTS: dict[str, tuple[type[config.RunConfig], Callable[[], argparse.ArgumentParser]]] = {
     "experiment.py": (config.ExperimentConfig, experiment.build_parser),
@@ -33,6 +33,7 @@ RECORDS = {
     "baselines/normalized.yaml": "normalized/baselines/char_svm/run_cross_book.json",
     "baselines/fusion.yaml": "baselines/fusion_mean/run_cross_book.json",
     "baselines/hybrid.yaml": "baselines/hybrid_weighted/run_cross_book.json",
+    "baselines/readable.yaml": "baselines/readable_gated/run_cross_book.json",
     "feature_importance/hybrid.yaml": "importance/cross_book/hybrid_weighted/run_uk.json",
     "feature_importance/cross_book.yaml": "importance/cross_book/run_uk.json",
 }
@@ -177,7 +178,7 @@ def test_bad_config_path_is_a_usage_error(tmp_path, capsys):
 
 
 def test_schema_choices_match_the_code():
-    values, _ = parse("baselines.py", ["--methods", *BASELINES, *FUSIONS, *HYBRIDS, "--only", "uk"])
-    assert values["methods"] == [*BASELINES, *FUSIONS, *HYBRIDS]
+    values, _ = parse("baselines.py", ["--methods", *BASELINES, *FUSIONS, *HYBRIDS, *READABLES, "--only", "uk"])
+    assert values["methods"] == [*BASELINES, *FUSIONS, *HYBRIDS, *READABLES]
     parse_field = config.RunConfig.model_fields["parse"].annotation
     assert typing.get_args(parse_field) == PARSE_UNITS

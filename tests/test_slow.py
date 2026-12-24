@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from authorship import paths, splits
+from authorship import paths, splits, stats
 from authorship.cache import cached_features
 from authorship.corpus import CORPORA
 from authorship.corpus.manifest import current_corpus_version
@@ -18,7 +18,7 @@ from authorship.evaluation import evaluate
 from authorship.extractors import book_parse, neural, stylometrix
 from authorship.models import METHODS, random_forest
 from authorship.preprocessing.chunks import build_samples, text_key
-from authorship.runs import classification, common
+from authorship.runs import classification, common, explain
 
 pytestmark = pytest.mark.slow
 
@@ -83,20 +83,34 @@ def test_cached_embeddings_reproduce_saved_results(mode, length):
     check_saved_results(neural.neural_spec("uk"), mode, length, saved, METHODS["logreg"].make)
 
 
+@pytest.mark.parametrize("method", ["hybrid_weighted", "readable_gated"])
 @pytest.mark.parametrize("mode", sorted(RESULTS))
-def test_both_caches_reproduce_the_saved_hybrid(mode, length=300):
+def test_both_caches_reproduce_the_saved_hybrid(mode, method, length=300):
     """The hybrid reads StyloMetrix and neural vectors of the same chunks, and the chunk texts."""
-    spec, extra = stylometrix.stylometrix_spec("uk"), common.extra_specs(["hybrid_weighted"], "uk", "book", False)
+    spec, extra = stylometrix.stylometrix_spec("uk"), common.extra_specs([method], "uk", "book", False)
     for s in (spec, *extra.values()):
         if not (s.cache_dir / "vectors.parquet").is_file():
             pytest.skip(f"no feature cache {s.cache_dir.name}; run experiment.py first")
     results, _ = classification.run_language(
-        mode, spec, CORPORA["uk"], [length], current_corpus_version(), ["hybrid_weighted"], extra=extra
+        mode, spec, CORPORA["uk"], [length], current_corpus_version(), [method], extra=extra
     )
-    saved = pd.read_csv(paths.RESULTS_DIR / "baselines" / "hybrid_weighted" / RESULTS[mode].name)
+    saved = pd.read_csv(paths.RESULTS_DIR / "baselines" / method / RESULTS[mode].name)
     saved = saved[saved["length"] == length]
-    got = pd.DataFrame(results["hybrid_weighted"].scores)
+    got = pd.DataFrame(results[method].scores)
     np.testing.assert_allclose(got[["accuracy", "macro_f1"]], saved[["accuracy", "macro_f1"]], rtol=1e-12)
+
+
+def test_committed_explanations_are_of_the_committed_predictions():
+    """``results/explain/`` explains the saved predictions, and its summaries follow from its tables."""
+    decisions = pd.read_csv(paths.EXPLAIN_DIR / "decisions.csv")
+    for method, column in (("readable_gated", "first"), ("readable", "readable")):
+        saved = pd.read_csv(paths.RESULTS_DIR / "baselines" / method / "predictions_cross_book.csv")
+        keys = ["length", "round", "text_sha256"]
+        both = decisions.merge(saved, on=keys, validate="one_to_one")
+        assert len(both) == len(decisions) == len(saved) and (both[column] == both["predicted"]).all()
+    pd.testing.assert_frame_equal(explain.summary(decisions, stats.LENGTH_GROUPS), pd.read_csv(paths.EXPLAIN_DIR / "summary.csv"))
+    removal = pd.read_csv(paths.EXPLAIN_DIR / "removal.csv")
+    pd.testing.assert_frame_equal(explain.removal_summary(removal), pd.read_csv(paths.EXPLAIN_DIR / "removal_summary.csv"))
 
 
 def check_saved_results(spec, mode, length, path, make_model):

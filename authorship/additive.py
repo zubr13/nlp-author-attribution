@@ -29,6 +29,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.optimize import minimize
@@ -47,7 +48,7 @@ THRESHOLDS = (0.0, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.01)
 class Terms:
     """A linear block on some rows: ``values @ weights.T + intercept`` are its class scores."""
 
-    values: np.ndarray  # or a sparse matrix; rows × features, as the linear model sees them
+    values: Any  # an array or a sparse matrix, rows × features, as the linear model sees them
     weights: np.ndarray  # classes × features
     intercept: np.ndarray  # classes
 

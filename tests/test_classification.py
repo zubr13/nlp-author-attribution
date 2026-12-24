@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 import pandas as pd
 import pytest
 from synthetic import MARKERS, TINY_CORPUS, fake_spec, marker_features, write_corpus
@@ -15,7 +17,7 @@ from authorship.extractors import registry
 from authorship.extractors.neural import NeuralExtractor
 from authorship.models import METHODS, Method
 from authorship.preprocessing.chunks import build_samples, text_key
-from authorship.runs import baselines, classification, common, experiment, importance
+from authorship.runs import baselines, classification, common, experiment, explain, importance
 
 CODES = [f"F_{m}" for m in MARKERS]
 SPEC = fake_spec("en", {code: "GROUP_A" if i < 4 else "GROUP_B" for i, code in enumerate(CODES)})
@@ -178,3 +180,59 @@ def test_another_extractor_has_its_own_results(project):
     assert record(project / "neural")["method"] == "random_forest"
     assert record(project / "neural" / "baselines" / "logreg")["method"] == "logreg"
     assert not (project / "all_results.csv").exists() and not list(project.rglob("*.png"))
+
+
+@pytest.fixture
+def explained(project, neural, monkeypatch):
+    """``authorship explain`` on the tiny corpus; the folder it writes to."""
+    monkeypatch.setattr(explain, "LANG", "en")
+    monkeypatch.setattr(explain, "_specs", lambda: (SPEC, {"neural": neural}))
+    monkeypatch.setattr(explain, "corpus_state", lambda: {"corpus_version": "v-test"})
+    monkeypatch.setattr(paths, "EXPLAIN_DIR", project / "explain")
+    return project / "explain"
+
+
+def test_explained_decisions_are_those_of_the_method(project, explained):
+    baselines.run(options(mode="cross_book", methods=["readable", "readable_gated"]), [SPEC], {"en": None}, {})
+    assert explain.run(options(), {}) == 0
+    decisions = pd.read_csv(explained / "decisions.csv")
+    for method, column in (("readable_gated", "first"), ("readable", "readable")):
+        saved = pd.read_csv(project / "baselines" / method / "predictions_cross_book.csv")
+        assert decisions["text_sha256"].tolist() == saved["text_sha256"].tolist()
+        assert decisions[column].tolist() == saved["predicted"].tolist()
+    assert np.allclose(decisions[["ngrams", "stylometrix", "neural"]].sum(axis=1), decisions["lead"])
+    assert (decisions.loc[~decisions["corrected"], "neural"] == 0).all()
+    summary = pd.read_csv(explained / "summary.csv")
+    assert summary["lengths"].tolist() == ["100-100", "100-450"] and not summary["n"].diff()[1]
+    assert summary.filter(like="ngrams_").sum(axis=1).tolist() == pytest.approx([1, 1])
+    assert set(pd.read_csv(explained / "calibration.csv")["method"]) == set(explain.CALIBRATED)
+    assert pd.read_csv(explained / "stability.csv")["same_author"].between(0, 1).all()
+
+
+class WordEncoder:
+    """One token per word; its two hidden states count the marker words and the others."""
+
+    def tokenize(self, text):
+        return [int(w.strip("“”.!?").lower() in MARKERS) for w in text.split()]
+
+    def hidden_states(self, tokens):
+        return np.array([[t, 1 - t] for t in tokens], dtype=float)
+
+
+def test_removal_decides_again_without_the_named_words(explained, monkeypatch):
+    def vectors(name, texts, args):
+        if name == "neural":
+            return np.array([WordEncoder().hidden_states(WordEncoder().tokenize(t)).mean(axis=0) for t in texts])
+        return np.array([[t.lower().split().count(m) / len(t.split()) for m in MARKERS] for t in texts])
+
+    monkeypatch.setattr(explain, "_vectors", vectors)
+    monkeypatch.setattr(explain, "_encoder_pool", lambda args: ThreadPoolExecutor(1))
+    monkeypatch.setattr(explain.neural, "worker_encoder", WordEncoder())
+    assert explain.removal(options(model_lengths=[100]), {}) == 0
+    table = pd.read_csv(explained / "removal.csv")
+    n = table.groupby("evidence").size()
+    assert set(n.index) == {"n-grams", "whole decision", "neural model"} and n.nunique() == 1
+    ngrams = table[table["evidence"] == "n-grams"]
+    assert (ngrams["fall_named"] > ngrams["fall_random"]).mean() > 0.95
+    summary = pd.read_csv(explained / "removal_summary.csv").set_index("evidence")
+    assert summary.loc["n-grams", "difference_lo"] > 0 and summary.loc["whole decision", "changed_random"] >= 0

@@ -294,6 +294,7 @@ experiment:
 | `baselines/raw.yaml`, `baselines/normalized.yaml` | `results/baselines/`, `results/normalized/baselines/` |
 | `baselines/fusion.yaml` | `results/baselines/fusion_{mean,weighted,stacking}/` |
 | `baselines/hybrid.yaml` | `results/baselines/hybrid_*/` |
+| `baselines/readable.yaml` | `results/baselines/readable*/` |
 | `feature_importance/cross_book.yaml` | `results/importance/cross_book/` |
 | `feature_importance/hybrid.yaml` | `results/importance/cross_book/hybrid_weighted/` |
 | `unseen/columns.yaml` | `results/unseen/` |
@@ -699,6 +700,41 @@ against 0.821. The gain comes from short texts and from the neural block:
 without StyloMetrix the accuracy is the same. The criterion is not met yet, because the
 hybrid is slightly below the best block at 500–900 and 1500–3000 words.
 `results/baselines/accuracy_hybrid.png` plots the variants.
+
+## Explained decisions
+
+The hybrid averages probabilities, and most of its decisions rest on the
+neural block, which nobody can read. The `readable` methods use the same three
+blocks as a sum of scores ([ADR 0028](docs/adr/0028-readable-base-neural-correction.md)):
+n-grams and StyloMetrix decide, the neural model corrects them. Every n-gram
+and every feature then has an exact share in the lead of the chosen author
+over the second one.
+
+| Method            | The neural model corrects |
+| ----------------- | ------------------------- |
+| `readable`        | nothing |
+| `readable_gated`  | only the decisions the base is unsure about |
+| `readable_neural` | every decision |
+
+```bash
+authorship baselines --config configs/baselines/readable.yaml  # about 15 min on one CPU
+authorship explain run                                         # what the decisions of readable_gated rest on
+authorship explain removal                                     # are the explanations true? Needs both language models
+```
+
+[results/explain/examples.md](results/explain/examples.md) shows seven
+decisions as a reader would see them: n-grams with the place where they stand,
+how often each author uses them, a passage from a known text, StyloMetrix
+features, and the share of the neural model.
+
+**Result** (unseen Ukrainian books, mean over 19 lengths): `readable_gated`
+reaches 0.883, and 70% of its decisions rest on readable features alone. That
+is 0.016 below `hybrid_weighted`, more than the 0.01 accepted before the test,
+and not significantly above the char SVM (0.877). With the neural model in
+every decision (`readable_neural`) it is 0.888. StyloMetrix does not help the
+base: n-grams alone are better on new books (0.877 against 0.858).
+Deleting the 10% of the words that an explanation names changes the answer in
+31% of the texts, deleting random words of the same lengths in 14%.
 
 ## Texts the encoder has not seen
 

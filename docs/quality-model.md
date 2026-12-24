@@ -56,6 +56,8 @@ Baseline:
   A third fusion block from a second extractor (ADR 0026) left the fusion
   strategies, splits and existing statistics as they were, but the pipeline
   had to learn to load more than one extractor's vectors.
+  A test on other texts with splits of its own (ADR 0027) used the extractors,
+  cache, models and evaluation without changes.
 - M3: the language codes `"en"`/`"uk"` appear as string literals 49 times
   in 13 files, and the corpora are hard-coded in `authorship/corpus/__init__.py`
   and `corpus/books.py`.
@@ -114,6 +116,12 @@ not significantly (`tools/compare_runs.py`).
 After step 1b (ADR 0023): the feature cache is a checksummed release asset,
 and CI fetches it and reproduces the committed results exactly on every
 push, closing the gap above.
+
+After step 5 (ADR 0027) there is one exception: the results in
+`results/unseen/` rest on copyrighted texts that are not published. CI
+recomputes their tables from the committed predictions, and the manifest has the
+link and checksum of every text, but the predictions themselves can only be
+repeated by collecting the texts again.
 
 ### 5. Performance efficiency
 

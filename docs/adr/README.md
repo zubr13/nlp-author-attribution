@@ -39,6 +39,7 @@ corpus run through the same pipeline.
 | [0024](0024-one-classification-pipeline.md) | One classification pipeline, and a thread limit per worker | 2026-12-22 | plan 2 |
 | [0025](0025-neural-extractor.md) | A neural extractor: frozen Modern-LiBERTa embeddings behind the Extractor protocol | 2026-12-22 | plan 3 |
 | [0026](0026-three-block-hybrid.md) | The hybrid: neural embeddings as a third fusion block, StyloMetrix kept to explain | 2026-12-23 | plan 4 |
+| [0027](0027-texts-the-encoder-has-not-seen.md) | Texts the encoder cannot have read, next to texts it has read | 2026-12-24 | plan 5 |
 
 ## Decisions and quality attributes
 
@@ -73,6 +74,7 @@ Attributes as defined in [docs/quality-model.md](../quality-model.md).
 | 0024 | ● | ● | ○ | | ● | | | | |
 | 0025 | ● | | | ● | ○ | ● | | | ○ |
 | 0026 | ● | | | | | | | ○ | ● |
+| 0027 | | | | ○ | | ○ | | | ● |
 
 \* **Validity** of the evaluation (that the measured accuracy means what it
 claims): a property of the method rather than an ISO/IEC 25010

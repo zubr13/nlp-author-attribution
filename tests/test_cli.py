@@ -26,13 +26,11 @@ def test_every_script_in_the_project_folder_is_a_command():
 
 @pytest.mark.parametrize("name", sorted(cli.COMMANDS))
 def test_run_records_keep_the_script_name(name):
-    """Records, configs and MLflow name a command by its script, whichever entry point ran it."""
+    """Records, configs and MLflow name a command by its script, if it has one, whichever entry point ran it."""
     command = cli.COMMANDS[name]
     source = (paths.ROOT / "authorship" / "cli" / f"{command.module}.py").read_text(encoding="utf-8")
-    if command.script is None:
-        assert "run_record.start(" not in source
-    elif "run_record.start(" in source:
-        assert f'run_record.start("{command.script}"' in source
+    if "run_record.start(" in source:
+        assert f'run_record.start("{command.script or name}"' in source
 
 
 @pytest.mark.parametrize("name", sorted(cli.COMMANDS))

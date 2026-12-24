@@ -47,7 +47,10 @@ text and the vectors of one extractor. The hybrid needs two extractors.
   What it can explain is small: shuffling it changes 2% of the decisions.
 - **Threat to validity:** most of the hybrid's decisions rest on the encoder,
   which has probably read some of these books (ADR 0025). The gain must be
-  confirmed on texts it cannot have seen (plan step 5).
+  confirmed on texts it cannot have seen (plan step 5). *Update (ADR 0027):*
+  on unseen columns the hybrid leads the char SVM by 0.013 with four authors
+  (significant) and by 0.010 with five (not significant), about as on read
+  ones; there it is almost only the neural block.
 - Three test rounds and 16 test books: the intervals per length group are wide.
 
 ## Measured effect

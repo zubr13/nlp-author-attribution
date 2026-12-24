@@ -4,6 +4,47 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 11.
 
+## 5 Texts the neural model has not seen (2026-12-24)
+
+**Targets:** validity of the evaluation. ADR 0027.
+
+- `authorship unseen collect|run|books` with `configs/unseen/columns.yaml`:
+  magazine columns by five authors (a provisional choice), half published after
+  the encoder's weights, half listed in its training corpus.
+- `columns_manifest.json`: link, title, date and checksum of the 558 texts. The
+  texts are copyrighted and stay local.
+- `results/unseen/`: predictions, accuracy and macro-F1 on both halves, and how
+  much each margin changes between them.
+- 9 of our 22 Ukrainian books have a Wikisource page in that training corpus.
+- 17 new test functions; two are slow, and one of them recomputes the committed
+  tables from the predictions.
+
+| Accuracy, 100–400 words | Read | Unseen |
+|---|---:|---:|
+| Neural, logistic regression | 0.963 | 0.966 |
+| Hybrid, weighted | 0.965 | 0.966 |
+| Char SVM | 0.940 | 0.956 |
+| StyloMetrix, logistic regression | 0.837 | 0.864 |
+
+The margin of the neural model over the char SVM changes by −0.014 (−0.035 to
+0.008, p = 0.20), and by 0.000 with the four Zbruch authors. So a large
+advantage from prior reading is ruled out for columns; a small one, or one that
+exists only for well-known novels, is not.
+
+**Footprint** (`se-quality 081c9cf..`):
+
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| code (4 new modules, 5 changed files) | 9 | +673 | −9 |
+| tests | 3 | +232 | −6 |
+| config (almost all the manifest of the texts) | 3 | +7866 | −0 |
+
+| Metric | Before | After |
+|---|---:|---:|
+| Modules in `authorship/` | 46 | 50 |
+| Fast tests | 298 | 326 |
+| Layer violations | 0 | 0 |
+
 ## 4 Hybrid fusion (2026-12-23)
 
 **Targets:** modifiability (M2), performance vs. accuracy, transparency.

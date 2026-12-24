@@ -38,7 +38,7 @@ neural model has not seen) and 6 (Ukrainian-specific features, proposed).
 | 2 One classification pipeline | done |
 | 3 Neural extractor (Modern-LiBERTa) | done |
 | 4 Hybrid fusion | done; the success criterion is not met yet |
-| 5 Check on texts the neural model has not seen | todo |
+| 5 Check on texts the neural model has not seen | done with a provisional list of authors |
 | 6 Ukrainian-specific features (proposed) | todo |
 | 7 Dependency refresh | todo |
 | 8 Ukrainian corpus growth | todo |
@@ -124,6 +124,7 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - **Direct check:** the model's training corpus (Kobza) is public; look up passages of the books in it, to say which ones it contains.
 - **To watch:** authors with a fixed topic (the split should mix topics), texts written or edited with AI, and republished older texts. Copyrighted texts are not committed; the manifest keeps the link, date and checksum.
 - **Evidence:** accuracy and macro-F1 of the char SVM, StyloMetrix, neural and hybrid on old and new texts, with the tests of ADR 0009, and an ADR that updates the threat to validity in ADR 0025.
+- **Result (ADR 0027):** on 558 columns by five authors the neural model is as accurate on texts it cannot have read (0.966) as on texts it has read (0.963). Its margin over the char SVM does not change significantly (−0.014, p = 0.20; 0.000 for the four authors of one magazine). Kobza lists 9 of the 22 Ukrainian books. The list of authors is provisional and lives in `configs/unseen/columns.yaml`.
 
 ### 6. Ukrainian-specific features (proposed)
 - **What is covered:** StyloMetrix already counts the seven cases, vocative included, verb aspect, future forms, and diminutives. First measure which of these carry the attribution, per author and length (`interpretation.py`).

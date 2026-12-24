@@ -57,7 +57,9 @@ StyloMetrix spec by name.
   this corpus are public domain and online, so the encoder has probably seen
   some of them, test books included. It never saw author labels, but its
   results on these authors may be better than on unpublished texts. A corpus
-  of texts newer than the model would measure that.
+  of texts newer than the model would measure that. *Measured in ADR 0027:*
+  on magazine columns its accuracy is the same on texts it has read and on
+  texts it cannot have read.
 - English has no encoder here; `--extractor neural` needs `--only uk`.
 
 ## Measured effect

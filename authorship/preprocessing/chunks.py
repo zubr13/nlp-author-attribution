@@ -47,17 +47,19 @@ def _chunk_text(tokens: list[str], keep: list[bool] | None, i: int, length: int)
 
 
 def build_samples(
-    corpus_dir: Path, expected_authors: Set[str], length: int, normalize: bool = False
+    corpus_dir: Path, expected_authors: Set[str], length: int, normalize: bool = False,
+    cap: int | None = None,
 ) -> list[Sample]:
-    """Per ``.txt`` non-overlapping windows, fair per-file subsample, cap 40/author.
+    """Per ``.txt`` non-overlapping windows, fair per-file subsample, at most ``cap`` per author (``MAX_SAMPLES_PER_AUTHOR`` by default).
 
-    Chunks are drawn per book, then a global 40/author cap so that cross-book
+    Chunks are drawn per book, then a global ``cap`` per author so that cross-book
     rounds (which hold out one file at a time) can still have material from
     every other file in training.
 
     Windows are counted on the raw tokens, so ``normalize`` gives the same
     passages in the same order, as :func:`textnorm.normalize_chunk` text.
     """
+    cap = MAX_SAMPLES_PER_AUTHOR if cap is None else cap
     if not corpus_dir.exists():
         raise FileNotFoundError(
             f"corpus directory missing: {corpus_dir}. Run download_corpus.py first."
@@ -80,7 +82,7 @@ def build_samples(
         n_b = len(book_paths)
         if n_b < 1:
             continue
-        k_cap = (MAX_SAMPLES_PER_AUTHOR + n_b - 1) // n_b
+        k_cap = (cap + n_b - 1) // n_b
         pool: list[Sample] = []
         for bi, book_path in enumerate(book_paths):
             book = book_path.stem
@@ -97,13 +99,13 @@ def build_samples(
                     author=a, text=_chunk_text(toks, keep, ji, length), book=book,
                     path=book_path, start=ji * length, end=(ji + 1) * length,
                 ))
-        if len(pool) > MAX_SAMPLES_PER_AUTHOR:
+        if len(pool) > cap:
             rng2 = random.Random(
                 stable_seed("downsample", a, length, RANDOM_SEED)
             )
             j2 = list(range(len(pool)))
             rng2.shuffle(j2)
-            pool = [pool[i] for i in j2[:MAX_SAMPLES_PER_AUTHOR]]
+            pool = [pool[i] for i in j2[:cap]]
         by_author[a] = pool
 
     return [s for a in sorted(by_author) for s in by_author[a]]

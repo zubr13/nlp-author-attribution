@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EN_DIR = ROOT / "english_dataset"
 UK_DIR = ROOT / "ukrainian_dataset"
 CORPUS_MANIFEST = ROOT / "corpus_manifest.json"
+COLUMNS_DIR = ROOT / "columns_dataset"  # under copyright, not in git
+COLUMNS_MANIFEST = ROOT / "columns_manifest.json"
 CONFIGS_DIR = ROOT / "configs"
 
 RESULTS_DIR = ROOT / "results"
@@ -23,6 +25,7 @@ NORMALIZED_DIR = RESULTS_DIR / "normalized"
 IMPORTANCE_DIR = RESULTS_DIR / "importance"
 STATS_DIR = RESULTS_DIR / "stats"
 NORMALIZATION_DIR = RESULTS_DIR / "normalization"
+UNSEEN_DIR = RESULTS_DIR / "unseen"
 MLFLOW_DIR = RESULTS_DIR / "mlflow"
 
 

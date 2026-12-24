@@ -13,6 +13,9 @@ __pycache__/
 results/features/
 results/parses/
 
+# Columns of living authors, under copyright (columns_manifest.json lists them)
+columns_dataset/
+
 # MLflow index of the run records (rebuilt with `python track.py sync`)
 results/mlflow/
 

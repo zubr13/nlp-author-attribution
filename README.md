@@ -46,8 +46,10 @@ n-grams alone (+0.021, p = 0.012), but StyloMetrix is not the reason: without
 it the accuracy is the same. The Ukrainian numbers were recomputed on 2026-12-23, after one text
 turned out to be filed under the wrong author ([NOTES.md](NOTES.md) §27).
 Details and tests: NOTES.md §16–§27, [ADR 0026](docs/adr/0026-three-block-hybrid.md)
-for the hybrid, and [ADR 0025](docs/adr/0025-neural-extractor.md), which also
-explains that the encoder may have seen these public-domain books.
+for the hybrid, and [ADR 0025](docs/adr/0025-neural-extractor.md) for the
+encoder. The encoder may have read these public-domain books; on magazine
+columns it is as accurate on texts it cannot have read as on texts it has
+read ([ADR 0027](docs/adr/0027-texts-the-encoder-has-not-seen.md)).
 
 ![Accuracy by text length, per method](results/baselines/accuracy_by_method.png)
 
@@ -150,7 +152,7 @@ architecture:
 | Module | Contents |
 | ------ | -------- |
 | `paths`, `seed`, `logs` | folder locations, the random seed, the log format |
-| `corpus/` | the curated book list (`books.py`), the downloader, `corpus_manifest.json` |
+| `corpus/` | the curated book list (`books.py`), the downloader, `corpus_manifest.json`; magazine columns (`columns.py`) and the look-up in the encoder's training corpus (`kobza.py`) |
 | `preprocessing/` | text normalization (`textnorm.py`), chunks of L words (`chunks.py`) |
 | `extractors/` | the `Extractor` interface (`base.py`); StyloMetrix (`stylometrix.py`) with parse-once (`book_parse.py`); neural embeddings (`neural.py`); the list of extractors (`registry.py`) |
 | `cache` | the vector store, and filling it from any extractor with worker processes |
@@ -294,6 +296,7 @@ experiment:
 | `baselines/hybrid.yaml` | `results/baselines/hybrid_*/` |
 | `feature_importance/cross_book.yaml` | `results/importance/cross_book/` |
 | `feature_importance/hybrid.yaml` | `results/importance/cross_book/hybrid_weighted/` |
+| `unseen/columns.yaml` | `results/unseen/` |
 
 ```yaml
 # configs/experiment/uk_no_pos.yaml
@@ -696,6 +699,39 @@ against 0.821. The gain comes from short texts and from the neural block:
 without StyloMetrix the accuracy is the same. The criterion is not met yet, because the
 hybrid is slightly below the best block at 500–900 and 1500–3000 words.
 `results/baselines/accuracy_hybrid.png` plots the variants.
+
+## Texts the encoder has not seen
+
+```bash
+authorship unseen collect --config configs/unseen/columns.yaml   # look up and download the texts, about 2 hours
+authorship unseen run --config configs/unseen/columns.yaml       # vectors and results
+authorship unseen books --config configs/unseen/columns.yaml     # which of our books the encoder's corpus lists
+```
+
+Modern-LiBERTa may have read the books it is tested on. This check compares
+the methods on two sets of magazine columns by the same authors
+([ADR 0027](docs/adr/0027-texts-the-encoder-has-not-seen.md)): *unseen*
+columns, published after the weights were uploaded (2025-05-30), and *read*
+columns, whose pages are listed in Kobza, the model's public training corpus.
+Each method is trained and tested within one set, on five folds of whole
+texts. If prior reading helped the encoder, its margin over the methods
+without pre-training would be smaller on the unseen texts.
+
+The authors, dates and lengths are in the config; the list of authors is
+provisional. The texts are copyrighted, so they stay in the git-ignored
+`columns_dataset/`, and `columns_manifest.json` keeps their links, dates and
+checksums. `results/unseen/<set>/` has the scores per fold, the predictions,
+`summary.csv` (accuracy and macro-F1 per method and set of texts) and
+`margins.csv` (each margin on both sets, and its change).
+
+**Result** (558 columns by five authors, 100–400 words): the neural model is
+as accurate on unseen columns (0.966) as on read ones (0.963). Its margin over
+the char SVM is +0.023 on read and +0.009 on unseen texts; the change is not
+significant (95% interval −0.035 to 0.008), and with the four authors of one
+magazine there is none (+0.012 on both). So a large advantage from prior
+reading is ruled out for columns. A small one is not, and novels, which are
+online in many copies, may differ: 9 of our 22 Ukrainian books are listed in
+Kobza (`results/unseen/books_in_corpus.csv`).
 
 ## Text normalization
 

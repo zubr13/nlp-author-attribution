@@ -18,7 +18,8 @@ SCRIPTS: dict[str, tuple[type[config.RunConfig], Callable[[], argparse.ArgumentP
     "baselines.py": (config.BaselinesConfig, baselines.build_parser),
     "feature_importance.py": (config.ImportanceConfig, feature_importance.build_parser),
 }
-CONFIGS = sorted(paths.CONFIGS_DIR.rglob("*.yaml"))
+UNSEEN = paths.CONFIGS_DIR / "unseen" / "columns.yaml"  # its command has no arguments to compare
+CONFIGS = sorted(set(paths.CONFIGS_DIR.rglob("*.yaml")) - {UNSEEN})
 # Run record of the committed results each config reproduces.
 RECORDS = {
     "experiment/main.yaml": "run_cross_book.json",
@@ -47,6 +48,13 @@ def test_default_lengths():
     assert config.DEFAULT_LENGTHS == (
         100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1250, 1500, 2000, 2500, 3000
     )
+
+
+def test_unseen_config_matches_its_committed_runs():
+    values, _ = config.load_config(UNSEEN, config.UnseenConfig)
+    for group in values.sets:
+        record = json.loads((paths.UNSEEN_DIR / group / "run.json").read_text(encoding="utf-8"))
+        assert record["config"]["values"] == values.model_dump(mode="json")
 
 
 def test_every_committed_result_has_a_config():

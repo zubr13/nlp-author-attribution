@@ -402,3 +402,58 @@ def success(groups: pd.DataFrame) -> dict[str, bool]:
         margin = g.groupby("lengths")["macro_f1_diff"].min()
         out[f"{mode}/{lang}"] = bool((margin >= 0).all() and (margin > 0).any())
     return out
+
+
+# ---------------------------------------------------------------------------
+# margins
+# ---------------------------------------------------------------------------
+
+
+def period_summary(table: pd.DataFrame, methods: list[str], n_boot: int) -> pd.DataFrame:
+    """Accuracy and macro-F1 of every method per period, all lengths pooled, with intervals over whole texts."""
+    rows = []
+    for period, g in table.groupby("period", sort=False):
+        boot = bootstrap_group(g, [f"pred_{m}" for m in methods], "book", n_boot, ("margins", period))
+        for m in methods:
+            acc, f1, acc_reps, f1_reps = boot[f"pred_{m}"]
+            (acc_lo, acc_hi), (f1_lo, f1_hi) = _ci(acc_reps), _ci(f1_reps)
+            rows.append({"period": period, "method": m, "n_test": len(g), "n_texts": g["book"].nunique(),
+                         "accuracy": acc, "accuracy_lo": acc_lo, "accuracy_hi": acc_hi,
+                         "macro_f1": f1, "macro_f1_lo": f1_lo, "macro_f1_hi": f1_hi})
+    return pd.DataFrame(rows)
+
+
+def margins(
+    periods: dict[str, pd.DataFrame], pairs: tuple[tuple[str, str], ...], n_boot: int
+) -> pd.DataFrame:
+    """For every pair ``(a, b)`` the margin of b over a in two sets of texts, and how much it changes.
+
+    ``periods`` holds two joined prediction tables (:func:`join_predictions`),
+    the reference first. All lengths are pooled and whole texts are resampled
+    within each author, on their own in each set, because the sets share no
+    text. ``change`` is the second margin minus the first.
+    """
+    (first, g1), (second, g2) = periods.items()
+    labels = sorted({name for pair in pairs for name in pair})
+    boot = {
+        name: bootstrap_group(g, [f"pred_{s}" for s in labels], "book", n_boot, ("margins", name))
+        for name, g in periods.items()
+    }
+    rows = []
+    for a, b in pairs:
+        for metric, point, reps in (("accuracy", 0, 2), ("macro_f1", 1, 3)):
+            margin: dict[str, float] = {}
+            diff: dict[str, np.ndarray] = {}
+            row: dict = {"a": a, "b": b, "metric": metric}
+            for name in (first, second):
+                pa, pb = boot[name][f"pred_{a}"], boot[name][f"pred_{b}"]
+                margin[name] = float(pb[point] - pa[point])
+                diff[name] = np.asarray(pb[reps]) - np.asarray(pa[reps])
+                lo, hi = _ci(diff[name])
+                row |= {f"{name}_a": pa[point], f"{name}_b": pb[point], f"{name}_margin": margin[name],
+                        f"{name}_lo": lo, f"{name}_hi": hi}
+            change = diff[second] - diff[first]
+            lo, hi = _ci(change)
+            rows.append(row | {"change": margin[second] - margin[first], "change_lo": lo, "change_hi": hi,
+                               "change_p": boot_p(change)})
+    return pd.DataFrame(rows)

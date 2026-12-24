@@ -26,8 +26,9 @@ import argparse
 import hashlib
 import os
 import re
+from datetime import date
 from pathlib import Path
-from typing import Annotated, Any, ClassVar, Literal
+from typing import Annotated, Any, ClassVar, Literal, TypeVar
 
 import yaml
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
@@ -182,6 +183,44 @@ class ImportanceConfig(RunConfig):
         return self
 
 
+class AuthorConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    name: Annotated[str, Field(min_length=1, max_length=100)]
+    site: Literal["zbruc.eu", "tyzhden.ua"]
+    archive: Annotated[str, Field(pattern=r"^[a-z0-9-]{1,64}$")]
+
+
+class SetConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    authors: list[Tag] = Field(min_length=2, max_length=50)
+    chunks_per_author: int = Field(ge=2, le=1000)
+
+
+class UnseenConfig(BaseModel):
+    """Options of ``authorship unseen`` (``runs/unseen.py``): the authors, the two periods and the runs."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    script: Literal["unseen"]
+    authors: dict[Tag, AuthorConfig] = Field(min_length=2, max_length=50)
+    published_after: date
+    read_until: date
+    read_since: date
+    sets: dict[Tag, SetConfig] = Field(min_length=1, max_length=10)
+    lengths: list[Length] = Field(min_length=1, max_length=50)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> UnseenConfig:
+        if not self.read_since < self.read_until < self.published_after:
+            raise ValueError("the dates must be in the order read_since, read_until, published_after")
+        for name, group in self.sets.items():
+            if unknown := [a for a in group.authors if a not in self.authors]:
+                raise ValueError(f"set {name}: unknown author {', '.join(unknown)}")
+        return self
+
+
 def _check_extra_extractors(methods: list[str], languages: list[str]) -> None:
     for method, name in ((m, e) for m in methods for e in METHODS[m].extractors):
         known = EXTRACTORS[name].languages
@@ -195,7 +234,10 @@ def _errors(exc: ValidationError) -> str:
     )
 
 
-def load_config(path: Path, model: type[RunConfig]) -> tuple[RunConfig, dict]:
+ConfigModel = TypeVar("ConfigModel", bound=BaseModel)
+
+
+def load_config(path: Path, model: type[ConfigModel]) -> tuple[ConfigModel, dict]:
     """The validated config in ``path`` and a record of the file (path, sha256)."""
     if not path.is_file():
         raise ValueError(f"{path}: config file not found")

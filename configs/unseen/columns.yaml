@@ -1,0 +1,19 @@
+# results/unseen: texts the neural model cannot have read, and a control it has read (docs/PLAN.md step 5)
+# The authors are a provisional choice. To change one, edit this file, then
+# `authorship unseen collect` and `authorship unseen run` with it.
+script: unseen
+authors:
+  prokhasko: {name: Тарас Прохасько, site: zbruc.eu, archive: "131"}
+  vynnychuk: {name: Юрій Винничук, site: zbruc.eu, archive: "2386"}
+  portnykov: {name: Віталій Портников, site: zbruc.eu, archive: "543"}
+  sodomora: {name: Андрій Содомора, site: zbruc.eu, archive: "64"}
+  makarov: {name: Юрій Макаров, site: tyzhden.ua, archive: makarov-iurij}
+# the weights of Modern-LiBERTa were uploaded on 2025-05-30
+published_after: 2025-05-30
+# the newest web crawl in its training corpus
+read_until: 2024-04-30
+read_since: 2020-01-01
+sets:
+  all: {authors: [prokhasko, vynnychuk, portnykov, sodomora, makarov], chunks_per_author: 40}
+  zbruch: {authors: [prokhasko, vynnychuk, portnykov, sodomora], chunks_per_author: 80}
+lengths: [100, 150, 200, 250, 300, 350, 400]

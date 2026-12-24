@@ -8,7 +8,7 @@ Each command is a module of this package with ``main(argv, prog)``. The
 scripts in the project folder (``python experiment.py`` …) call the same
 ``main``, so both entry points run identical code, and run records, configs
 and MLflow keep naming a command by its script (``Command.script``). Commands
-added after the scripts (``cache``) have no script.
+added after the scripts (``cache``, ``unseen``) have no script.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ COMMANDS: dict[str, Command] = {
     "baselines": Command("baselines", "baselines.py", "baselines and late fusion on the same splits"),
     "importance": Command("importance", "feature_importance.py", "feature-group importance on unseen books"),
     "stats": Command("stats", "stats.py", "bootstrap intervals and tests on saved predictions"),
+    "unseen": Command("unseen", None, "the methods on texts the neural model cannot have read"),
     "textnorm": Command("textnorm", "textnorm.py", "how often each normalization rule fires"),
     "plot": Command("plot", "plot.py", "accuracy-by-length figure"),
     "track": Command("track", "track.py", "MLflow index of the run records (sync, ui)"),

@@ -37,7 +37,7 @@ from authorship import paths
 from authorship.extractors.book_parse import PARSE_SEGMENT_WORDS
 from authorship.extractors.registry import DEFAULT_EXTRACTOR, EXTRACTORS
 from authorship.extractors.stylometrix import PARSE_UNITS
-from authorship.models import BASELINES, FUSIONS, HYBRIDS, METHODS, READABLES, reads_features
+from authorship.models import BASELINES, FUSIONS, HYBRIDS, MASKED, METHODS, READABLES, reads_features
 
 # Application Security Requirement: config files are parsed with
 # yaml.safe_load, capped in size, and validated against strict schemas
@@ -56,7 +56,7 @@ DEFAULT_LENGTHS: tuple[int, ...] = _default_lengths()
 
 
 def _registered(name: str) -> str:
-    known = BASELINES + FUSIONS + HYBRIDS + READABLES
+    known = BASELINES + FUSIONS + HYBRIDS + READABLES + MASKED
     if name not in known:
         raise ValueError(f"unknown method {name!r}; choose from {', '.join(known)}")
     return name
@@ -243,6 +243,9 @@ class TopicsConfig(BaseModel):
 
 
 def _check_extra_extractors(methods: list[str], languages: list[str]) -> None:
+    for method in methods:
+        if any(lang not in METHODS[method].languages for lang in languages):
+            raise ValueError(f"{method} works for one language; use only: {METHODS[method].languages[0]}")
     for method, name in ((m, e) for m in methods for e in METHODS[m].extractors):
         known = EXTRACTORS[name].languages
         if any(lang not in known for lang in languages):

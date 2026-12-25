@@ -86,6 +86,16 @@ def test_counted_tfidf_is_the_char_svm():
     np.testing.assert_allclose(counted, usual)
 
 
+def test_the_masked_method_sees_no_stems_and_only_ukrainian():
+    model = models.METHODS["char_svm_masked"].make()
+    model.fit(["Він читав книгу в школі."] * 2 + ["Чи читала вона книгу?"] * 2, ["a", "a", "b", "b"])
+    grams = model[0].get_feature_names_out()
+    assert "чит" not in grams and "ниг" not in grams and "*гу" in grams
+    with pytest.raises(ValueError, match="one language"):
+        config.BaselinesConfig(script="baselines.py", methods=["char_svm_masked"])
+    assert config.BaselinesConfig(script="baselines.py", only="uk", methods=["char_svm_masked"])
+
+
 # --- configuration and tables --------------------------------------------------
 
 

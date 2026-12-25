@@ -106,7 +106,7 @@ Not planned in advance, so weaker evidence than the five comparisons:
   gives the same answer every time and in milliseconds.
 
 ## Consequences
-- **Every method depends on topic, and the most accurate ones most.** An accuracy
+- **Every method depends on topic,** those without content words least. An accuracy
   measured on familiar topics must not be quoted for a case with a new one.
 - **Which loses more, the neural model or plain n-grams, stays open:** the order
   depends on how topic is measured. The hypothesis of the plan is not confirmed.
@@ -114,13 +114,14 @@ Not planned in advance, so weaker evidence than the five comparisons:
   nothing on mixed topics, lose less than plain n-grams and the neural model on new
   ones, and show no content words: what is left is function words, endings and
   punctuation. This answers the objection that a method recognized the topic,
-  though endings and function words can still follow it a little. Proposed next: put them in place of plain n-grams
-  in the readable base of step 6, and confirm it on the books of step 10.
+  though endings and function words can still follow it a little. Proposed next: put them in
+  place of plain n-grams in the readable base of step 6, and confirm it on the books
+  of step 10.
 - **StyloMetrix has no use for accuracy here either,** by the rule fixed above. It
   stays for its named features.
 - **Learned weights do not protect against a new topic.** The hybrid learns them on
-  training texts, where the neural model is best, and gives it nearly everything. Equal weights for masked n-grams and the neural model were
-  better in `misleading` under both measures; this was tried after the first run.
+  training texts, where the neural model is best, and gives it nearly everything. Equal
+  weights for masked n-grams and the neural model were better in `misleading` under both measures; this was tried after the first run.
 - Limits: five authors, short texts, one chunk per text. Likeness is a matter of
   degree: the farthest texts are far, not on a certified other topic. Own
   texts chosen as far are also the author's least typical ones, so part of

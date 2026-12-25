@@ -460,6 +460,32 @@ def margins(
 
 
 # ---------------------------------------------------------------------------
+# contrasts (runs/topics.py)
+# ---------------------------------------------------------------------------
+
+
+def contrasts(table: pd.DataFrame, sums: dict[str, dict[str, float]], n_boot: int) -> pd.DataFrame:
+    """Weighted sums of the accuracies (and macro-F1 scores) of prediction columns, with intervals over whole texts.
+
+    ``sums`` names each one: ``{"loss": {"a": 1, "b": -1}}`` is the accuracy of
+    ``pred_a`` minus that of ``pred_b``. Every column is scored on the same
+    resamples, so the differences are paired.
+    """
+    columns = sorted({c for weights in sums.values() for c in weights})
+    boot = bootstrap_group(table, [f"pred_{c}" for c in columns], "book", n_boot, ("contrasts",))
+    rows = []
+    for name, weights in sums.items():
+        row: dict = {"name": name}
+        for metric, point, reps in (("accuracy", 0, 2), ("macro_f1", 1, 3)):
+            value = sum(w * float(boot[f"pred_{c}"][point]) for c, w in weights.items())
+            draws = np.sum([w * np.asarray(boot[f"pred_{c}"][reps]) for c, w in weights.items()], axis=0)
+            lo, hi = _ci(draws)
+            row |= {metric: value, f"{metric}_lo": lo, f"{metric}_hi": hi, f"{metric}_p": boot_p(draws)}
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
 # explanations and probabilities (runs/explain.py)
 # ---------------------------------------------------------------------------
 

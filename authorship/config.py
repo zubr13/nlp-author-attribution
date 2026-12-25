@@ -222,6 +222,24 @@ class UnseenConfig(BaseModel):
         return self
 
 
+class TopicsConfig(BaseModel):
+    """Options of ``authorship topics`` (``runs/topics.py``)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    script: Literal["topics"]
+    lengths: list[Length] = Field(min_length=1, max_length=50)
+    pool: int = Field(ge=6, le=1000)  # texts drawn per author; a third of them is the training set
+    topics: dict[Tag, str] = Field(min_length=2, max_length=20)  # words separated by spaces
+
+    @field_validator("pool")
+    @classmethod
+    def _thirds(cls, value: int) -> int:
+        if value % 3:
+            raise ValueError("pool must be a multiple of 3")
+        return value
+
+
 def _check_extra_extractors(methods: list[str], languages: list[str]) -> None:
     for method, name in ((m, e) for m in methods for e in METHODS[m].extractors):
         known = EXTRACTORS[name].languages

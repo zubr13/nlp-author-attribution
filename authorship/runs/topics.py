@@ -97,6 +97,10 @@ METHODS: dict[str, tuple[Callable[[], Any], str | None]] = {
         _hybrid(("char_svm_masked", "masked", _counted_svm_proba), ("logreg", "style_no_names", models._logreg), NEURAL),
         None,
     ),
+    # added after the first run (ADR 0029): the same weight for both, because the learned weights follow the neural model
+    "masked_neural_mean": (
+        partial(LateFusion, (("char_svm_masked", "masked", _counted_svm_proba), NEURAL), "mean"), None,
+    ),
 }
 
 
@@ -160,6 +164,13 @@ def count(config: TopicsConfig) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 
+def neural_likeness(vectors: np.ndarray) -> np.ndarray:
+    """The cosine between embeddings, less their mean: a second measure, on which n-grams have no part."""
+    centred = vectors - vectors.mean(axis=0)
+    centred /= np.linalg.norm(centred, axis=1, keepdims=True)
+    return centred @ centred.T
+
+
 def likeness(texts: list[str]) -> np.ndarray:
     """How alike every two texts are in topic, from 0 to 1."""
     vectors = TfidfVectorizer(analyzer=content_lemmas, min_df=2, sublinear_tf=True).fit_transform(texts)
@@ -190,7 +201,7 @@ class Data:
     inputs: dict[str, Any]
 
 
-def answer(row: int, data: Data, pool: int, length: int) -> dict:
+def answer(row: int, data: Data, pool: int, length: int, methods: list[str]) -> dict:
     """Every method's answer for one text under every condition."""
     authors = np.array([s.author for s in data.samples])
     books = np.array([s.book for s in data.samples])
@@ -204,14 +215,15 @@ def answer(row: int, data: Data, pool: int, length: int) -> dict:
         out[f"likeness_others_{condition}"] = round(float(np.mean(list(mean.values()))), 4)
         out[f"closest_{condition}"] = max(mean, key=lambda a: mean[a])
         train = np.concatenate(list(rows.values()))
-        for label, (make, name) in METHODS.items():
+        for label in methods:
+            make, name = METHODS[label]
             x = Blocks(data.inputs, books) if name is None else data.inputs[name]
             model = make().fit(x[train], authors[train])
             out[f"pred_{condition}_{label}"] = model.predict(x[[row]])[0]
     return out
 
 
-def _data(length: int, texts: pd.DataFrame, args: argparse.Namespace) -> tuple[Data, dict]:
+def _data(length: int, texts: pd.DataFrame, by: str, args: argparse.Namespace) -> tuple[Data, dict]:
     """The chunks of ``length`` words and their vectors, extracted if they are missing."""
     samples: list[Sample] = []
     for (period, author), group in texts.groupby(["period", "author"]):
@@ -238,63 +250,70 @@ def _data(length: int, texts: pd.DataFrame, args: argparse.Namespace) -> tuple[D
         "neural": neural[valid],
     }
     text_of = texts.set_index(["author", "book"])["text"]
-    return Data(kept, likeness([text_of[s.author, s.book] for s in kept]), inputs), {n: s.record() for n, s in specs.items()}
+    alike = neural_likeness(neural[valid]) if by == "neural" else likeness([text_of[s.author, s.book] for s in kept])
+    return Data(kept, alike, inputs), {n: s.record() for n, s in specs.items()}
 
 
 def tables(predictions: pd.DataFrame, n_boot: int) -> dict[str, pd.DataFrame]:
     """The summaries that follow from ``predictions.csv``."""
-    accuracy = contrasts(predictions, {f"{c} {m}": {f"{c}_{m}": 1} for c in CONDITIONS for m in METHODS}, n_boot)
+    methods = [m for m in METHODS if f"pred_random_{m}" in predictions]
+    sums = {name: w for name, w in COMPARISONS.items() if all(f"pred_{c}" in predictions for c in w)}
+    accuracy = contrasts(predictions, {f"{c} {m}": {f"{c}_{m}": 1} for c in CONDITIONS for m in methods}, n_boot)
     accuracy = accuracy.drop(columns=["accuracy_p", "macro_f1_p"])
     accuracy[["condition", "method"]] = accuracy.pop("name").str.split(" ", expand=True)
     accuracy = accuracy[["condition", "method", *accuracy.columns[:-2]]]
 
-    losses = contrasts(predictions, {m: _loss(m) for m in METHODS}, n_boot).rename(columns={"name": "method"})
+    losses = contrasts(predictions, {m: _loss(m) for m in methods}, n_boot).rename(columns={"name": "method"})
     follow = []
-    for m in METHODS:
+    for m in methods:
         wrong = predictions[predictions[f"pred_misleading_{m}"] != predictions["author"]]
         follow.append({"errors": len(wrong),
                        "errors_to_closest": float((wrong[f"pred_misleading_{m}"] == wrong["closest_misleading"]).mean())})
     losses = pd.concat([losses, pd.DataFrame(follow)], axis=1)
 
-    comparisons = contrasts(predictions, COMPARISONS, n_boot).rename(columns={"name": "comparison"})
+    comparisons = contrasts(predictions, sums, n_boot).rename(columns={"name": "comparison"})
     comparisons["accuracy_p_holm"] = holm(comparisons["accuracy_p"])
 
     alike = predictions.groupby("author")[[c for c in predictions if c.startswith("likeness_")]].mean()
     by_author = pd.DataFrame([
         {"condition": c, "method": m}
         | (predictions[f"pred_{c}_{m}"] == predictions["author"]).groupby(predictions["author"]).mean().to_dict()
-        for c in CONDITIONS for m in METHODS
+        for c in CONDITIONS for m in methods
     ])
     return {"accuracy.csv": accuracy, "losses.csv": losses, "comparisons.csv": comparisons,
             "by_author.csv": by_author, "likeness.csv": alike.reset_index()}
 
 
 def run(config: TopicsConfig, args: argparse.Namespace, record: dict) -> int:
-    """``predictions.csv`` and its summaries in ``results/topics/``."""
+    """``predictions.csv`` and its summaries in ``results/topics/<likeness>/``."""
+    methods = config.methods or list(METHODS)
+    if unknown := [m for m in methods if m not in METHODS]:
+        raise SystemExit(f"unknown method {', '.join(unknown)}; choose from {', '.join(METHODS)}")
+    out = paths.TOPICS_DIR / config.likeness
     seed_everything()
     texts = _texts()
     found: list[dict] = []
     extractors: dict = {}
     for length in config.lengths:
-        data, extractors = _data(length, texts, args)
+        data, extractors = _data(length, texts, config.likeness, args)
         log.info("=== length %d: %d texts ===", length, len(data.samples))
         with cache.environment(cache.worker_threads(args.workers)):
             found += Parallel(n_jobs=args.workers, verbose=5)(
-                delayed(answer)(row, data, config.pool, length) for row in range(len(data.samples))
+                delayed(answer)(row, data, config.pool, length, methods) for row in range(len(data.samples))
             )
     predictions = pd.DataFrame(found)
     written = {"predictions.csv": predictions} | tables(predictions, N_BOOT)
-    paths.TOPICS_DIR.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for name, frame in written.items():
-        frame.to_csv(paths.TOPICS_DIR / name, index=False)
+        frame.to_csv(out / name, index=False)
     tracking.save_record(
-        paths.TOPICS_DIR / "run.json",
+        out / "run.json",
         record | {
             "corpus": {"corpus_version": columns.load_manifest()["corpus_version"]},
             "extractors": extractors,
             "settings": {"random_seed": RANDOM_SEED, "n_boot": N_BOOT, "conditions": CONDITIONS,
                          "topic_features": sorted(TOPIC_FEATURES),
-                         "models": {m: models.model_settings(make()) for m, (make, _) in METHODS.items()}},
+                         "models": {m: models.model_settings(METHODS[m][0]()) for m in methods}},
             "outputs": list(written),
         },
         args.mlflow,

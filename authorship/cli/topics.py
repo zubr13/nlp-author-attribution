@@ -2,10 +2,11 @@
 
     authorship topics count --config configs/topics/columns.yaml
     authorship topics run --config configs/topics/columns.yaml
+    authorship topics run --config configs/topics/neural_likeness.yaml
 
 ``count`` shows how many texts every author has on a few broad topics
 (``results/topics/counts.csv``). ``run`` tests every column with training texts
-that are close to it in topic or far from it, and writes ``results/topics/``.
+that are close to it in topic or far from it, and writes ``results/topics/<likeness>/``.
 Both read the texts of ``authorship unseen collect``.
 """
 
@@ -37,6 +38,8 @@ def main(argv: list[str] | None = None, prog: str | None = None) -> int:
     except ValueError as exc:
         p.error(str(exc))
     if args.action == "count":
+        if not settings.topics:
+            p.error("this config names no topics to count")
         topics.count(settings)
         return 0
     record = run_record.start("topics", argv) | {

@@ -94,6 +94,11 @@ def test_the_committed_config():
     assert settings.pool == 45 and len(settings.topics) == 3
 
 
+def test_the_check_config_uses_known_methods():
+    settings, _ = config.load_config(CONFIG.with_name("neural_likeness.yaml"), config.TopicsConfig)
+    assert set(settings.methods) <= set(topics.METHODS) and settings.likeness == "neural"
+
+
 def test_the_pool_has_to_split_into_thirds():
     with pytest.raises(ValueError, match="multiple of 3"):
         config.TopicsConfig(script="topics", lengths=[100], pool=10, topics={"a": "x", "b": "y"})
@@ -146,11 +151,25 @@ def synthetic_columns(tmp_path, results_dirs, monkeypatch):
     monkeypatch.setattr(topics, "N_BOOT", 50)
 
 
+def test_an_unknown_method_is_an_error(synthetic_columns):
+    settings = config.TopicsConfig(script="topics", lengths=[100], pool=9, methods=["nothing"])
+    with pytest.raises(SystemExit, match="unknown method"):
+        topics.run(settings, argparse.Namespace(workers=1, device="cpu", mlflow=False), {})
+
+
+def test_run_with_another_likeness_and_fewer_methods(results_dirs, synthetic_columns):
+    settings = config.TopicsConfig(script="topics", lengths=[100], pool=9, likeness="neural", methods=["neural", "char_svm"])
+    assert topics.run(settings, argparse.Namespace(workers=1, device="cpu", mlflow=False), {}) == 0
+    out = results_dirs / "topics" / "neural"
+    assert set(pd.read_csv(out / "losses.csv")["method"]) == {"neural", "char_svm"}
+    assert list(pd.read_csv(out / "comparisons.csv")["comparison"]) == ["loss: neural - char_svm"]
+
+
 def test_run_tests_every_text_under_every_condition(results_dirs, synthetic_columns):
-    settings = config.TopicsConfig(script="topics", lengths=[100], pool=9, topics={"a": "road", "b": "house"})
+    settings = config.TopicsConfig(script="topics", lengths=[100], pool=9)
     args = argparse.Namespace(workers=1, device="cpu", mlflow=False)
     assert topics.run(settings, args, {"script": "topics"}) == 0
-    out = results_dirs / "topics"
+    out = results_dirs / "topics" / "words"
     table = pd.read_csv(out / "predictions.csv")
     assert len(table) == 24 and table["book"].is_unique
     assert (table["likeness_own_known"] >= table["likeness_own_new"]).all()
@@ -163,7 +182,9 @@ def test_run_tests_every_text_under_every_condition(results_dirs, synthetic_colu
 
 
 @pytest.mark.slow
-def test_committed_tables_follow_from_the_committed_predictions():
+@pytest.mark.parametrize("likeness", ["words", "neural"])
+def test_committed_tables_follow_from_the_committed_predictions(likeness):
     """The texts are not in the repository, but the numbers can be recomputed from the predictions."""
-    for name, table in topics.tables(pd.read_csv(paths.TOPICS_DIR / "predictions.csv"), stats.N_BOOT).items():
-        pd.testing.assert_frame_equal(table.reset_index(drop=True), pd.read_csv(paths.TOPICS_DIR / name))
+    folder = paths.TOPICS_DIR / likeness
+    for name, table in topics.tables(pd.read_csv(folder / "predictions.csv"), stats.N_BOOT).items():
+        pd.testing.assert_frame_equal(table.reset_index(drop=True), pd.read_csv(folder / name))

@@ -230,7 +230,9 @@ class TopicsConfig(BaseModel):
     script: Literal["topics"]
     lengths: list[Length] = Field(min_length=1, max_length=50)
     pool: int = Field(ge=6, le=1000)  # texts drawn per author; a third of them is the training set
-    topics: dict[Tag, str] = Field(min_length=2, max_length=20)  # words separated by spaces
+    likeness: Literal["words", "neural"] = "words"  # what makes two texts alike in topic; also the results folder
+    methods: list[Tag] = Field(default_factory=list, max_length=50)  # of runs/topics.py; empty: all
+    topics: dict[Tag, str] = Field(default_factory=dict, max_length=20)  # words separated by spaces, for `count`
 
     @field_validator("pool")
     @classmethod

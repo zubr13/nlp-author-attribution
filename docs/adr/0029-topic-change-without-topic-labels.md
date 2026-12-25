@@ -193,4 +193,7 @@ By chance 25% of the errors would go to the closest author.
   (0.33 for the char SVM, 0.56 for masked n-grams) and Sodomora the easiest (0.97 and 0.98).
 - **Cost:** 35 minutes for the main run and 5 for the check, on 4 CPUs. A repeated
   run gave identical predictions.
-- **Cost of the change** (`se-quality acdca34..`): @@SE@@
+- **Cost of the change** (`se-quality acdca34..`): three new modules (masking, the run
+  and its command) and one new test file. Outside them, 8 files in `authorship/`
+  changed, no layer violation. Masked n-grams on the books took one entry in
+  `models.METHODS`, plus a field for the languages a method works for.

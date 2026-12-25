@@ -17,7 +17,7 @@ moves here in step 14.
 - `stats.contrasts`: any weighted sum of accuracies with a paired interval.
 - The five main comparisons were committed before the first run. A second measure of
   likeness and one combination were added after it and are marked so.
-- @@TESTS@@ new test functions; one is slow and recomputes the tables from the predictions.
+- 19 new test functions; one is slow and recomputes the tables from the predictions.
 
 | Accuracy, 200 and 400 words | Mixed topics | Topic misleads | Loss |
 |---|---:|---:|---:|
@@ -33,7 +33,17 @@ than both holds either way.
 
 **Footprint** (`se-quality acdca34..`):
 
-@@FOOT@@
+| Where | Files | Lines added | Lines removed |
+|---|---:|---:|---:|
+| code (3 new modules, 8 changed files) | 11 | +530 | −13 |
+| tests | 3 | +212 | −3 |
+| config | 3 | +36 | −0 |
+
+| Metric | Before | After |
+|---|---:|---:|
+| Modules in `authorship/` | 56 | 59 |
+| Fast tests | 369 | 396 |
+| Layer violations | 0 | 0 |
 
 ## 6 Explainable decisions (2026-12-24)
 

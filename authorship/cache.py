@@ -84,7 +84,7 @@ def worker_threads(workers: int) -> dict[str, str]:
 
 
 @contextmanager
-def _environment(values: dict[str, str]) -> Iterator[None]:
+def environment(values: dict[str, str]) -> Iterator[None]:
     """``values`` in ``os.environ``, which spawned processes inherit, until the block ends."""
     before = {name: os.environ.get(name) for name in values}
     os.environ.update(values)
@@ -143,7 +143,7 @@ def fill(extractor: Extractor, samples: list[Sample], workers: int) -> None:
     import multiprocessing
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
-    with _environment(worker_threads(workers)), ProcessPoolExecutor(
+    with environment(worker_threads(workers)), ProcessPoolExecutor(
         workers,
         mp_context=multiprocessing.get_context("spawn"),
         initializer=initializer,

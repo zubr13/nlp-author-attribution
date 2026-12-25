@@ -12,7 +12,7 @@ from authorship import splits
 from sklearn.linear_model import LogisticRegression
 
 from authorship.evaluation import evaluate, model_inputs, nan_report
-from authorship.models import BASELINES, FUSIONS, HYBRIDS, METHODS, BurrowsDelta
+from authorship.models import BASELINES, FUSIONS, HYBRIDS, METHODS, READABLES, BurrowsDelta
 from authorship.preprocessing.chunks import build_samples, text_key
 from authorship.splits import load_or_build_split
 
@@ -138,9 +138,9 @@ def test_every_method_runs_on_a_saved_split(samples, name):
 
 
 def test_the_method_groups_are_the_registry_without_the_random_forest():
-    assert {*BASELINES, *FUSIONS, *HYBRIDS} == set(METHODS) - {"random_forest"}
-    assert {METHODS[m].input for m in FUSIONS + HYBRIDS} == {"blocks"}
-    assert [m for m in METHODS if METHODS[m].extractors] == list(HYBRIDS)
+    assert {*BASELINES, *FUSIONS, *HYBRIDS, *READABLES} == set(METHODS) - {"random_forest"}
+    assert {METHODS[m].input for m in FUSIONS + HYBRIDS + READABLES} == {"blocks"}
+    assert [m for m in METHODS if METHODS[m].extractors] == [*HYBRIDS, "readable_neural", "readable_gated"]
 
 
 @pytest.mark.parametrize("mode", ["within_book", "cross_book"])

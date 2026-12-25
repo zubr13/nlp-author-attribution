@@ -26,6 +26,7 @@ IMPORTANCE_DIR = RESULTS_DIR / "importance"
 STATS_DIR = RESULTS_DIR / "stats"
 NORMALIZATION_DIR = RESULTS_DIR / "normalization"
 UNSEEN_DIR = RESULTS_DIR / "unseen"
+EXPLAIN_DIR = RESULTS_DIR / "explain"
 MLFLOW_DIR = RESULTS_DIR / "mlflow"
 
 

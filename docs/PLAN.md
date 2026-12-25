@@ -62,7 +62,7 @@ changes, which is a known weak point of neural models (see Context).
 | 3 Neural extractor (Modern-LiBERTa) | done |
 | 4 Hybrid fusion | done; the success criterion is not met yet |
 | 5 Check on texts the neural model has not seen | done with a provisional list of authors |
-| 6 Explainable decisions | todo |
+| 6 Explainable decisions | done; the readable base costs more accuracy than allowed in advance |
 | 7 Topic change | todo |
 | 8 Ukrainian-specific features (proposed) | todo |
 | 9 Dependency refresh | todo |
@@ -166,6 +166,7 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - **What the user sees:** the n-grams and grammatical features that point to the chosen author and against the second one, with example passages from the known texts, and a mark when the neural model changed the answer.
 - **Is the explanation true?** Remove the features it names from the text and check that the decision weakens more than after removing random ones. An explanation that fails this is not shown.
 - **Evidence:** `cross_book` accuracy and macro-F1 of the base alone, the base with the correction, and the hybrid of step 4; the share of decisions explained by the base; the removal test; calibration of the probabilities.
+- **Result (ADR 0028):** every decision is now an exact sum over n-grams, StyloMetrix features and the neural model, and 70% of them do without the neural model. Accuracy is 0.883, against 0.897 for the hybrid; 0.01 was the loss accepted in advance, so the goal is not met. The base is weaker than n-grams alone (0.858 against 0.877), because StyloMetrix does not carry over to new books. On long texts the rule corrects too rarely.
 
 ### 7. Topic change
 - **Hypothesis:** the neural model loses more than n-grams and grammatical features when an author writes about something new, and combining them reduces the loss. English work supports the first half: when topics were swapped between authors, pre-trained models gave 34–47% of the texts to an author who had written on that topic in training, character n-grams 23%, and stylometric features with part-of-speech n-grams 12% (Altakrori et al., [arXiv:2104.08530](https://arxiv.org/abs/2104.08530)). It has not been tested here for Ukrainian.
@@ -196,6 +197,7 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - The Ukrainian corpus (0.7M words, 3 cross-book rounds) is smaller than the English one (2.6M words, 4 rounds), and NOTES §3.1 lists confounds (genre mix, fewer test chunks at long lengths).
 - Add Ukrainian authors and books from Wikisource through `corpus/books.py` and the existing downloader, with genre metadata. The goal is ≥4 books per author and more authors, giving the 15-candidate pool that §8's author draws need.
 - Every text gets a topic label, and authors are chosen so that some share topics (step 7).
+- Remove what an editor or a website wrote. The explanations of step 6 found it: three of the five Lesia Ukrainka texts end with notes on the edition or a licence line (two of them are short stories of about 1,000 words each), and footnote marks (↑) are n-grams of other authors.
 - New `corpus_version`; rerun the Ukrainian results.
 
 ### 11. Strength of evidence for investigations (proposed)

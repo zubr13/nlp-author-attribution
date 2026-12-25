@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from sklearn.linear_model import LogisticRegression
 
-from authorship.fusion import STRATEGIES, Blocks, LateFusion, _simplex
+from authorship.fusion import STRATEGIES, Blocks, LateFusion, _simplex, inner_folds
 from authorship.models import FUSION_BLOCKS, HYBRID_BLOCKS, HYBRIDS, METHODS, PlattSVM, model_settings
 
 AUTHORS = np.array(["a", "b", "c"])
@@ -48,9 +48,7 @@ def test_simplex_grid_sums_to_one_and_starts_even():
 def test_inner_folds_keep_books_whole(groups):
     X, y = data()
     X = X if groups else Blocks(X.inputs)
-    model = LateFusion(BLOCKS, "stacking")
-    model.classes_ = AUTHORS
-    folds = list(model._inner_folds(X, y))
+    folds = inner_folds(X, y, 3)
     assert len(folds) == 3
     for train, test in folds:
         assert set(y[test]) == set(y[train]) == set(AUTHORS)

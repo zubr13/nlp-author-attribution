@@ -457,3 +457,38 @@ def margins(
             rows.append(row | {"change": margin[second] - margin[first], "change_lo": lo, "change_hi": hi,
                                "change_p": boot_p(change)})
     return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
+# explanations and probabilities (runs/explain.py)
+# ---------------------------------------------------------------------------
+
+
+def clustered_mean(values: pd.Series, clusters: pd.Series, strata: pd.Series, seed_key: tuple) -> tuple[float, float, float]:
+    """The mean of ``values`` and its interval, resampling whole clusters (books) within each stratum (author)."""
+    g = pd.DataFrame({"value": values, "book": clusters, "author": strata}).reset_index(drop=True)
+    cid, stratum = _clusters(g, "book")
+    sums = np.bincount(cid, weights=g["value"])
+    counts = np.bincount(cid)
+    w = _weights(stratum, N_BOOT, np.random.default_rng(stable_seed("stats", "mean", *seed_key)))
+    low, high = _ci((w @ sums) / (w @ counts))
+    return float(g["value"].mean()), low, high
+
+
+def calibration(probabilities: pd.DataFrame, bins: int = 10) -> pd.DataFrame:
+    """How far the probabilities of every method can be believed, all lengths pooled.
+
+    ``probabilities`` has one row per method and test chunk: ``top`` (the
+    probability of the chosen author), ``right``, ``truth`` (that of the true
+    one) and ``squared`` (the Brier score of the chunk). ``ece`` is the
+    expected calibration error: the mean gap between ``top`` and the accuracy,
+    over ``bins`` equal bins of ``top``.
+    """
+    rows = []
+    for method, g in probabilities.groupby("method", sort=False):
+        bin_of = np.minimum((g["top"] * bins).astype(int), bins - 1)
+        gaps = g.groupby(bin_of)[["top", "right"]].sum()
+        rows.append({"method": method, "n": len(g), "accuracy": g["right"].mean(), "mean_top": g["top"].mean(),
+                     "log_loss": float(-np.log(g["truth"].clip(1e-12)).mean()), "brier": g["squared"].mean(),
+                     "ece": float((gaps["top"] - gaps["right"]).abs().sum() / len(g))})
+    return pd.DataFrame(rows)

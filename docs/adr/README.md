@@ -40,6 +40,7 @@ corpus run through the same pipeline.
 | [0025](0025-neural-extractor.md) | A neural extractor: frozen Modern-LiBERTa embeddings behind the Extractor protocol | 2026-12-22 | plan 3 |
 | [0026](0026-three-block-hybrid.md) | The hybrid: neural embeddings as a third fusion block, StyloMetrix kept to explain | 2026-12-23 | plan 4 |
 | [0027](0027-texts-the-encoder-has-not-seen.md) | Texts the encoder cannot have read, next to texts it has read | 2026-12-24 | plan 5 |
+| [0028](0028-readable-base-neural-correction.md) | Decisions as a sum: a readable base, corrected by the neural model | 2026-12-24 | plan 6 |
 
 ## Decisions and quality attributes
 
@@ -75,6 +76,7 @@ Attributes as defined in [docs/quality-model.md](../quality-model.md).
 | 0025 | ● | | | ● | ○ | ● | | | ○ |
 | 0026 | ● | | | | | | | ○ | ● |
 | 0027 | | | | ○ | | ○ | | | ● |
+| 0028 | ○ | | ○ | | | | | ● | ● |
 
 \* **Validity** of the evaluation (that the measured accuracy means what it
 claims): a property of the method rather than an ISO/IEC 25010

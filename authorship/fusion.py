@@ -119,6 +119,20 @@ def _book_folds(books: dict[str, list[str]], groups: np.ndarray, k: int) -> list
     return [(np.flatnonzero(fold != i), np.flatnonzero(fold == i)) for i in range(k)]
 
 
+def inner_folds(X: Blocks, y: np.ndarray, folds: int) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(train, test) row indices of at most ``folds`` folds; with books, each one tests whole books of every author."""
+    if X.groups is not None:
+        books = {a: sorted(set(X.groups[y == a])) for a in np.unique(y)}
+        k = min(folds, min(len(b) for b in books.values()))
+        if k >= 2:
+            return _book_folds(books, X.groups, k)
+        log.warning("an author has one training book: fusion's inner folds split chunks, not books")
+    k = min(folds, int(np.unique(y, return_counts=True)[1].min()))
+    if k < 2:
+        raise ValueError("this fusion needs at least 2 chunks per author for its inner folds")
+    return list(StratifiedKFold(k, shuffle=True, random_state=RANDOM_SEED).split(np.zeros(len(y)), y))
+
+
 def _clip(p: np.ndarray) -> np.ndarray:
     p = np.clip(p, 1e-12, 1.0)
     return p / p.sum(axis=1, keepdims=True)
@@ -141,23 +155,10 @@ class LateFusion(ClassifierMixin, BaseEstimator):
     def _fit_blocks(self, X: Blocks, y: np.ndarray) -> list:
         return [make().fit(X.inputs[name], y) for _, name, make in self.blocks]
 
-    def _inner_folds(self, X: Blocks, y: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
-        """(train, test) row indices; with books, each fold tests whole books of every author."""
-        if X.groups is not None:
-            books = {a: sorted(set(X.groups[y == a])) for a in self.classes_}
-            k = min(self.inner_folds, min(len(b) for b in books.values()))
-            if k >= 2:
-                return _book_folds(books, X.groups, k)
-            log.warning("an author has one training book: fusion's inner folds split chunks, not books")
-        k = min(self.inner_folds, int(np.unique(y, return_counts=True)[1].min()))
-        if k < 2:
-            raise ValueError(f"the {self.strategy} strategy needs at least 2 chunks per author for its inner folds")
-        return list(StratifiedKFold(k, shuffle=True, random_state=RANDOM_SEED).split(np.zeros(len(y)), y))
-
     def _oof(self, X: Blocks, y: np.ndarray) -> list[np.ndarray]:
         """Out-of-fold probabilities of every block on the training rows."""
         oof = [np.zeros((len(y), len(self.classes_))) for _ in self.blocks]
-        for inner_train, inner_test in self._inner_folds(X, y):
+        for inner_train, inner_test in inner_folds(X, y, self.inner_folds):
             models = self._fit_blocks(X[inner_train], y[inner_train])
             for i, (model, (_, name, _)) in enumerate(zip(models, self.blocks, strict=True)):
                 oof[i][inner_test] = self._proba(model, X.inputs[name][inner_test])

@@ -183,7 +183,12 @@ still work.
 
 Baseline: group importance exists for research runs
 (`authorship/interpretation.py`, `feature_importance.py`) but is not
-available for a single text.
+available for a single text. After step 6 (ADR 0028) it is, for the `readable`
+methods: 70% of the decisions rest on readable features alone. Without the words an explanation
+names, the lead over the second author falls by 1.61 (log-odds), without random
+ones by 0.17.
+The names of the StyloMetrix features are still English, and
+the command for a new text comes with step 16.
 
 ### 9. Validity of the evaluation (functional correctness)
 

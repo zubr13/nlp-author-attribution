@@ -295,9 +295,11 @@ experiment:
 | `baselines/fusion.yaml` | `results/baselines/fusion_{mean,weighted,stacking}/` |
 | `baselines/hybrid.yaml` | `results/baselines/hybrid_*/` |
 | `baselines/readable.yaml` | `results/baselines/readable*/` |
+| `baselines/masked.yaml` | `results/baselines/char_svm_masked/` |
 | `feature_importance/cross_book.yaml` | `results/importance/cross_book/` |
 | `feature_importance/hybrid.yaml` | `results/importance/cross_book/hybrid_weighted/` |
 | `unseen/columns.yaml` | `results/unseen/` |
+| `topics/columns.yaml`, `topics/neural_likeness.yaml` | `results/topics/words/`, `results/topics/neural/` |
 
 ```yaml
 # configs/experiment/uk_no_pos.yaml
@@ -768,6 +770,40 @@ magazine there is none (+0.012 on both). So a large advantage from prior
 reading is ruled out for columns. A small one is not, and novels, which are
 online in many copies, may differ: 9 of our 22 Ukrainian books are listed in
 Kobza (`results/unseen/books_in_corpus.csv`).
+
+## When the topic changes
+
+```bash
+authorship topics count --config configs/topics/columns.yaml          # which topics the authors share
+authorship topics run --config configs/topics/columns.yaml            # about 35 min on 4 CPUs
+authorship topics run --config configs/topics/neural_likeness.yaml    # the check, about 5 min
+authorship baselines --config configs/baselines/masked.yaml           # n-grams without word stems, on the books
+```
+
+Does a method know the author, or the topic? Each magazine column is tested with
+training texts that are close to it in topic or far from it
+([ADR 0029](docs/adr/0029-topic-change-without-topic-labels.md)). In the hardest
+condition (`misleading`) the author's own training texts are far from it and
+everybody else's are close. `char_svm_masked` is the char SVM on texts whose content words
+have lost their stems: "у великій хаті" becomes "у *ій *ті".
+
+**Result** (558 columns by five authors, 200 and 400 words):
+
+| Method | Mixed topics (`random`) | `misleading` |
+| ------ | ----------------------: | -----------: |
+| Char SVM | 0.925 | 0.577 |
+| Modern-LiBERTa | 0.967 | 0.777 |
+| Hybrid, weighted | 0.968 | 0.778 |
+| StyloMetrix | 0.842 | 0.717 |
+| Char SVM without word stems | 0.923 | 0.801 |
+| The last one and Modern-LiBERTa, equal weights | 0.974 | 0.838 |
+
+Every method depends on topic. N-grams without word stems lose nothing on mixed
+topics and much less than plain ones when the topic misleads. Which loses more, the
+neural model or plain n-grams, depends on how likeness of topic is measured. StyloMetrix
+does not raise the accuracy of the hybrid here either. The last row was added
+after the first run. On unseen books, n-grams without stems are as accurate as
+plain ones (0.878 and 0.877 over 19 lengths).
 
 ## Text normalization
 

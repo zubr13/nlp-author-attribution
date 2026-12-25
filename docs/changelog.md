@@ -4,6 +4,37 @@ One entry per step of `docs/PLAN.md`, with its measured effect (see
 `docs/quality-model.md`). The history before the plan (NOTES.md §9–§25)
 moves here in step 14.
 
+## 7 Topic change (2026-12-25)
+
+**Targets:** validity, transparency. ADR 0029.
+
+- `authorship topics count|run`: which topics the authors share, and what every
+  method loses when its training texts are far from the test text in topic
+  (`results/topics/`). The columns do not allow a test on labelled topics.
+- `authorship/preprocessing/masking.py`: Ukrainian texts without the stems of
+  content words, and as grammatical tags.
+- `char_svm_masked`, a method for the books too (`configs/baselines/masked.yaml`).
+- `stats.contrasts`: any weighted sum of accuracies with a paired interval.
+- The five main comparisons were committed before the first run. A second measure of
+  likeness and one combination were added after it and are marked so.
+- @@TESTS@@ new test functions; one is slow and recomputes the tables from the predictions.
+
+| Accuracy, 200 and 400 words | Mixed topics | Topic misleads | Loss |
+|---|---:|---:|---:|
+| Neural, logistic regression | 0.967 | 0.777 | 0.191 |
+| Hybrid, weighted | 0.968 | 0.778 | 0.191 |
+| Char SVM | 0.925 | 0.577 | 0.348 |
+| Char SVM without word stems | 0.923 | 0.801 | 0.122 |
+| StyloMetrix, logistic regression | 0.842 | 0.717 | 0.125 |
+
+That neural models lose more than n-grams is not confirmed: with likeness measured by the
+neural model itself the order turns round. That n-grams without stems lose less
+than both holds either way.
+
+**Footprint** (`se-quality acdca34..`):
+
+@@FOOT@@
+
 ## 6 Explainable decisions (2026-12-24)
 
 **Targets:** transparency, validity. ADR 0028.

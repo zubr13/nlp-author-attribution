@@ -118,7 +118,7 @@ and CI fetches it and reproduces the committed results exactly on every
 push, closing the gap above.
 
 After step 5 (ADR 0027) there is one exception: the results in
-`results/unseen/` rest on copyrighted texts that are not published. CI
+`results/unseen/` (and, after step 7, `results/topics/`) rest on copyrighted texts that are not published. CI
 recomputes their tables from the committed predictions, and the manifest has the
 link and checksum of every text, but the predictions themselves can only be
 repeated by collecting the texts again.
@@ -201,6 +201,10 @@ Baseline: cross_book holds out whole books, reprinted text is excluded (143
 UK test chunks), normalization tests the typography concern, and every
 comparison uses saved splits with McNemar, Wilcoxon and Friedman tests
 (ADRs 0002, 0005, 0009, 0010).
+
+After step 7 (ADR 0029): a reviewer can also ask whether a method recognizes the
+topic and not the author. Every method is tested with training texts close to
+the test text in topic and far from it, with the same amount of training text.
 
 ## Which plan step targets which attribute
 

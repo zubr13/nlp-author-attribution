@@ -63,7 +63,7 @@ changes, which is a known weak point of neural models (see Context).
 | 4 Hybrid fusion | done; the success criterion is not met yet |
 | 5 Check on texts the neural model has not seen | done with a provisional list of authors |
 | 6 Explainable decisions | done; the readable base costs more accuracy than allowed in advance |
-| 7 Topic change | todo |
+| 7 Topic change | done without topic labels; a test on labelled topics needs step 10 |
 | 8 Ukrainian-specific features (proposed) | todo |
 | 9 Dependency refresh | todo |
 | 10 Ukrainian corpus growth | todo |
@@ -176,6 +176,8 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 - **Improvements to compare:** n-grams with content words and names masked (only function words, endings and punctuation stay), StyloMetrix without its lexical groups, part-of-speech n-grams, and fusion weights learned on held-out topics.
 - **Risk:** an author's topics and style are tied together, and too few authors may share topics. If the columns do not allow the test, it moves after step 10, where topics become a criterion for choosing texts.
 - **Evidence:** the loss of accuracy and macro-F1 from known to new topics per method, with intervals over whole texts; the share of errors that follow the topic.
+- **Result (ADR 0029):** the columns do not allow a test on labelled topics, because no topic has enough texts by all five authors. Instead, every text is tested with training texts close to it in topic or far from it. When the topic misleads, the char SVM falls from 0.925 to 0.577, the neural model from 0.967 to 0.777 and StyloMetrix from 0.842 to 0.717. The hypothesis that the neural model loses more than n-grams is not confirmed: the order depends on how likeness is measured. N-grams without the stems of content words fall only from 0.923 to 0.801 and cost nothing on mixed topics, so they are proposed for the readable base of step 6. StyloMetrix does not raise the accuracy of the hybrid.
+- **Left for step 10:** topics as labels, the same ones for several authors (at least 15 texts per author and topic), and fusion weights learned on held-out topics.
 
 ### 8. Ukrainian-specific features (proposed)
 - **What is covered:** StyloMetrix already counts the seven cases, vocative included, verb aspect, future forms, and diminutives. First measure which of these carry the attribution, per author and length (`interpretation.py`).
@@ -196,7 +198,7 @@ The original Cursor plan was never committed. NOTES.md refers to its open items 
 ### 10. Ukrainian corpus growth
 - The Ukrainian corpus (0.7M words, 3 cross-book rounds) is smaller than the English one (2.6M words, 4 rounds), and NOTES §3.1 lists confounds (genre mix, fewer test chunks at long lengths).
 - Add Ukrainian authors and books from Wikisource through `corpus/books.py` and the existing downloader, with genre metadata. The goal is ≥4 books per author and more authors, giving the 15-candidate pool that §8's author draws need.
-- Every text gets a topic label, and authors are chosen so that some share topics (step 7).
+- Every text gets a topic label, and authors are chosen so that some share topics (step 7): at least two topics with 15 or more texts by each of five or more authors.
 - Remove what an editor or a website wrote. The explanations of step 6 found it: three of the five Lesia Ukrainka texts end with notes on the edition or a licence line (two of them are short stories of about 1,000 words each), and footnote marks (↑) are n-grams of other authors.
 - New `corpus_version`; rerun the Ukrainian results.
 

@@ -1,8 +1,9 @@
 """What a word of a Ukrainian text can say: style (function words) or topic (names and content words).
 
-Used to explain decisions, not to compute features. Words are looked up in the
-dictionary of ``pymorphy3``, which comes with spaCy's Ukrainian models. It
-sees no context, so a word that can be a function word counts as one.
+Used to explain decisions, and to hide the topic of a text
+(:mod:`authorship.preprocessing.masking`). Words are looked up in the
+dictionary of ``pymorphy3``, which comes with spaCy's Ukrainian models. It sees
+no context, so a word that can be a function word counts as one.
 """
 
 from __future__ import annotations
@@ -35,6 +36,19 @@ def _dictionary(word: str) -> tuple[bool, bool]:
         return True, False
     tags = [parse.tag for parse in _analyzer().parse(word)]
     return any(t.POS in FUNCTION_TAGS for t in tags), any(NAME_TAGS & t.grammemes for t in tags)
+
+
+@functools.lru_cache(maxsize=200_000)
+def lemma(word: str) -> str:
+    """The dictionary form of ``word``, the most frequent one if there are several."""
+    return _analyzer().parse(word)[0].normal_form
+
+
+@functools.lru_cache(maxsize=200_000)
+def grammar(word: str) -> str:
+    """The part of speech of ``word`` with its case, number, aspect and tense, such as ``NOUN.gent.plur``."""
+    tag = _analyzer().parse(word)[0].tag
+    return ".".join(str(v) for v in (tag.POS, tag.case, tag.number, tag.aspect, tag.tense) if v) or "NONE"
 
 
 def word_kinds(text: str) -> list[tuple[int, int, WordKind]]:

@@ -19,7 +19,8 @@ SCRIPTS: dict[str, tuple[type[config.RunConfig], Callable[[], argparse.ArgumentP
     "feature_importance.py": (config.ImportanceConfig, feature_importance.build_parser),
 }
 UNSEEN = paths.CONFIGS_DIR / "unseen" / "columns.yaml"  # its command has no arguments to compare
-CONFIGS = sorted(set(paths.CONFIGS_DIR.rglob("*.yaml")) - {UNSEEN})
+TOPICS = [paths.CONFIGS_DIR / "topics" / f"{name}.yaml" for name in ("columns", "neural_likeness")]  # nor has this one
+CONFIGS = sorted(set(paths.CONFIGS_DIR.rglob("*.yaml")) - {UNSEEN, *TOPICS})
 # Run record of the committed results each config reproduces.
 RECORDS = {
     "experiment/main.yaml": "run_cross_book.json",
@@ -34,6 +35,7 @@ RECORDS = {
     "baselines/fusion.yaml": "baselines/fusion_mean/run_cross_book.json",
     "baselines/hybrid.yaml": "baselines/hybrid_weighted/run_cross_book.json",
     "baselines/readable.yaml": "baselines/readable_gated/run_cross_book.json",
+    "baselines/masked.yaml": "baselines/char_svm_masked/run_cross_book.json",
     "feature_importance/hybrid.yaml": "importance/cross_book/hybrid_weighted/run_uk.json",
     "feature_importance/cross_book.yaml": "importance/cross_book/run_uk.json",
 }
@@ -56,6 +58,13 @@ def test_unseen_config_matches_its_committed_runs():
     for group in values.sets:
         record = json.loads((paths.UNSEEN_DIR / group / "run.json").read_text(encoding="utf-8"))
         assert record["config"]["values"] == values.model_dump(mode="json")
+
+
+@pytest.mark.parametrize("path", TOPICS, ids=lambda p: p.stem)
+def test_topics_configs_match_their_committed_runs(path):
+    values, _ = config.load_config(path, config.TopicsConfig)
+    record = json.loads((paths.TOPICS_DIR / values.likeness / "run.json").read_text(encoding="utf-8"))
+    assert record["config"]["values"] == values.model_dump(mode="json")
 
 
 def test_every_committed_result_has_a_config():

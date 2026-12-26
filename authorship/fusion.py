@@ -148,7 +148,7 @@ class LateFusion(ClassifierMixin, BaseEstimator):
 
     def _proba(self, model, x) -> np.ndarray:
         """``model``'s probabilities in the columns of ``classes_`` (0 for authors it never saw)."""
-        out = np.zeros((len(x), len(self.classes_)))
+        out = np.zeros((x.shape[0], len(self.classes_)))  # x may be sparse
         out[:, np.searchsorted(self.classes_, model.classes_)] = model.predict_proba(x)
         return out
 

@@ -1,0 +1,5 @@
+# results/baselines/char_svm_masked: the char SVM without the stems of content words, on books (ADR 0029)
+script: baselines.py
+only: uk
+mode: both
+methods: [char_svm_masked]

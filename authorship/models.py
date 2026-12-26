@@ -12,7 +12,9 @@ regression. The ``hybrid_*`` methods fuse these with a third block, logistic
 regression on the neural embeddings (Ukrainian only). The ``readable*``
 methods use the same three blocks, but the n-grams and StyloMetrix decide and
 the neural block only corrects them, and every decision is a sum over the
-features (:mod:`authorship.additive`). Hyperparameters are fixed, common
+features (:mod:`authorship.additive`). ``char_svm_masked`` is the char SVM on texts
+without the stems of their content words (:mod:`authorship.preprocessing.masking`,
+Ukrainian only). Hyperparameters are fixed, common
 defaults; nothing is tuned on test data.
 """
 
@@ -36,6 +38,7 @@ from sklearn.svm import LinearSVC
 
 from authorship.additive import THRESHOLDS, AdditiveFusion
 from authorship.fusion import WEIGHT_STEP, Block, LateFusion
+from authorship.preprocessing.masking import mask_topic
 from authorship.seed import RANDOM_SEED
 
 log = logging.getLogger(__name__)
@@ -110,6 +113,10 @@ def _char_svm():
     return make_pipeline(_char_vectorizer(), _svm())
 
 
+def _masked_char_svm():
+    return make_pipeline(_char_vectorizer().set_params(preprocessor=mask_topic), _svm())
+
+
 class PlattSVM(ClassifierMixin, BaseEstimator):
     """``char_svm``'s SVM with Platt-scaled probabilities, for fusion.
 
@@ -160,9 +167,10 @@ class Method:
     input: Literal["features", "text", "blocks"]
     label: str  # in plots
     # which command runs it: experiment.py, baselines.py by default, or baselines.py when asked for
-    group: Literal["main", "baseline", "fusion", "hybrid", "readable"] = "baseline"
+    group: Literal["main", "baseline", "fusion", "hybrid", "readable", "masked"] = "baseline"
     # extractors it reads besides the one of the run; each is an input of the same name in Blocks
     extractors: tuple[str, ...] = ()
+    languages: tuple[str, ...] = ("en", "uk")
 
 
 def _hybrid(strategy: str, label: str, blocks: tuple[Block, ...] = HYBRID_BLOCKS) -> Method:
@@ -193,13 +201,15 @@ METHODS: dict[str, Method] = {
     # the neural model corrects every decision of the base, or only the unsure ones
     "readable_neural": _readable("Основа + нейронна поправка", gated=False),
     "readable_gated": _readable("Основа + поправка за потреби", gated=True),
+    "char_svm_masked": Method(_masked_char_svm, "text", "n-грами без основ слів + SVM", "masked", languages=("uk",)),
 }
 # Run by baselines.py, next to the Random Forest of experiment.py; the
-# other groups only when asked for (--methods, or fusion.yaml, hybrid.yaml and readable.yaml in configs/baselines/).
+# other groups only when asked for (--methods, or fusion.yaml, hybrid.yaml, readable.yaml and masked.yaml in configs/baselines/).
 BASELINES = tuple(name for name, m in METHODS.items() if m.group == "baseline")
 FUSIONS = tuple(name for name, m in METHODS.items() if m.group == "fusion")
 HYBRIDS = tuple(name for name, m in METHODS.items() if m.group == "hybrid")
 READABLES = tuple(name for name, m in METHODS.items() if m.group == "readable")
+MASKED = tuple(name for name, m in METHODS.items() if m.group == "masked")
 
 
 def reads_features(method: Method) -> bool:

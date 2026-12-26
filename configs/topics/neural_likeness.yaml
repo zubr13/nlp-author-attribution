@@ -1,0 +1,6 @@
+# results/topics/neural: the same test with texts called alike by the neural model, a check of columns.yaml
+script: topics
+lengths: [200, 400]
+pool: 45
+likeness: neural
+methods: [char_svm, stylometrix, neural, char_svm_masked, grammar_svm, masked_neural_mean]
